@@ -1,0 +1,440 @@
+﻿namespace IT13_Room_Assignment_Monitoring_System
+{
+    partial class frmDashboard
+    {
+        private System.ComponentModel.IContainer components = null;
+        private System.Windows.Forms.TableLayoutPanel tlpStats;
+        private System.Windows.Forms.Panel cardStat1;
+        private System.Windows.Forms.Panel barStat1;
+        private System.Windows.Forms.Label lblStat1Title;
+        private System.Windows.Forms.Label lblStat1Val;
+        private System.Windows.Forms.Label lblStat1Sub;
+        private System.Windows.Forms.Panel cardStat2;
+        private System.Windows.Forms.Panel barStat2;
+        private System.Windows.Forms.Label lblStat2Title;
+        private System.Windows.Forms.Label lblStat2Val;
+        private System.Windows.Forms.Label lblStat2Sub;
+        private System.Windows.Forms.Panel cardStat3;
+        private System.Windows.Forms.Panel barStat3;
+        private System.Windows.Forms.Label lblStat3Title;
+        private System.Windows.Forms.Label lblStat3Val;
+        private System.Windows.Forms.Label lblStat3Sub;
+        private System.Windows.Forms.Panel cardStat4;
+        private System.Windows.Forms.Panel barStat4;
+        private System.Windows.Forms.Label lblStat4Title;
+        private System.Windows.Forms.Label lblStat4Val;
+        private System.Windows.Forms.Label lblStat4Sub;
+        private System.Windows.Forms.TableLayoutPanel tlpMainSplit;
+        private System.Windows.Forms.Panel cardLive;
+        private System.Windows.Forms.Panel pnlLiveHeader;
+        private System.Windows.Forms.Label lblLiveTitle;
+        private System.Windows.Forms.Label lblLiveBadge;
+        private System.Windows.Forms.DataGridView dgvLiveSchedule;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTime;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSubject;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSection;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colFaculty;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRoom;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colStatus;
+        private System.Windows.Forms.Panel cardAlerts;
+        private System.Windows.Forms.Label lblAlertsTitle;
+        private System.Windows.Forms.Panel pnlNotice1;
+        private System.Windows.Forms.Label lblN1Title;
+        private System.Windows.Forms.Label lblN1Desc;
+        private System.Windows.Forms.Panel pnlNotice2;
+        private System.Windows.Forms.Label lblN2Title;
+        private System.Windows.Forms.Label lblN2Desc;
+        private System.Windows.Forms.Panel pnlNotice3;
+        private System.Windows.Forms.Label lblN3Title;
+        private System.Windows.Forms.Label lblN3Desc;
+        private System.Windows.Forms.Panel pnlNotice4;
+        private System.Windows.Forms.Label lblN4Title;
+        private System.Windows.Forms.Label lblN4Desc;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null)) components.Dispose();
+            base.Dispose(disposing);
+        }
+
+        private void InitializeComponent()
+        {
+            System.Windows.Forms.DataGridViewCellStyle dgvLiveScheduleAltStyle = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dgvLiveScheduleHeaderStyle = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dgvLiveScheduleCellStyle = new System.Windows.Forms.DataGridViewCellStyle();
+            this.dgvLiveSchedule = new System.Windows.Forms.DataGridView();
+            this.colTime = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSubject = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSection = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colFaculty = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colRoom = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.tlpStats = new System.Windows.Forms.TableLayoutPanel();
+            this.cardStat1 = new System.Windows.Forms.Panel();
+            this.barStat1 = new System.Windows.Forms.Panel();
+            this.lblStat1Title = new System.Windows.Forms.Label();
+            this.lblStat1Val = new System.Windows.Forms.Label();
+            this.lblStat1Sub = new System.Windows.Forms.Label();
+            this.cardStat2 = new System.Windows.Forms.Panel();
+            this.barStat2 = new System.Windows.Forms.Panel();
+            this.lblStat2Title = new System.Windows.Forms.Label();
+            this.lblStat2Val = new System.Windows.Forms.Label();
+            this.lblStat2Sub = new System.Windows.Forms.Label();
+            this.cardStat3 = new System.Windows.Forms.Panel();
+            this.barStat3 = new System.Windows.Forms.Panel();
+            this.lblStat3Title = new System.Windows.Forms.Label();
+            this.lblStat3Val = new System.Windows.Forms.Label();
+            this.lblStat3Sub = new System.Windows.Forms.Label();
+            this.cardStat4 = new System.Windows.Forms.Panel();
+            this.barStat4 = new System.Windows.Forms.Panel();
+            this.lblStat4Title = new System.Windows.Forms.Label();
+            this.lblStat4Val = new System.Windows.Forms.Label();
+            this.lblStat4Sub = new System.Windows.Forms.Label();
+            this.tlpMainSplit = new System.Windows.Forms.TableLayoutPanel();
+            this.cardLive = new System.Windows.Forms.Panel();
+            this.pnlLiveHeader = new System.Windows.Forms.Panel();
+            this.lblLiveTitle = new System.Windows.Forms.Label();
+            this.lblLiveBadge = new System.Windows.Forms.Label();
+            this.cardAlerts = new System.Windows.Forms.Panel();
+            this.lblAlertsTitle = new System.Windows.Forms.Label();
+            this.pnlNotice1 = new System.Windows.Forms.Panel();
+            this.lblN1Title = new System.Windows.Forms.Label();
+            this.lblN1Desc = new System.Windows.Forms.Label();
+            this.pnlNotice2 = new System.Windows.Forms.Panel();
+            this.lblN2Title = new System.Windows.Forms.Label();
+            this.lblN2Desc = new System.Windows.Forms.Label();
+            this.pnlNotice3 = new System.Windows.Forms.Panel();
+            this.lblN3Title = new System.Windows.Forms.Label();
+            this.lblN3Desc = new System.Windows.Forms.Label();
+            this.pnlNotice4 = new System.Windows.Forms.Panel();
+            this.lblN4Title = new System.Windows.Forms.Label();
+            this.lblN4Desc = new System.Windows.Forms.Label();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvLiveSchedule)).BeginInit();
+            this.SuspendLayout();
+
+            // tlpStats
+            this.tlpStats.ColumnCount = 4;
+            this.tlpStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpStats.Controls.Add(this.cardStat1, 0, 0);
+            this.tlpStats.Controls.Add(this.cardStat2, 1, 0);
+            this.tlpStats.Controls.Add(this.cardStat3, 2, 0);
+            this.tlpStats.Controls.Add(this.cardStat4, 3, 0);
+            this.tlpStats.Dock = System.Windows.Forms.DockStyle.Top;
+            this.tlpStats.Location = new System.Drawing.Point(24, 24);
+            this.tlpStats.Name = "tlpStats";
+            this.tlpStats.RowCount = 1;
+            this.tlpStats.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpStats.Size = new System.Drawing.Size(1027, 118);
+
+            // Stat 1
+            this.cardStat1.BackColor = System.Drawing.Color.White;
+            this.cardStat1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cardStat1.Controls.Add(this.lblStat1Sub);
+            this.cardStat1.Controls.Add(this.lblStat1Val);
+            this.cardStat1.Controls.Add(this.lblStat1Title);
+            this.cardStat1.Controls.Add(this.barStat1);
+            this.cardStat1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cardStat1.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
+            this.barStat1.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            this.barStat1.Dock = System.Windows.Forms.DockStyle.Top;
+            this.barStat1.Size = new System.Drawing.Size(244, 4);
+            this.lblStat1Title.AutoSize = true;
+            this.lblStat1Title.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblStat1Title.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.lblStat1Title.Location = new System.Drawing.Point(16, 16);
+            this.lblStat1Title.Text = "ACTIVE CLASSES NOW";
+            this.lblStat1Val.AutoSize = true;
+            this.lblStat1Val.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
+            this.lblStat1Val.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblStat1Val.Location = new System.Drawing.Point(14, 38);
+            this.lblStat1Val.Text = "18";
+            this.lblStat1Sub.AutoSize = true;
+            this.lblStat1Sub.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblStat1Sub.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.lblStat1Sub.Location = new System.Drawing.Point(16, 78);
+            this.lblStat1Sub.Text = "Live ongoing sessions";
+
+            // Stat 2
+            this.cardStat2.BackColor = System.Drawing.Color.White;
+            this.cardStat2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cardStat2.Controls.Add(this.lblStat2Sub);
+            this.cardStat2.Controls.Add(this.lblStat2Val);
+            this.cardStat2.Controls.Add(this.lblStat2Title);
+            this.cardStat2.Controls.Add(this.barStat2);
+            this.cardStat2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cardStat2.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.barStat2.BackColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.barStat2.Dock = System.Windows.Forms.DockStyle.Top;
+            this.barStat2.Size = new System.Drawing.Size(244, 4);
+            this.lblStat2Title.AutoSize = true;
+            this.lblStat2Title.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblStat2Title.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.lblStat2Title.Location = new System.Drawing.Point(16, 16);
+            this.lblStat2Title.Text = "ROOMS OCCUPIED";
+            this.lblStat2Val.AutoSize = true;
+            this.lblStat2Val.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
+            this.lblStat2Val.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblStat2Val.Location = new System.Drawing.Point(14, 38);
+            this.lblStat2Val.Text = "18 / 24";
+            this.lblStat2Sub.AutoSize = true;
+            this.lblStat2Sub.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblStat2Sub.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.lblStat2Sub.Location = new System.Drawing.Point(16, 78);
+            this.lblStat2Sub.Text = "75% current utilization";
+
+            // Stat 3
+            this.cardStat3.BackColor = System.Drawing.Color.White;
+            this.cardStat3.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cardStat3.Controls.Add(this.lblStat3Sub);
+            this.cardStat3.Controls.Add(this.lblStat3Val);
+            this.cardStat3.Controls.Add(this.lblStat3Title);
+            this.cardStat3.Controls.Add(this.barStat3);
+            this.cardStat3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cardStat3.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
+            this.barStat3.BackColor = System.Drawing.Color.FromArgb(30, 126, 87);
+            this.barStat3.Dock = System.Windows.Forms.DockStyle.Top;
+            this.barStat3.Size = new System.Drawing.Size(244, 4);
+            this.lblStat3Title.AutoSize = true;
+            this.lblStat3Title.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblStat3Title.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.lblStat3Title.Location = new System.Drawing.Point(16, 16);
+            this.lblStat3Title.Text = "ASSIGNED FACULTY";
+            this.lblStat3Val.AutoSize = true;
+            this.lblStat3Val.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
+            this.lblStat3Val.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblStat3Val.Location = new System.Drawing.Point(14, 38);
+            this.lblStat3Val.Text = "32";
+            this.lblStat3Sub.AutoSize = true;
+            this.lblStat3Sub.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblStat3Sub.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.lblStat3Sub.Location = new System.Drawing.Point(16, 78);
+            this.lblStat3Sub.Text = "4 overload pending";
+
+            // Stat 4
+            this.cardStat4.BackColor = System.Drawing.Color.White;
+            this.cardStat4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cardStat4.Controls.Add(this.lblStat4Sub);
+            this.cardStat4.Controls.Add(this.lblStat4Val);
+            this.cardStat4.Controls.Add(this.lblStat4Title);
+            this.cardStat4.Controls.Add(this.barStat4);
+            this.cardStat4.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cardStat4.Margin = new System.Windows.Forms.Padding(10, 0, 0, 0);
+            this.barStat4.BackColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            this.barStat4.Dock = System.Windows.Forms.DockStyle.Top;
+            this.barStat4.Size = new System.Drawing.Size(244, 4);
+            this.lblStat4Title.AutoSize = true;
+            this.lblStat4Title.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblStat4Title.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.lblStat4Title.Location = new System.Drawing.Point(16, 16);
+            this.lblStat4Title.Text = "SCHEDULE CONFLICTS";
+            this.lblStat4Val.AutoSize = true;
+            this.lblStat4Val.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
+            this.lblStat4Val.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblStat4Val.Location = new System.Drawing.Point(14, 38);
+            this.lblStat4Val.Text = "0";
+            this.lblStat4Sub.AutoSize = true;
+            this.lblStat4Sub.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblStat4Sub.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.lblStat4Sub.Location = new System.Drawing.Point(16, 78);
+            this.lblStat4Sub.Text = "All time slots clear";
+
+            // tlpMainSplit
+            this.tlpMainSplit.ColumnCount = 2;
+            this.tlpMainSplit.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 68F));
+            this.tlpMainSplit.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 32F));
+            this.tlpMainSplit.Controls.Add(this.cardLive, 0, 0);
+            this.tlpMainSplit.Controls.Add(this.cardAlerts, 1, 0);
+            this.tlpMainSplit.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpMainSplit.Location = new System.Drawing.Point(24, 142);
+            this.tlpMainSplit.Padding = new System.Windows.Forms.Padding(0, 16, 0, 0);
+            this.tlpMainSplit.RowCount = 1;
+            this.tlpMainSplit.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpMainSplit.Size = new System.Drawing.Size(1027, 538);
+
+            // cardLive
+            this.cardLive.BackColor = System.Drawing.Color.White;
+            this.cardLive.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cardLive.Controls.Add(this.dgvLiveSchedule);
+            this.cardLive.Controls.Add(this.pnlLiveHeader);
+            this.cardLive.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cardLive.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
+            this.cardLive.Padding = new System.Windows.Forms.Padding(16);
+
+            this.pnlLiveHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlLiveHeader.Size = new System.Drawing.Size(654, 42);
+            this.lblLiveTitle.AutoSize = true;
+            this.lblLiveTitle.Font = new System.Drawing.Font("Segoe UI", 11.5F, System.Drawing.FontStyle.Bold);
+            this.lblLiveTitle.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblLiveTitle.Location = new System.Drawing.Point(0, 4);
+            this.lblLiveTitle.Text = "Live Current Class Schedule (Today - Wednesday)";
+            this.lblLiveBadge.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblLiveBadge.AutoSize = true;
+            this.lblLiveBadge.BackColor = System.Drawing.Color.FromArgb(209, 250, 229);
+            this.lblLiveBadge.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblLiveBadge.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.lblLiveBadge.Location = new System.Drawing.Point(520, 4);
+            this.lblLiveBadge.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
+            this.lblLiveBadge.Text = "● LIVE MONITORING";
+
+            this.dgvLiveSchedule.AllowUserToAddRows = false;
+            this.dgvLiveSchedule.AllowUserToDeleteRows = false;
+            this.dgvLiveSchedule.AllowUserToResizeRows = false;
+            dgvLiveScheduleAltStyle.BackColor = System.Drawing.Color.FromArgb(249, 252, 250);
+            this.dgvLiveSchedule.AlternatingRowsDefaultCellStyle = dgvLiveScheduleAltStyle;
+            this.dgvLiveSchedule.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvLiveSchedule.BackgroundColor = System.Drawing.Color.White;
+            this.dgvLiveSchedule.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvLiveSchedule.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            this.dgvLiveSchedule.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dgvLiveScheduleHeaderStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dgvLiveScheduleHeaderStyle.BackColor = System.Drawing.Color.FromArgb(16, 61, 44);
+            dgvLiveScheduleHeaderStyle.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            dgvLiveScheduleHeaderStyle.ForeColor = System.Drawing.Color.White;
+            dgvLiveScheduleHeaderStyle.Padding = new System.Windows.Forms.Padding(10, 8, 10, 8);
+            this.dgvLiveSchedule.ColumnHeadersDefaultCellStyle = dgvLiveScheduleHeaderStyle;
+            this.dgvLiveSchedule.ColumnHeadersHeight = 40;
+            this.dgvLiveSchedule.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.dgvLiveSchedule.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.colTime, this.colSubject, this.colSection, this.colFaculty, this.colRoom, this.colStatus });
+            dgvLiveScheduleCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dgvLiveScheduleCellStyle.BackColor = System.Drawing.Color.White;
+            dgvLiveScheduleCellStyle.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            dgvLiveScheduleCellStyle.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            dgvLiveScheduleCellStyle.Padding = new System.Windows.Forms.Padding(10, 6, 10, 6);
+            dgvLiveScheduleCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(209, 250, 229);
+            dgvLiveScheduleCellStyle.SelectionForeColor = System.Drawing.Color.FromArgb(16, 61, 44);
+            this.dgvLiveSchedule.DefaultCellStyle = dgvLiveScheduleCellStyle;
+            this.dgvLiveSchedule.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvLiveSchedule.EnableHeadersVisualStyles = false;
+            this.dgvLiveSchedule.GridColor = System.Drawing.Color.FromArgb(222, 231, 226);
+            this.dgvLiveSchedule.MultiSelect = false;
+            this.dgvLiveSchedule.Name = "dgvLiveSchedule";
+            this.dgvLiveSchedule.ReadOnly = true;
+            this.dgvLiveSchedule.RowHeadersVisible = false;
+            this.dgvLiveSchedule.RowTemplate.Height = 36;
+            this.dgvLiveSchedule.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.colTime.HeaderText = "Time Slot";
+            this.colTime.Name = "colTime";
+            this.colTime.ReadOnly = true;
+            this.colSubject.HeaderText = "Subject";
+            this.colSubject.Name = "colSubject";
+            this.colSubject.ReadOnly = true;
+            this.colSection.HeaderText = "Section";
+            this.colSection.Name = "colSection";
+            this.colSection.ReadOnly = true;
+            this.colFaculty.HeaderText = "Faculty";
+            this.colFaculty.Name = "colFaculty";
+            this.colFaculty.ReadOnly = true;
+            this.colRoom.HeaderText = "Room";
+            this.colRoom.Name = "colRoom";
+            this.colRoom.ReadOnly = true;
+            this.colStatus.HeaderText = "Status";
+            this.colStatus.Name = "colStatus";
+            this.colStatus.ReadOnly = true;
+
+            // cardAlerts
+            this.cardAlerts.BackColor = System.Drawing.Color.White;
+            this.cardAlerts.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.cardAlerts.Controls.Add(this.pnlNotice4);
+            this.cardAlerts.Controls.Add(this.pnlNotice3);
+            this.cardAlerts.Controls.Add(this.pnlNotice2);
+            this.cardAlerts.Controls.Add(this.pnlNotice1);
+            this.cardAlerts.Controls.Add(this.lblAlertsTitle);
+            this.cardAlerts.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cardAlerts.Margin = new System.Windows.Forms.Padding(6, 0, 0, 0);
+            this.cardAlerts.Padding = new System.Windows.Forms.Padding(16);
+
+            this.lblAlertsTitle.AutoSize = true;
+            this.lblAlertsTitle.Font = new System.Drawing.Font("Segoe UI", 11.5F, System.Drawing.FontStyle.Bold);
+            this.lblAlertsTitle.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblAlertsTitle.Location = new System.Drawing.Point(16, 16);
+            this.lblAlertsTitle.Text = "Room Availability & Alerts";
+
+            // Notice 1
+            this.pnlNotice1.BackColor = System.Drawing.Color.FromArgb(209, 250, 229);
+            this.pnlNotice1.Controls.Add(this.lblN1Desc);
+            this.pnlNotice1.Controls.Add(this.lblN1Title);
+            this.pnlNotice1.Location = new System.Drawing.Point(16, 54);
+            this.pnlNotice1.Padding = new System.Windows.Forms.Padding(10, 8, 10, 8);
+            this.pnlNotice1.Size = new System.Drawing.Size(288, 58);
+            this.lblN1Title.AutoSize = true;
+            this.lblN1Title.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblN1Title.ForeColor = System.Drawing.Color.FromArgb(16, 61, 44);
+            this.lblN1Title.Location = new System.Drawing.Point(10, 8);
+            this.lblN1Title.Text = "Lab 301 (Computer Lab)";
+            this.lblN1Desc.AutoSize = true;
+            this.lblN1Desc.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblN1Desc.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblN1Desc.Location = new System.Drawing.Point(10, 30);
+            this.lblN1Desc.Text = "Occupied until 10:00 AM • BSIT-2A";
+
+            // Notice 2
+            this.pnlNotice2.BackColor = System.Drawing.Color.FromArgb(209, 250, 229);
+            this.pnlNotice2.Controls.Add(this.lblN2Desc);
+            this.pnlNotice2.Controls.Add(this.lblN2Title);
+            this.pnlNotice2.Location = new System.Drawing.Point(16, 122);
+            this.pnlNotice2.Padding = new System.Windows.Forms.Padding(10, 8, 10, 8);
+            this.pnlNotice2.Size = new System.Drawing.Size(288, 58);
+            this.lblN2Title.AutoSize = true;
+            this.lblN2Title.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblN2Title.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.lblN2Title.Location = new System.Drawing.Point(10, 8);
+            this.lblN2Title.Text = "Room 108 (Lecture Room)";
+            this.lblN2Desc.AutoSize = true;
+            this.lblN2Desc.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblN2Desc.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblN2Desc.Location = new System.Drawing.Point(10, 30);
+            this.lblN2Desc.Text = "Available now until 1:00 PM";
+
+            // Notice 3
+            this.pnlNotice3.BackColor = System.Drawing.Color.FromArgb(209, 250, 229);
+            this.pnlNotice3.Controls.Add(this.lblN3Desc);
+            this.pnlNotice3.Controls.Add(this.lblN3Title);
+            this.pnlNotice3.Location = new System.Drawing.Point(16, 190);
+            this.pnlNotice3.Padding = new System.Windows.Forms.Padding(10, 8, 10, 8);
+            this.pnlNotice3.Size = new System.Drawing.Size(288, 58);
+            this.lblN3Title.AutoSize = true;
+            this.lblN3Title.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblN3Title.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.lblN3Title.Location = new System.Drawing.Point(10, 8);
+            this.lblN3Title.Text = "Lab 304 (Network Lab)";
+            this.lblN3Desc.AutoSize = true;
+            this.lblN3Desc.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblN3Desc.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblN3Desc.Location = new System.Drawing.Point(10, 30);
+            this.lblN3Desc.Text = "Available all afternoon";
+
+            // Notice 4
+            this.pnlNotice4.BackColor = System.Drawing.Color.FromArgb(254, 243, 199);
+            this.pnlNotice4.Controls.Add(this.lblN4Desc);
+            this.pnlNotice4.Controls.Add(this.lblN4Title);
+            this.pnlNotice4.Location = new System.Drawing.Point(16, 258);
+            this.pnlNotice4.Padding = new System.Windows.Forms.Padding(10, 8, 10, 8);
+            this.pnlNotice4.Size = new System.Drawing.Size(288, 58);
+            this.lblN4Title.AutoSize = true;
+            this.lblN4Title.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblN4Title.ForeColor = System.Drawing.Color.FromArgb(180, 83, 9);
+            this.lblN4Title.Location = new System.Drawing.Point(10, 8);
+            this.lblN4Title.Text = "Overload Request";
+            this.lblN4Desc.AutoSize = true;
+            this.lblN4Desc.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblN4Desc.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblN4Desc.Location = new System.Drawing.Point(10, 30);
+            this.lblN4Desc.Text = "Prof. M. Santos (+3 units) awaiting approval";
+
+            // frmDashboard
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.BackColor = System.Drawing.Color.FromArgb(244, 247, 245);
+            this.Controls.Add(this.tlpMainSplit);
+            this.Controls.Add(this.tlpStats);
+            this.Name = "frmDashboard";
+            this.Padding = new System.Windows.Forms.Padding(24);
+            this.Size = new System.Drawing.Size(1075, 704);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvLiveSchedule)).EndInit();
+            this.ResumeLayout(false);
+        }
+    }
+}
