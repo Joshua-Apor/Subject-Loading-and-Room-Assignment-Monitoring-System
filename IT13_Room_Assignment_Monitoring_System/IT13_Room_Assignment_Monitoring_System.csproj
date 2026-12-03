@@ -96,9 +96,17 @@
     <Compile Include="DBConnection\Context\BaseMySQLContext.cs" />
     <Compile Include="DBConnection\Context\FacilitiesContext.cs" />
     <Compile Include="DBConnection\Context\SchedulingContext.cs" />
+    <Compile Include="DBConnection\Context\SubjectContext.cs" />
+    <Compile Include="DBConnection\Context\SubjectOfferingContext.cs" />
     <Compile Include="DBConnection\Context\UserContext.cs" />
     <Compile Include="DBConnection\Helpers\MySQLConnection.cs" />
     <Compile Include="DBConnection\Helpers\SessionManager.cs" />
+    <Compile Include="frmSubjectOfferings.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="frmSubjectOfferings.Designer.cs">
+      <DependentUpon>frmSubjectOfferings.cs</DependentUpon>
+    </Compile>
     <Compile Include="Models\Academics\AcadTerm.cs" />
     <Compile Include="Models\Academics\Department.cs" />
     <Compile Include="Models\Academics\Section.cs" />
@@ -108,6 +116,7 @@
     <Compile Include="Models\Facilities\TimeSlot.cs" />
     <Compile Include="Models\Scheduling\Faculty_load.cs" />
     <Compile Include="Models\Scheduling\Schedule.cs" />
+    <Compile Include="Models\Subject\Subject.cs" />
     <Compile Include="Models\Users\Admin.cs" />
     <Compile Include="Models\Users\Faculty.cs" />
     <Compile Include="Models\Users\Registrar.cs" />
@@ -190,6 +199,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="frmSignup.resx">
       <DependentUpon>frmSignup.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmSubjectOfferings.resx">
+      <DependentUpon>frmSubjectOfferings.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmSubjects.resx">
+      <DependentUpon>frmSubjects.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmUsers.resx">
       <DependentUpon>frmUsers.cs</DependentUpon>
