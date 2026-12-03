@@ -22,37 +22,6 @@
 
 ## TO DO:
 
-### User Management Module:
-- Implement role-based access control.
-- Implement editing user accounts.
-- Implement deleting user accounts.
-- Implement searching and filtering users.
-- Implement account activation/deactivation.
-- Connect User Management DataGridView to database.
-
-### Subject Management Module:
-- Implement adding subjects.
-- Implement editing subject information.
-- Implement deleting subjects.
-- Implement searching subjects.
-- Implement subject code validation.
-- Implement subject units management.
-- Implement department and program assignment.
-- Implement subject offerings per academic term.
-- Implement lecture and laboratory components.
-- Display subject records in DataGridView.
-
-### Faculty Loading Module:
-- Display available faculty members.
-- Display available subjects.
-- Implement subject assignment to faculty.
-- Implement teaching load calculation.
-- Implement maximum teaching load configuration.
-- Calculate total teaching units.
-- Calculate total teaching hours.
-- Prevent faculty loading beyond the allowed limit.
-- Display faculty teaching load.
-- Validate faculty schedule availability.
 
 ### Room Assignment Module:
 - Implement adding rooms.
@@ -182,7 +151,39 @@
 - Create the FacultyLoad class.
 - Create the ScheduleConflictChecker class.
 
-  ### User Management Module: [ShakeRattleAndRoll]
+### User Management Module: [ShakeRattleAndRoll]
 - Implement user login authentication.
 - Implement password validation.
 - Implement adding user accounts.
+
+### User Management Module: [danicavillaver7]
+- Implement role-based access control.
+- Implement editing user accounts.
+- Implement deleting user accounts.
+- Implement searching and filtering users.
+- Implement account activation/deactivation.
+- Connect User Management DataGridView to database.
+
+### Subject Management Module: [danicavillaver7]
+- Implement adding subjects.
+- Implement editing subject information.
+- Implement deleting subjects.
+- Implement searching subjects.
+- Implement subject code validation.
+- Implement subject units management.
+- Implement department and program assignment.
+- Implement subject offerings per academic term.
+- Implement lecture and laboratory components.
+- Display subject records in DataGridView.
+
+### Faculty Loading Module: [danicavillaver7]
+- Display available faculty members.
+- Display available subjects.
+- Implement subject assignment to faculty.
+- Implement teaching load calculation.
+- Implement maximum teaching load configuration.
+- Calculate total teaching units.
+- Calculate total teaching hours.
+- Prevent faculty loading beyond the allowed limit.
+- Display faculty teaching load.
+- Validate faculty schedule availability.
