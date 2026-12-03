@@ -1,161 +1,167 @@
-### IT13 Room Assignment Monitoring System Work Progress
+# IT13 Room Assignment Monitoring System Work Progress
 
 ## TO DO:
 
-# Database Design and Setup:
-  Create the project database.
-  Create the Users table.
-  Create the Departments table.
-  Create the AcademicTerms table.
-  Create the Subjects table.
-  Create the Faculty table.
-  Create the Rooms table.
-  Create the TimeSlots table.
-  Create the FacultyLoads table.
-  Create the Schedules table.
-  Create the ScheduleConflicts table.
-  Define primary keys and foreign keys.
-  Establish table relationships and cardinality.
-  Apply database normalization (3NF).
-  Configure C# database connection.
+### Database Design and Setup:
+- Create the project database.
+- Create the Users table.
+- Create the Departments table.
+- Create the AcademicTerms table.
+- Create the Subjects table.
+- Create the Faculty table.
+- Create the Rooms table.
+- Create the TimeSlots table.
+- Create the FacultyLoads table.
+- Create the Schedules table.
+- Create the ScheduleConflicts table.
+- Define primary keys and foreign keys.
+- Establish table relationships and cardinality.
+- Apply database normalization (3NF).
+- Configure C# database connection.
 
-# OOP and Project Architecture:
-  Create the User base class.
-  Create the Admin class (inherits User).
-  Create the Faculty class (inherits User).
-  Create the Registrar class (inherits User).
-  Create the Subject class.
-  Create the Room class.
-  Create the Schedule class.
-  Create the TimeSlot class.
-  Create the Department class.
-  Create the AcademicTerm class.
-  Create the FacultyLoad class.
-  Create the ScheduleConflictChecker class.
+### OOP and Project Architecture:
+- Create the User base class.
+- Create the Admin class (inherits User).
+- Create the Faculty class (inherits User).
+- Create the Registrar class (inherits User).
+- Create the Subject class.
+- Create the Room class.
+- Create the Schedule class.
+- Create the TimeSlot class.
+- Create the Department class.
+- Create the AcademicTerm class.
+- Create the FacultyLoad class.
+- Create the ScheduleConflictChecker class.
 
-# User Management Module:
-  Implement user login authentication.
-  Implement password validation.
-  Implement role-based access control.
-  Implement adding user accounts.
-  Implement editing user accounts.
-  Implement deleting user accounts.
-  Implement searching and filtering users.
-  Implement account activation/deactivation.
-  Connect User Management DataGridView to database.
+### User Management Module:
+- Implement user login authentication.
+- Implement password validation.
+- Implement role-based access control.
+- Implement adding user accounts.
+- Implement editing user accounts.
+- Implement deleting user accounts.
+- Implement searching and filtering users.
+- Implement account activation/deactivation.
+- Connect User Management DataGridView to database.
 
-# Subject Management Module:
-  Implement adding subjects.
-  Implement editing subject information.
-  Implement deleting subjects.
-  Implement searching subjects.
-  Implement subject code validation.
-  Implement subject units management.
-  Implement department and program assignment.
-  Implement subject offerings per academic term.
-  Implement lecture and laboratory components.
-  Display subject records in DataGridView.
+### Subject Management Module:
+- Implement adding subjects.
+- Implement editing subject information.
+- Implement deleting subjects.
+- Implement searching subjects.
+- Implement subject code validation.
+- Implement subject units management.
+- Implement department and program assignment.
+- Implement subject offerings per academic term.
+- Implement lecture and laboratory components.
+- Display subject records in DataGridView.
 
-# Faculty Loading Module:
-  Display available faculty members.
-  Display available subjects.
-  Implement subject assignment to faculty.
-  Implement teaching load calculation.
-  Implement maximum teaching load configuration.
-  Calculate total teaching units.
-  Calculate total teaching hours.
-  Prevent faculty loading beyond the allowed limit.
-  Display faculty teaching load.
-  Validate faculty schedule availability.
+### Faculty Loading Module:
+- Display available faculty members.
+- Display available subjects.
+- Implement subject assignment to faculty.
+- Implement teaching load calculation.
+- Implement maximum teaching load configuration.
+- Calculate total teaching units.
+- Calculate total teaching hours.
+- Prevent faculty loading beyond the allowed limit.
+- Display faculty teaching load.
+- Validate faculty schedule availability.
 
-# Room Assignment Module:
-  Implement adding rooms.
-  Implement editing room information.
-  Implement deleting rooms.
-  Implement room capacity management.
-  Implement room type classification.
-  Display available rooms.
-  Implement room assignment to classes.
-  Prevent double-booking of rooms.
-  Implement room availability checking.
-  Create visual room availability calendar.
-  Display room utilization information.
+### Room Assignment Module:
+- Implement adding rooms.
+- Implement editing room information.
+- Implement deleting rooms.
+- Implement room capacity management.
+- Implement room type classification.
+- Display available rooms.
+- Implement room assignment to classes.
+- Prevent double-booking of rooms.
+- Implement room availability checking.
+- Create visual room availability calendar.
+- Display room utilization information.
 
-# Schedule Management Module:
-  Implement schedule creation.
-  Implement schedule editing.
-  Implement schedule deletion.
-  Implement day and time slot selection.
-  Implement faculty assignment.
-  Implement room assignment.
-  Implement subject assignment.
-  Implement schedule search and filtering.
-  Implement schedule conflict detection for faculty.
-  Implement schedule conflict detection for rooms.
-  Implement schedule conflict detection for students.
-  Implement block scheduling support.
-  Display the master class schedule.
-  Implement live schedule viewing.
-  Refresh schedule information when changes occur.
+### Schedule Management Module:
+- Implement schedule creation.
+- Implement schedule editing.
+- Implement schedule deletion.
+- Implement day and time slot selection.
+- Implement faculty assignment.
+- Implement room assignment.
+- Implement subject assignment.
+- Implement schedule search and filtering.
+- Implement schedule conflict detection for faculty.
+- Implement schedule conflict detection for rooms.
+- Implement schedule conflict detection for students.
+- Implement block scheduling support.
+- Display the master class schedule.
+- Implement live schedule viewing.
+- Refresh schedule information when changes occur.
 
-# Dashboard and System Integration:
-  Display total registered subjects.
-  Display total faculty members.
-  Display total available rooms.
-  Display total scheduled classes.
-  Display pending notifications.
-  Integrate all modules with the dashboard.
-  Implement navigation between forms.
-  Implement role-based dashboard access.
-  Ensure database updates reflect across forms.
+### Dashboard and System Integration:
+- Display total registered subjects.
+- Display total faculty members.
+- Display total available rooms.
+- Display total scheduled classes.
+- Display pending notifications.
+- Integrate all modules with the dashboard.
+- Implement navigation between forms.
+- Implement role-based dashboard access.
+- Ensure database updates reflect across forms.
 
-# Validation and Error Handling:
-  Validate required input fields.
-  Validate numeric fields.
-  Validate time slot selections.
-  Prevent invalid schedule assignments.
-  Implement database exception handling.
-  Implement confirmation dialogs for deleting records.
-  Display appropriate success and error messages.
-  Prevent application crashes caused by invalid input.
-  Test all CRUD operations.
+### Validation and Error Handling:
+- Validate required input fields.
+- Validate numeric fields.
+- Validate time slot selections.
+- Prevent invalid schedule assignments.
+- Implement database exception handling.
+- Implement confirmation dialogs for deleting records.
+- Display appropriate success and error messages.
+- Prevent application crashes caused by invalid input.
+- Test all CRUD operations.
 
-# Optional Tasks:
-*User Management Module-
-  Faculty Account
-  View personal schedule.
-  View room assignments.
-  Request schedule changes.
-  Registrar Account
-  Manage subject loading.
-  Assign rooms.
-  Generate reports.
+### Optional Tasks:
 
-*Faculty Loading Module-
-  Handle overload assignments with approval workflow.
+#### User Management Module
+- **Faculty Account**
+  - View personal schedule.
+  - View room assignments.
+  - Request schedule changes.
+- **Registrar Account**
+  - Manage subject loading.
+  - Assign rooms.
+  - Generate reports.
 
-*Schedule Management Module-
-  Schedule templates.
+#### Faculty Loading Module
+- Handle overload assignments with approval workflow.
 
-*Reporting Module-
-  Faculty loading reports (per faculty, per department).
-  Room utilization reports.
-  Master schedule (per program, per year level).
-  Conflict reports.
-  Export to PDF/Excel.
+#### Schedule Management Module
+- Schedule templates.
+
+#### Reporting Module
+- Faculty loading reports (per faculty, per department).
+- Room utilization reports.
+- Master schedule (per program, per year level).
+- Conflict reports.
+- Export to PDF/Excel.
+
+---
 
 ## IN PROGRESS:
-# --
+- *None yet*
+
+---
 
 ## DONE:
-# UI Design:
-  Dashboard Form
-  Login Form
-  Signup Form
-  Main Form
-  Reports Form
-  Rooms Form
-  Schedules Form
-  Subjects Form
-  Users Form
-  Faculty Form
+
+### UI Design:
+- Dashboard Form
+- Login Form
+- Signup Form
+- Main Form
+- Reports Form
+- Rooms Form
+- Schedules Form
+- Subjects Form
+- Users Form
+- Faculty Form
