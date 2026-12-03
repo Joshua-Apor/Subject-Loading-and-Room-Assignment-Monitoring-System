@@ -2,42 +2,8 @@
 
 ## TO DO:
 
-### Database Design and Setup:
-- Create the project database.
-- Create the Users table.
-- Create the Departments table.
-- Create the AcademicTerms table.
-- Create the Subjects table.
-- Create the Faculty table.
-- Create the Rooms table.
-- Create the TimeSlots table.
-- Create the FacultyLoads table.
-- Create the Schedules table.
-- Create the ScheduleConflicts table.
-- Define primary keys and foreign keys.
-- Establish table relationships and cardinality.
-- Apply database normalization (3NF).
-- Configure C# database connection.
-
-### OOP and Project Architecture:
-- Create the User base class.
-- Create the Admin class (inherits User).
-- Create the Faculty class (inherits User).
-- Create the Registrar class (inherits User).
-- Create the Subject class.
-- Create the Room class.
-- Create the Schedule class.
-- Create the TimeSlot class.
-- Create the Department class.
-- Create the AcademicTerm class.
-- Create the FacultyLoad class.
-- Create the ScheduleConflictChecker class.
-
 ### User Management Module:
-- Implement user login authentication.
-- Implement password validation.
 - Implement role-based access control.
-- Implement adding user accounts.
 - Implement editing user accounts.
 - Implement deleting user accounts.
 - Implement searching and filtering users.
@@ -148,13 +114,16 @@
 ---
 
 ## IN PROGRESS:
-- *None yet*
 
+### User Management Module:
+- Implement user login authentication.
+- Implement password validation.
+- Implement adding user accounts.
 ---
 
 ## DONE:
 
-### UI Design:
+### UI Design: [Ciely]
 - Dashboard Form
 - Login Form
 - Signup Form
@@ -165,3 +134,34 @@
 - Subjects Form
 - Users Form
 - Faculty Form
+
+### Database Design and Setup: [ShakeRattleAndRoll]
+- Create the project database. 
+- Create the Users table.
+- Create the Departments table.
+- Create the AcademicTerms table.
+- Create the Subjects table.
+- Create the Faculty table.
+- Create the Rooms table.
+- Create the TimeSlots table.
+- Create the FacultyLoads table.
+- Create the Schedules table.
+- Create the ScheduleConflicts table.
+- Define primary keys and foreign keys.
+- Establish table relationships and cardinality.
+- Apply database normalization (3NF).
+- Configure C# database connection.
+
+### OOP and Project Architecture: [ShakeRattleAndRoll]
+- Create the User base class.
+- Create the Admin class (inherits User).
+- Create the Faculty class (inherits User).
+- Create the Registrar class (inherits User).
+- Create the Subject class.
+- Create the Room class.
+- Create the Schedule class.
+- Create the TimeSlot class.
+- Create the Department class.
+- Create the AcademicTerm class.
+- Create the FacultyLoad class.
+- Create the ScheduleConflictChecker class.
