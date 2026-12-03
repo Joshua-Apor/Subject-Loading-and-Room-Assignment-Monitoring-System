@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Windows.Forms;
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using IT13_Room_Assignment_Monitoring_System.Models.User;
@@ -10,24 +11,34 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly UserContext _userContext = new UserContext();
 
         public string SelectedRole { get; private set; } = "Admin";
-        public string Username { get; private set; } = "admin@school.edu";
+        public string Username { get; private set; } = "";
         public User AuthenticatedUser { get; private set; }
 
         public frmLogin()
         {
             InitializeComponent();
+
             if (cmbRole.Items.Count == 0)
             {
-                cmbRole.Items.AddRange(new object[] { "Admin", "Registrar", "Faculty" });
+                cmbRole.Items.AddRange(new object[]
+                {
+                    "Admin",
+                    "Registrar",
+                    "Faculty"
+                });
             }
+
             cmbRole.SelectedIndex = 0;
         }
 
         private void cmbRole_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (cmbRole.Text == "Admin") txtUser.Text = "admin@school.edu";
-            else if (cmbRole.Text == "Registrar") txtUser.Text = "registrar@school.edu";
-            else txtUser.Text = "msantos@school.edu";
+            if (cmbRole.Text == "Admin")
+                txtUser.Text = "admin@school.edu";
+            else if (cmbRole.Text == "Registrar")
+                txtUser.Text = "registrar@school.edu";
+            else if (cmbRole.Text == "Faculty")
+                txtUser.Text = "msantos@school.edu";
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
@@ -35,26 +46,40 @@ namespace IT13_Room_Assignment_Monitoring_System
             string usernameInput = txtUser.Text.Trim();
             string passwordInput = txtPass.Text;
 
-            if (string.IsNullOrWhiteSpace(usernameInput) || string.IsNullOrWhiteSpace(passwordInput))
+            if (string.IsNullOrWhiteSpace(usernameInput) ||
+                string.IsNullOrWhiteSpace(passwordInput))
             {
-                MessageBox.Show("Please enter both your email/username and password.",
-                    "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    "Please enter both your email/username and password.",
+                    "Validation",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
                 return;
             }
 
             User user = _userContext.Authenticate(usernameInput, passwordInput);
+
             if (user == null)
             {
-                MessageBox.Show("Invalid credentials or inactive account.",
-                    "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "Invalid credentials or inactive account.",
+                    "Login Failed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+
                 return;
             }
 
-            if (!string.IsNullOrWhiteSpace(cmbRole.Text) &&
-                !user.Role.Equals(cmbRole.Text, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(user.Role, cmbRole.Text, StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show($"This account is registered under the '{user.Role}' role, not '{cmbRole.Text}'.",
-                    "Role Mismatch", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    "This account is registered under the '" + user.Role +
+                    "' role, not '" + cmbRole.Text + "'.",
+                    "Role Mismatch",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
                 return;
             }
 
