@@ -1,0 +1,120 @@
+﻿CREATE DATABASE IF NOT EXISTS db_subject_loading;
+USE db_subject_loading;
+
+-- 1. User 
+CREATE TABLE `user` (
+    `userID` INT AUTO_INCREMENT PRIMARY KEY,
+    `username` VARCHAR(50) NOT NULL UNIQUE,
+    `password` VARCHAR(255) NOT NULL,
+    `first_name` VARCHAR(100) NOT NULL,
+    `middle_name` VARCHAR(100) NULL,
+    `last_name` VARCHAR(100) NOT NULL,
+    `role` ENUM('Admin', 'Registrar', 'Faculty') NOT NULL,
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `create_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `update_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 2. Department 
+CREATE TABLE `department` (
+    `departmentID` INT AUTO_INCREMENT PRIMARY KEY,
+    `department_name` VARCHAR(150) NOT NULL,
+    `department_code` VARCHAR(20) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+INSERT INTO department (department_name, department_code) VALUES
+('Department of Computing Education', 'DCE'),
+('Department of Engineering Education', 'DEE'),
+('Department of Arts and Sciences Education', 'DASE');
+
+-- 3. User_Profile 
+CREATE TABLE `user_profile` (
+    `userProfileID` INT AUTO_INCREMENT PRIMARY KEY,
+    `userID` INT NOT NULL,
+    `departmentID` INT NOT NULL,
+    `employment_type` VARCHAR(50) NOT NULL,
+    `max_unit` INT NOT NULL DEFAULT 24,
+    CONSTRAINT `fk_userprofile_user` FOREIGN KEY (`userID`) REFERENCES `user`(`userID`) ON DELETE CASCADE,
+    CONSTRAINT `fk_userprofile_dept` FOREIGN KEY (`departmentID`) REFERENCES `department`(`departmentID`) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 4. Acad_Term 
+CREATE TABLE `acad_term` (
+    `termID` INT AUTO_INCREMENT PRIMARY KEY,
+    `school_year` VARCHAR(20) NOT NULL,
+    `semester` VARCHAR(30) NOT NULL,
+    `is_available` TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+-- 5. Subject 
+CREATE TABLE `subject` (
+    `subjectID` INT AUTO_INCREMENT PRIMARY KEY,
+    `departmentID` INT NOT NULL,
+    `title` VARCHAR(150) NOT NULL,
+    `subject_code` VARCHAR(30) NOT NULL UNIQUE,
+    `lecture_unit` INT NOT NULL DEFAULT 0,
+    `lab_unit` INT NOT NULL DEFAULT 0,
+    `program` VARCHAR(100) NOT NULL,
+    CONSTRAINT `fk_subject_dept` FOREIGN KEY (`departmentID`) REFERENCES `department`(`departmentID`) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 6. subject_offer 
+CREATE TABLE `subject_offer` (
+    `offerID` INT AUTO_INCREMENT PRIMARY KEY,
+    `subjectID` INT NOT NULL,
+    `termID` INT NOT NULL,
+    CONSTRAINT `fk_offer_subject` FOREIGN KEY (`subjectID`) REFERENCES `subject`(`subjectID`) ON DELETE CASCADE,
+    CONSTRAINT `fk_offer_term` FOREIGN KEY (`termID`) REFERENCES `acad_term`(`termID`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 7. Room 
+CREATE TABLE `room` (
+    `roomID` INT AUTO_INCREMENT PRIMARY KEY,
+    `room_number` VARCHAR(50) NOT NULL UNIQUE,
+    `room_type` VARCHAR(50) NOT NULL,
+    `capacity` INT NOT NULL,
+    `is_available` TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+-- 8. Section
+CREATE TABLE `section` (
+    `sectionID` INT AUTO_INCREMENT PRIMARY KEY,
+    `program` VARCHAR(100) NOT NULL,
+    `year_level` INT NOT NULL,
+    `section_name` VARCHAR(50) NOT NULL,
+    `student_count` INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB;
+
+-- 9. time_slot
+CREATE TABLE `time_slot` (
+    `slotID` INT AUTO_INCREMENT PRIMARY KEY,
+    `day_of_week` VARCHAR(20) NOT NULL,
+    `start_time` TIME NOT NULL,
+    `end_time` TIME NOT NULL
+) ENGINE=InnoDB;
+
+-- 10. faculty_load 
+CREATE TABLE `faculty_load` (
+    `loadID` INT AUTO_INCREMENT PRIMARY KEY,
+    `userProfileID` INT NOT NULL,
+    `offerID` INT NOT NULL,
+    `assigned_unit` INT NOT NULL,
+    `is_overload` TINYINT(1) NOT NULL DEFAULT 0,
+    `approval_status` VARCHAR(30) NOT NULL DEFAULT 'Pending',
+    CONSTRAINT `fk_load_profile` FOREIGN KEY (`userProfileID`) REFERENCES `user_profile`(`userProfileID`) ON DELETE CASCADE,
+    CONSTRAINT `fk_load_offer` FOREIGN KEY (`offerID`) REFERENCES `subject_offer`(`offerID`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 11. schedule 
+CREATE TABLE `schedule` (
+    `scheduleID` INT AUTO_INCREMENT PRIMARY KEY,
+    `roomID` INT NOT NULL,
+    `loadID` INT NOT NULL,
+    `sectionID` INT NOT NULL,
+    `slotID` INT NOT NULL,
+    `component_type` ENUM('Lecture', 'Laboratory') NOT NULL,
+    CONSTRAINT `fk_sched_room` FOREIGN KEY (`roomID`) REFERENCES `room`(`roomID`) ON DELETE RESTRICT,
+    CONSTRAINT `fk_sched_load` FOREIGN KEY (`loadID`) REFERENCES `faculty_load`(`loadID`) ON DELETE CASCADE,
+    CONSTRAINT `fk_sched_section` FOREIGN KEY (`sectionID`) REFERENCES `section`(`sectionID`) ON DELETE CASCADE,
+    CONSTRAINT `fk_sched_slot` FOREIGN KEY (`slotID`) REFERENCES `time_slot`(`slotID`) ON DELETE RESTRICT
+) ENGINE=InnoDB;
