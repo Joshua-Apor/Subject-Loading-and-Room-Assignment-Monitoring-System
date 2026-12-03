@@ -86,339 +86,213 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
         public List<FacultyOption> GetFacultyMembers()
         {
-            List<FacultyOption> list = new List<FacultyOption>();
+            const string query = @"
+                SELECT
+                    up.userProfileID,
+                    u.userID,
+                    CONCAT(u.first_name, ' ', u.last_name) AS faculty_name,
+                    d.department_name,
+                    up.max_unit
+                FROM user_profile up
+                INNER JOIN `user` u ON up.userID = u.userID
+                INNER JOIN department d ON up.departmentID = d.departmentID
+                WHERE u.role = 'Faculty'
+                AND u.is_active = 1
+                ORDER BY u.last_name, u.first_name;";
 
-            try
-            {
-                using (MySqlConnection conn = GetConnection())
+            return QueryList(query, "loading faculty members", null, reader =>
+                new FacultyOption
                 {
-                    conn.Open();
-
-                    string query = @"
-                        SELECT
-                            up.userProfileID,
-                            u.userID,
-                            CONCAT(u.first_name, ' ', u.last_name) AS faculty_name,
-                            d.department_name,
-                            up.max_unit
-                        FROM user_profile up
-                        INNER JOIN `user` u ON up.userID = u.userID
-                        INNER JOIN department d ON up.departmentID = d.departmentID
-                        WHERE u.role = 'Faculty'
-                        AND u.is_active = 1
-                        ORDER BY u.last_name, u.first_name;";
-
-                    using (MySqlCommand cmd = new MySqlCommand(query, conn))
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            list.Add(new FacultyOption
-                            {
-                                UserProfileID = Convert.ToInt32(reader["userProfileID"]),
-                                UserID = Convert.ToInt32(reader["userID"]),
-                                FacultyName = reader["faculty_name"].ToString(),
-                                DepartmentName = reader["department_name"].ToString(),
-                                MaxUnit = Convert.ToInt32(reader["max_unit"])
-                            });
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ShowDbWarning("loading faculty members", ex);
-            }
-
-            return list;
+                    UserProfileID = Convert.ToInt32(reader["userProfileID"]),
+                    UserID = Convert.ToInt32(reader["userID"]),
+                    FacultyName = reader["faculty_name"].ToString(),
+                    DepartmentName = reader["department_name"].ToString(),
+                    MaxUnit = Convert.ToInt32(reader["max_unit"])
+                });
         }
 
         public List<OfferingOption> GetAvailableOfferings(int termID)
         {
-            List<OfferingOption> list = new List<OfferingOption>();
+            const string query = @"
+                SELECT
+                    so.offerID,
+                    s.subjectID,
+                    s.subject_code,
+                    s.title,
+                    s.lecture_unit,
+                    s.lab_unit
+                FROM subject_offer so
+                INNER JOIN subject s ON so.subjectID = s.subjectID
+                INNER JOIN acad_term at ON so.termID = at.termID
+                WHERE so.termID = @termID
+                AND at.is_available = 1
+                ORDER BY s.subject_code;";
 
-            try
-            {
-                using (MySqlConnection conn = GetConnection())
-                {
-                    conn.Open();
-
-                    string query = @"
-                        SELECT
-                            so.offerID,
-                            s.subjectID,
-                            s.subject_code,
-                            s.title,
-                            s.lecture_unit,
-                            s.lab_unit
-                        FROM subject_offer so
-                        INNER JOIN subject s ON so.subjectID = s.subjectID
-                        INNER JOIN acad_term at ON so.termID = at.termID
-                        WHERE so.termID = @termID
-                        AND at.is_available = 1
-                        ORDER BY s.subject_code;";
-
-                    using (MySqlCommand cmd = new MySqlCommand(query, conn))
+            return QueryList(query, "loading available subject offerings",
+                cmd => cmd.Parameters.AddWithValue("@termID", termID), reader =>
+                    new OfferingOption
                     {
-                        cmd.Parameters.AddWithValue("@termID", termID);
-
-                        using (MySqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            while (reader.Read())
-                            {
-                                list.Add(new OfferingOption
-                                {
-                                    OfferID = Convert.ToInt32(reader["offerID"]),
-                                    SubjectID = Convert.ToInt32(reader["subjectID"]),
-                                    SubjectCode = reader["subject_code"].ToString(),
-                                    SubjectTitle = reader["title"].ToString(),
-                                    LectureUnit = Convert.ToInt32(reader["lecture_unit"]),
-                                    LabUnit = Convert.ToInt32(reader["lab_unit"])
-                                });
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ShowDbWarning("loading available subject offerings", ex);
-            }
-
-            return list;
+                        OfferID = Convert.ToInt32(reader["offerID"]),
+                        SubjectID = Convert.ToInt32(reader["subjectID"]),
+                        SubjectCode = reader["subject_code"].ToString(),
+                        SubjectTitle = reader["title"].ToString(),
+                        LectureUnit = Convert.ToInt32(reader["lecture_unit"]),
+                        LabUnit = Convert.ToInt32(reader["lab_unit"])
+                    });
         }
 
         public List<SectionOption> GetSections()
         {
-            List<SectionOption> list = new List<SectionOption>();
+            const string query = @"
+                SELECT sectionID, program, year_level, section_name
+                FROM section
+                ORDER BY program, year_level, section_name;";
 
-            try
-            {
-                using (MySqlConnection conn = GetConnection())
+            return QueryList(query, "loading sections", null, reader =>
+                new SectionOption
                 {
-                    conn.Open();
-
-                    string query = @"
-                        SELECT sectionID, program, year_level, section_name
-                        FROM section
-                        ORDER BY program, year_level, section_name;";
-
-                    using (MySqlCommand cmd = new MySqlCommand(query, conn))
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            list.Add(new SectionOption
-                            {
-                                SectionID = Convert.ToInt32(reader["sectionID"]),
-                                DisplayName = reader["program"] + " - Year " +
-                                    reader["year_level"] + " - " +
-                                    reader["section_name"]
-                            });
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ShowDbWarning("loading sections", ex);
-            }
-
-            return list;
+                    SectionID = Convert.ToInt32(reader["sectionID"]),
+                    DisplayName = reader["program"] + " - Year " +
+                        reader["year_level"] + " - " + reader["section_name"]
+                });
         }
 
         public List<RoomOption> GetAvailableRooms()
         {
-            List<RoomOption> list = new List<RoomOption>();
+            const string query = @"
+                SELECT roomID, room_number, room_type
+                FROM room
+                WHERE is_available = 1
+                ORDER BY room_number;";
 
-            try
-            {
-                using (MySqlConnection conn = GetConnection())
+            return QueryList(query, "loading available rooms", null, reader =>
+                new RoomOption
                 {
-                    conn.Open();
-
-                    string query = @"
-                        SELECT roomID, room_number, room_type
-                        FROM room
-                        WHERE is_available = 1
-                        ORDER BY room_number;";
-
-                    using (MySqlCommand cmd = new MySqlCommand(query, conn))
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            list.Add(new RoomOption
-                            {
-                                RoomID = Convert.ToInt32(reader["roomID"]),
-                                DisplayName = reader["room_number"] + " - " +
-                                    reader["room_type"]
-                            });
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ShowDbWarning("loading available rooms", ex);
-            }
-
-            return list;
+                    RoomID = Convert.ToInt32(reader["roomID"]),
+                    DisplayName = reader["room_number"] + " - " + reader["room_type"]
+                });
         }
 
         public List<TimeSlotOption> GetTimeSlots()
         {
-            List<TimeSlotOption> list = new List<TimeSlotOption>();
+            const string query = @"
+                SELECT slotID, day_of_week, start_time, end_time
+                FROM time_slot
+                ORDER BY FIELD(day_of_week,
+                    'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+                    'Friday', 'Saturday', 'Sunday'), start_time;";
 
-            try
-            {
-                using (MySqlConnection conn = GetConnection())
+            return QueryList(query, "loading time slots", null, reader =>
+                new TimeSlotOption
                 {
-                    conn.Open();
-
-                    string query = @"
-                        SELECT slotID, day_of_week, start_time, end_time
-                        FROM time_slot
-                        ORDER BY
-                            FIELD(day_of_week,
-                                'Monday', 'Tuesday', 'Wednesday',
-                                'Thursday', 'Friday', 'Saturday', 'Sunday'),
-                            start_time;";
-
-                    using (MySqlCommand cmd = new MySqlCommand(query, conn))
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            list.Add(new TimeSlotOption
-                            {
-                                SlotID = Convert.ToInt32(reader["slotID"]),
-                                Day = reader["day_of_week"].ToString(),
-                                StartTime = (TimeSpan)reader["start_time"],
-                                EndTime = (TimeSpan)reader["end_time"]
-                            });
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ShowDbWarning("loading time slots", ex);
-            }
-
-            return list;
+                    SlotID = Convert.ToInt32(reader["slotID"]),
+                    Day = reader["day_of_week"].ToString(),
+                    StartTime = (TimeSpan)reader["start_time"],
+                    EndTime = (TimeSpan)reader["end_time"]
+                });
         }
 
         public List<FacultyLoadRecord> GetFacultyLoads(int termID)
         {
-            List<FacultyLoadRecord> list = new List<FacultyLoadRecord>();
+            const string query = @"
+                SELECT
+                    up.userProfileID,
+                    CONCAT(u.first_name, ' ', u.last_name) AS faculty_name,
+                    d.department_name,
+                    up.max_unit,
+                    COALESCE((
+                        SELECT SUM(fl.assigned_unit)
+                        FROM faculty_load fl
+                        INNER JOIN subject_offer so ON fl.offerID = so.offerID
+                        WHERE fl.userProfileID = up.userProfileID
+                        AND so.termID = @termID
+                    ), 0) AS assigned_unit,
+                    COALESCE((
+                        SELECT SUM(
+                            TIME_TO_SEC(TIMEDIFF(ts.end_time, ts.start_time)) / 3600
+                        )
+                        FROM faculty_load fl
+                        INNER JOIN subject_offer so ON fl.offerID = so.offerID
+                        INNER JOIN schedule sc ON fl.loadID = sc.loadID
+                        INNER JOIN time_slot ts ON sc.slotID = ts.slotID
+                        WHERE fl.userProfileID = up.userProfileID
+                        AND so.termID = @termID
+                    ), 0) AS teaching_hours,
+                    (
+                        SELECT GROUP_CONCAT(
+                            CONCAT(s.subject_code, ' (', fl.assigned_unit, ')')
+                            ORDER BY s.subject_code SEPARATOR ', '
+                        )
+                        FROM faculty_load fl
+                        INNER JOIN subject_offer so ON fl.offerID = so.offerID
+                        INNER JOIN subject s ON so.subjectID = s.subjectID
+                        WHERE fl.userProfileID = up.userProfileID
+                        AND so.termID = @termID
+                    ) AS subjects
+                FROM user_profile up
+                INNER JOIN `user` u ON up.userID = u.userID
+                INNER JOIN department d ON up.departmentID = d.departmentID
+                WHERE u.role = 'Faculty'
+                AND u.is_active = 1
+                ORDER BY u.last_name, u.first_name;";
+
+            return QueryList(query, "loading faculty teaching loads",
+                cmd => cmd.Parameters.AddWithValue("@termID", termID), reader =>
+                {
+                    int maxUnit = Convert.ToInt32(reader["max_unit"]);
+                    int assignedUnit = Convert.ToInt32(reader["assigned_unit"]);
+
+                    return new FacultyLoadRecord
+                    {
+                        UserProfileID = Convert.ToInt32(reader["userProfileID"]),
+                        FacultyName = reader["faculty_name"].ToString(),
+                        DepartmentName = reader["department_name"].ToString(),
+                        MaxUnit = maxUnit,
+                        AssignedUnit = assignedUnit,
+                        TeachingHours = Convert.ToDecimal(reader["teaching_hours"]),
+                        Subjects = reader["subjects"] == DBNull.Value
+                            ? "No assigned subjects"
+                            : reader["subjects"].ToString(),
+                        Status = assignedUnit == 0 ? "No Load"
+                            : assignedUnit > maxUnit ? "Overload"
+                            : assignedUnit == maxUnit ? "Full Load" : "Normal"
+                    };
+                });
+        }
+
+        private List<T> QueryList<T>(
+            string query,
+            string action,
+            Action<MySqlCommand> configureCommand,
+            Func<MySqlDataReader, T> mapRecord)
+        {
+            List<T> list = new List<T>();
 
             try
             {
                 using (MySqlConnection conn = GetConnection())
                 {
                     conn.Open();
-
-                    string query = @"
-                        SELECT
-                            up.userProfileID,
-                            CONCAT(u.first_name, ' ', u.last_name) AS faculty_name,
-                            d.department_name,
-                            up.max_unit,
-
-                            COALESCE((
-                                SELECT SUM(fl.assigned_unit)
-                                FROM faculty_load fl
-                                INNER JOIN subject_offer so
-                                    ON fl.offerID = so.offerID
-                                WHERE fl.userProfileID = up.userProfileID
-                                AND so.termID = @termID
-                            ), 0) AS assigned_unit,
-
-                            COALESCE((
-                                SELECT SUM(
-                                    TIME_TO_SEC(
-                                        TIMEDIFF(ts.end_time, ts.start_time)
-                                    ) / 3600
-                                )
-                                FROM faculty_load fl
-                                INNER JOIN subject_offer so
-                                    ON fl.offerID = so.offerID
-                                INNER JOIN schedule sc
-                                    ON fl.loadID = sc.loadID
-                                INNER JOIN time_slot ts
-                                    ON sc.slotID = ts.slotID
-                                WHERE fl.userProfileID = up.userProfileID
-                                AND so.termID = @termID
-                            ), 0) AS teaching_hours,
-
-                            (
-                                SELECT GROUP_CONCAT(
-                                    CONCAT(s.subject_code, ' (',
-                                        fl.assigned_unit, ')')
-                                    ORDER BY s.subject_code
-                                    SEPARATOR ', '
-                                )
-                                FROM faculty_load fl
-                                INNER JOIN subject_offer so
-                                    ON fl.offerID = so.offerID
-                                INNER JOIN subject s
-                                    ON so.subjectID = s.subjectID
-                                WHERE fl.userProfileID = up.userProfileID
-                                AND so.termID = @termID
-                            ) AS subjects
-
-                        FROM user_profile up
-                        INNER JOIN `user` u ON up.userID = u.userID
-                        INNER JOIN department d
-                            ON up.departmentID = d.departmentID
-                        WHERE u.role = 'Faculty'
-                        AND u.is_active = 1
-                        ORDER BY u.last_name, u.first_name;";
-
                     using (MySqlCommand cmd = new MySqlCommand(query, conn))
                     {
-                        cmd.Parameters.AddWithValue("@termID", termID);
+                        if (configureCommand != null)
+                            configureCommand(cmd);
 
                         using (MySqlDataReader reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
-                            {
-                                int maxUnit = Convert.ToInt32(reader["max_unit"]);
-                                int assignedUnit = Convert.ToInt32(reader["assigned_unit"]);
-
-                                list.Add(new FacultyLoadRecord
-                                {
-                                    UserProfileID = Convert.ToInt32(reader["userProfileID"]),
-                                    FacultyName = reader["faculty_name"].ToString(),
-                                    DepartmentName = reader["department_name"].ToString(),
-                                    MaxUnit = maxUnit,
-                                    AssignedUnit = assignedUnit,
-                                    TeachingHours = Convert.ToDecimal(reader["teaching_hours"]),
-                                    Subjects = reader["subjects"] == DBNull.Value
-                                        ? "No assigned subjects"
-                                        : reader["subjects"].ToString(),
-                                    Status = assignedUnit == 0
-                                        ? "No Load"
-                                        : assignedUnit > maxUnit
-                                            ? "Overload"
-                                            : assignedUnit == maxUnit
-                                                ? "Full Load"
-                                                : "Normal"
-                                });
-                            }
+                                list.Add(mapRecord(reader));
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-                ShowDbWarning("loading faculty teaching loads", ex);
+                ShowDbWarning(action, ex);
             }
 
             return list;
         }
-
         public bool UpdateMaximumUnits(int userProfileID, int maxUnit)
         {
             if (maxUnit <= 0)

@@ -52,7 +52,7 @@
             this.pnlLeftBrand.Controls.Add(this.lblBadge);
             this.pnlLeftBrand.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlLeftBrand.Location = new System.Drawing.Point(0, 0);
-            this.pnlLeftBrand.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.pnlLeftBrand.Margin = new System.Windows.Forms.Padding(4);
             this.pnlLeftBrand.Name = "pnlLeftBrand";
             this.pnlLeftBrand.Size = new System.Drawing.Size(493, 615);
             this.pnlLeftBrand.TabIndex = 1;
@@ -97,7 +97,7 @@
             this.pnlRightForm.Controls.Add(this.lblWelcome);
             this.pnlRightForm.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlRightForm.Location = new System.Drawing.Point(493, 0);
-            this.pnlRightForm.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.pnlRightForm.Margin = new System.Windows.Forms.Padding(4);
             this.pnlRightForm.Name = "pnlRightForm";
             this.pnlRightForm.Size = new System.Drawing.Size(654, 615);
             this.pnlRightForm.TabIndex = 0;
@@ -140,7 +140,7 @@
             this.btnLogin.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnLogin.ForeColor = System.Drawing.Color.White;
             this.btnLogin.Location = new System.Drawing.Point(76, 401);
-            this.btnLogin.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnLogin.Margin = new System.Windows.Forms.Padding(4);
             this.btnLogin.Name = "btnLogin";
             this.btnLogin.Size = new System.Drawing.Size(467, 52);
             this.btnLogin.TabIndex = 2;
@@ -152,7 +152,7 @@
             // 
             this.txtPass.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.txtPass.Location = new System.Drawing.Point(76, 340);
-            this.txtPass.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.txtPass.Margin = new System.Windows.Forms.Padding(4);
             this.txtPass.Name = "txtPass";
             this.txtPass.Size = new System.Drawing.Size(465, 29);
             this.txtPass.TabIndex = 3;
@@ -175,7 +175,7 @@
             // 
             this.txtUser.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.txtUser.Location = new System.Drawing.Point(76, 261);
-            this.txtUser.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.txtUser.Margin = new System.Windows.Forms.Padding(4);
             this.txtUser.Name = "txtUser";
             this.txtUser.Size = new System.Drawing.Size(465, 29);
             this.txtUser.TabIndex = 5;
@@ -199,7 +199,7 @@
             this.cmbRole.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.cmbRole.FormattingEnabled = true;
             this.cmbRole.Location = new System.Drawing.Point(76, 181);
-            this.cmbRole.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.cmbRole.Margin = new System.Windows.Forms.Padding(4);
             this.cmbRole.Name = "cmbRole";
             this.cmbRole.Size = new System.Drawing.Size(465, 29);
             this.cmbRole.TabIndex = 7;
@@ -251,7 +251,7 @@
             this.Controls.Add(this.pnlRightForm);
             this.Controls.Add(this.pnlLeftBrand);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.Margin = new System.Windows.Forms.Padding(4);
             this.MaximizeBox = false;
             this.Name = "frmLogin";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;

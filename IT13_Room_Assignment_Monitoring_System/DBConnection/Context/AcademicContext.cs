@@ -64,37 +64,6 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return list;
         }
 
-        public List<Subject> GetSubjects()
-        {
-            List<Subject> list = new List<Subject>();
-            try
-            {
-                using (MySqlConnection conn = GetConnection())
-                {
-                    conn.Open();
-                    using (MySqlCommand cmd = new MySqlCommand("SELECT * FROM subject ORDER BY subject_code", conn))
-                    using (MySqlDataReader r = cmd.ExecuteReader())
-                    {
-                        while (r.Read())
-                        {
-                            list.Add(new Subject
-                            {
-                                subjectID = Convert.ToInt32(r["subjectID"]),
-                                departmentID = Convert.ToInt32(r["departmentID"]),
-                                title = r["title"].ToString(),
-                                subject_code = r["subject_code"].ToString(),
-                                lecture_unit = Convert.ToInt32(r["lecture_unit"]),
-                                lab_unit = Convert.ToInt32(r["lab_unit"]),
-                                program = r["program"].ToString()
-                            });
-                        }
-                    }
-                }
-            }
-            catch (Exception ex) { ShowDbWarning("loading subjects", ex); }
-            return list;
-        }
-
         public bool OfferSubject(int subjectId, int termId)
         {
             try

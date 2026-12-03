@@ -169,22 +169,17 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         }
                     }
 
-                    string qry = updatePassword
-                        ? @"UPDATE `user` SET
-                            username = @username,
-                            password = @password,
-                            first_name = @fname,
-                            middle_name = @mname,
-                            last_name = @lname,
-                            role = @role
-                            WHERE userID = @userID"
-                        : @"UPDATE `user` SET
-                            username = @username,
-                            first_name = @fname,
-                            middle_name = @mname,
-                            last_name = @lname,
-                            role = @role
-                            WHERE userID = @userID";
+                    string qry = @"UPDATE `user` SET
+                        username = @username,
+                        first_name = @fname,
+                        middle_name = @mname,
+                        last_name = @lname,
+                        role = @role";
+
+                    if (updatePassword)
+                        qry += ", password = @password";
+
+                    qry += " WHERE userID = @userID";
 
                     using (MySqlCommand cmd = new MySqlCommand(qry, conn))
                     {
@@ -235,7 +230,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         if (profileCount > 0)
                         {
                             MessageBox.Show(
-                                "This user has an associated profile. Deactivate the account instead to preserve academic records.",
+                                "This user has an associated profile. " +
+                                "Deactivate the account instead to preserve academic records.",
                                 "Cannot Delete User",
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Warning);
