@@ -13,9 +13,9 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             using (var login = new frmLogin())
             {
-                if (login.ShowDialog() == DialogResult.OK)
+                if (login.ShowDialog() == DialogResult.OK && SessionManager.IsLoggedIn)
                 {
-                    Application.Run(new frmMain(login.SelectedRole, login.Username));
+                    Application.Run(new frmMain());
                 }
             }
         }
