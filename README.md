@@ -1,5 +1,25 @@
 # IT13 Room Assignment Monitoring System Work Progress
 
+## Prerequisites
+
+* **Visual Studio 2022** (with the *.NET desktop development* workload installed)
+* **MySQL Server** (via **Laragon**, **XAMPP**, or standalone MySQL Server)
+* **Database Client** (**SQLyog**, **HeidiSQL**, **phpMyAdmin**, or **MySQL Workbench**)
+* **MySql.Data** NuGet package (`MySql.Data.MySqlClient`)
+
+---
+
+## Database Setup (Required Before Running)
+
+1. **Start MySQL:**
+   * **Laragon:** Open Laragon and click **Start All** (ensure MySQL is running on port `3306`).
+   * **XAMPP:** Open XAMPP Control Panel and start **MySQL** (and **Apache** if using phpMyAdmin).
+2. **Open your MySQL client** (**SQLyog**, **HeidiSQL**, **MySQL Workbench**, or **phpMyAdmin**) and connect to `localhost` (`root`, blank password by default).
+3. **Import the Schema:**
+   * Create the database `subjectloading_roomassignment_monitoringsys`.
+   * Execute the `.sql` schema script located in the `Database/` folder.
+4. **Seed the `department` table** (required so user registration does not trigger a foreign key constraint error on `fk_userprofile_dept`):
+
 ## TO DO:
 
 ### User Management Module:
@@ -114,11 +134,7 @@
 ---
 
 ## IN PROGRESS:
-
-### User Management Module:
-- Implement user login authentication.
-- Implement password validation.
-- Implement adding user accounts.
+ - Not yet
 ---
 
 ## DONE:
@@ -165,3 +181,8 @@
 - Create the AcademicTerm class.
 - Create the FacultyLoad class.
 - Create the ScheduleConflictChecker class.
+
+  ### User Management Module: [ShakeRattleAndRoll]
+- Implement user login authentication.
+- Implement password validation.
+- Implement adding user accounts.
