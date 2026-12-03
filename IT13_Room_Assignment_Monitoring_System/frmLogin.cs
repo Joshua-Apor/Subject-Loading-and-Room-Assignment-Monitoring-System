@@ -10,6 +10,7 @@ namespace IT13_Room_Assignment_Monitoring_System
     {
         private readonly UserContext _userContext = new UserContext();
 
+
         public string SelectedRole { get; private set; } = "Admin";
         public string Username { get; private set; } = "";
         public User AuthenticatedUser { get; private set; }
@@ -95,14 +96,26 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void lnkSignUp_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            using (var signUp = new frmSignup())
+            Hide();
+
+            try
             {
-                if (signUp.ShowDialog(this) == DialogResult.OK)
+                using (var signUp = new frmSignup())
                 {
-                    cmbRole.SelectedItem = signUp.RegisteredRole;
-                    txtUser.Text = signUp.RegisteredEmail;
-                    txtPass.Text = signUp.RegisteredPassword;
+                    signUp.StartPosition = FormStartPosition.CenterScreen;
+
+                    if (signUp.ShowDialog() == DialogResult.OK)
+                    {
+                        cmbRole.SelectedItem = signUp.RegisteredRole;
+                        txtUser.Text = signUp.RegisteredEmail;
+                        txtPass.Text = signUp.RegisteredPassword;
+                    }
                 }
+            }
+            finally
+            {
+                Show();
+                Activate();
             }
         }
     }

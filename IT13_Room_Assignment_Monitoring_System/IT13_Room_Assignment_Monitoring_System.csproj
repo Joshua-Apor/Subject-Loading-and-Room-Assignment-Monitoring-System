@@ -111,7 +111,6 @@
     <Compile Include="Models\Academics\AcadTerm.cs" />
     <Compile Include="Models\Academics\Department.cs" />
     <Compile Include="Models\Academics\Section.cs" />
-    <Compile Include="Models\Academics\Subject.cs" />
     <Compile Include="Models\Academics\SubjectOffer.cs" />
     <Compile Include="Models\Facilities\Room.cs" />
     <Compile Include="Models\Facilities\TimeSlot.cs" />
@@ -218,6 +217,7 @@
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
     </Compile>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
@@ -233,6 +233,8 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <None Include="Resources\eye icon.png" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
