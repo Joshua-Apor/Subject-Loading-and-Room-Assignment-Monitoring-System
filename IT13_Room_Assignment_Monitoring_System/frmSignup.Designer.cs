@@ -65,8 +65,9 @@
             this.pnlLeftBrand.Controls.Add(this.lblBadge);
             this.pnlLeftBrand.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlLeftBrand.Location = new System.Drawing.Point(0, 0);
+            this.pnlLeftBrand.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.pnlLeftBrand.Name = "pnlLeftBrand";
-            this.pnlLeftBrand.Size = new System.Drawing.Size(340, 560);
+            this.pnlLeftBrand.Size = new System.Drawing.Size(453, 689);
             this.pnlLeftBrand.TabIndex = 1;
             // 
             // lblAppTitle
@@ -74,9 +75,10 @@
             this.lblAppTitle.AutoSize = true;
             this.lblAppTitle.Font = new System.Drawing.Font("Segoe UI", 19F, System.Drawing.FontStyle.Bold);
             this.lblAppTitle.ForeColor = System.Drawing.Color.White;
-            this.lblAppTitle.Location = new System.Drawing.Point(30, 140);
+            this.lblAppTitle.Location = new System.Drawing.Point(40, 172);
+            this.lblAppTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblAppTitle.Name = "lblAppTitle";
-            this.lblAppTitle.Size = new System.Drawing.Size(270, 180);
+            this.lblAppTitle.Size = new System.Drawing.Size(334, 225);
             this.lblAppTitle.TabIndex = 1;
             this.lblAppTitle.Text = "Subject Loading and \r\nRoom Assignment\r\nMonitoring System\r\n\r\n\r\n";
             // 
@@ -85,9 +87,10 @@
             this.lblBadge.AutoSize = true;
             this.lblBadge.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.lblBadge.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
-            this.lblBadge.Location = new System.Drawing.Point(32, 110);
+            this.lblBadge.Location = new System.Drawing.Point(43, 135);
+            this.lblBadge.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblBadge.Name = "lblBadge";
-            this.lblBadge.Size = new System.Drawing.Size(114, 15);
+            this.lblBadge.Size = new System.Drawing.Size(148, 20);
             this.lblBadge.TabIndex = 2;
             this.lblBadge.Text = "ACADEMIC PORTAL";
             // 
@@ -112,9 +115,10 @@
             this.pnlRightForm.Controls.Add(this.lblSub);
             this.pnlRightForm.Controls.Add(this.lblHeader);
             this.pnlRightForm.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlRightForm.Location = new System.Drawing.Point(340, 0);
+            this.pnlRightForm.Location = new System.Drawing.Point(453, 0);
+            this.pnlRightForm.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.pnlRightForm.Name = "pnlRightForm";
-            this.pnlRightForm.Size = new System.Drawing.Size(520, 560);
+            this.pnlRightForm.Size = new System.Drawing.Size(694, 689);
             this.pnlRightForm.TabIndex = 0;
             // 
             // lnkBackToLogin
@@ -124,9 +128,10 @@
             this.lnkBackToLogin.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lnkBackToLogin.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
             this.lnkBackToLogin.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(69)))));
-            this.lnkBackToLogin.Location = new System.Drawing.Point(298, 476);
+            this.lnkBackToLogin.Location = new System.Drawing.Point(397, 586);
+            this.lnkBackToLogin.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lnkBackToLogin.Name = "lnkBackToLogin";
-            this.lnkBackToLogin.Size = new System.Drawing.Size(51, 17);
+            this.lnkBackToLogin.Size = new System.Drawing.Size(63, 21);
             this.lnkBackToLogin.TabIndex = 0;
             this.lnkBackToLogin.TabStop = true;
             this.lnkBackToLogin.Text = "Sign In";
@@ -137,9 +142,10 @@
             this.lblHaveAccount.AutoSize = true;
             this.lblHaveAccount.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.lblHaveAccount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
-            this.lblHaveAccount.Location = new System.Drawing.Point(130, 476);
+            this.lblHaveAccount.Location = new System.Drawing.Point(173, 586);
+            this.lblHaveAccount.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblHaveAccount.Name = "lblHaveAccount";
-            this.lblHaveAccount.Size = new System.Drawing.Size(156, 17);
+            this.lblHaveAccount.Size = new System.Drawing.Size(186, 21);
             this.lblHaveAccount.TabIndex = 1;
             this.lblHaveAccount.Text = "Already have an account?";
             // 
@@ -152,9 +158,10 @@
             this.btnRegister.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRegister.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnRegister.ForeColor = System.Drawing.Color.White;
-            this.btnRegister.Location = new System.Drawing.Point(50, 415);
+            this.btnRegister.Location = new System.Drawing.Point(67, 511);
+            this.btnRegister.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.btnRegister.Name = "btnRegister";
-            this.btnRegister.Size = new System.Drawing.Size(410, 42);
+            this.btnRegister.Size = new System.Drawing.Size(547, 52);
             this.btnRegister.TabIndex = 2;
             this.btnRegister.Text = "Create Account";
             this.btnRegister.UseVisualStyleBackColor = false;
@@ -163,9 +170,10 @@
             // txtConfirmPassword
             // 
             this.txtConfirmPassword.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.txtConfirmPassword.Location = new System.Drawing.Point(50, 367);
+            this.txtConfirmPassword.Location = new System.Drawing.Point(67, 452);
+            this.txtConfirmPassword.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.txtConfirmPassword.Name = "txtConfirmPassword";
-            this.txtConfirmPassword.Size = new System.Drawing.Size(410, 24);
+            this.txtConfirmPassword.Size = new System.Drawing.Size(545, 29);
             this.txtConfirmPassword.TabIndex = 3;
             this.txtConfirmPassword.Text = "password123";
             this.txtConfirmPassword.UseSystemPasswordChar = true;
@@ -175,18 +183,20 @@
             this.lblConfirmPassword.AutoSize = true;
             this.lblConfirmPassword.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblConfirmPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            this.lblConfirmPassword.Location = new System.Drawing.Point(50, 346);
+            this.lblConfirmPassword.Location = new System.Drawing.Point(67, 426);
+            this.lblConfirmPassword.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblConfirmPassword.Name = "lblConfirmPassword";
-            this.lblConfirmPassword.Size = new System.Drawing.Size(120, 17);
+            this.lblConfirmPassword.Size = new System.Drawing.Size(148, 21);
             this.lblConfirmPassword.TabIndex = 4;
             this.lblConfirmPassword.Text = "Confirm Password";
             // 
             // txtPassword
             // 
             this.txtPassword.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.txtPassword.Location = new System.Drawing.Point(50, 307);
+            this.txtPassword.Location = new System.Drawing.Point(67, 378);
+            this.txtPassword.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.txtPassword.Name = "txtPassword";
-            this.txtPassword.Size = new System.Drawing.Size(410, 24);
+            this.txtPassword.Size = new System.Drawing.Size(545, 29);
             this.txtPassword.TabIndex = 5;
             this.txtPassword.Text = "password123";
             this.txtPassword.UseSystemPasswordChar = true;
@@ -196,9 +206,10 @@
             this.lblPassword.AutoSize = true;
             this.lblPassword.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            this.lblPassword.Location = new System.Drawing.Point(50, 286);
+            this.lblPassword.Location = new System.Drawing.Point(67, 352);
+            this.lblPassword.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblPassword.Name = "lblPassword";
-            this.lblPassword.Size = new System.Drawing.Size(66, 17);
+            this.lblPassword.Size = new System.Drawing.Size(82, 21);
             this.lblPassword.TabIndex = 6;
             this.lblPassword.Text = "Password";
             // 
@@ -207,14 +218,10 @@
             this.cmbDepartment.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbDepartment.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.cmbDepartment.FormattingEnabled = true;
-            this.cmbDepartment.Items.AddRange(new object[] {
-            "IT Department",
-            "CS Department",
-            "General Education",
-            "Registrar Office"});
-            this.cmbDepartment.Location = new System.Drawing.Point(260, 245);
+            this.cmbDepartment.Location = new System.Drawing.Point(347, 302);
+            this.cmbDepartment.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.cmbDepartment.Name = "cmbDepartment";
-            this.cmbDepartment.Size = new System.Drawing.Size(200, 25);
+            this.cmbDepartment.Size = new System.Drawing.Size(265, 29);
             this.cmbDepartment.TabIndex = 7;
             // 
             // lblDepartment
@@ -222,9 +229,10 @@
             this.lblDepartment.AutoSize = true;
             this.lblDepartment.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblDepartment.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            this.lblDepartment.Location = new System.Drawing.Point(260, 224);
+            this.lblDepartment.Location = new System.Drawing.Point(347, 276);
+            this.lblDepartment.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblDepartment.Name = "lblDepartment";
-            this.lblDepartment.Size = new System.Drawing.Size(82, 17);
+            this.lblDepartment.Size = new System.Drawing.Size(102, 21);
             this.lblDepartment.TabIndex = 8;
             this.lblDepartment.Text = "Department";
             // 
@@ -233,13 +241,10 @@
             this.cmbRole.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbRole.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.cmbRole.FormattingEnabled = true;
-            this.cmbRole.Items.AddRange(new object[] {
-            "Admin",
-            "Registrar",
-            "Faculty"});
-            this.cmbRole.Location = new System.Drawing.Point(50, 245);
+            this.cmbRole.Location = new System.Drawing.Point(67, 302);
+            this.cmbRole.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.cmbRole.Name = "cmbRole";
-            this.cmbRole.Size = new System.Drawing.Size(195, 25);
+            this.cmbRole.Size = new System.Drawing.Size(259, 29);
             this.cmbRole.TabIndex = 9;
             // 
             // lblRole
@@ -247,18 +252,20 @@
             this.lblRole.AutoSize = true;
             this.lblRole.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblRole.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            this.lblRole.Location = new System.Drawing.Point(50, 224);
+            this.lblRole.Location = new System.Drawing.Point(67, 276);
+            this.lblRole.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblRole.Name = "lblRole";
-            this.lblRole.Size = new System.Drawing.Size(35, 17);
+            this.lblRole.Size = new System.Drawing.Size(44, 21);
             this.lblRole.TabIndex = 10;
             this.lblRole.Text = "Role";
             // 
             // txtEmail
             // 
             this.txtEmail.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.txtEmail.Location = new System.Drawing.Point(50, 185);
+            this.txtEmail.Location = new System.Drawing.Point(67, 228);
+            this.txtEmail.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.txtEmail.Name = "txtEmail";
-            this.txtEmail.Size = new System.Drawing.Size(410, 24);
+            this.txtEmail.Size = new System.Drawing.Size(545, 29);
             this.txtEmail.TabIndex = 11;
             this.txtEmail.Text = "cdizon@school.edu";
             // 
@@ -267,18 +274,20 @@
             this.lblEmail.AutoSize = true;
             this.lblEmail.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblEmail.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            this.lblEmail.Location = new System.Drawing.Point(50, 164);
+            this.lblEmail.Location = new System.Drawing.Point(67, 202);
+            this.lblEmail.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblEmail.Name = "lblEmail";
-            this.lblEmail.Size = new System.Drawing.Size(122, 17);
+            this.lblEmail.Size = new System.Drawing.Size(151, 21);
             this.lblEmail.TabIndex = 12;
             this.lblEmail.Text = "Institutional Email";
             // 
             // txtFullName
             // 
             this.txtFullName.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.txtFullName.Location = new System.Drawing.Point(50, 126);
+            this.txtFullName.Location = new System.Drawing.Point(67, 155);
+            this.txtFullName.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.txtFullName.Name = "txtFullName";
-            this.txtFullName.Size = new System.Drawing.Size(410, 24);
+            this.txtFullName.Size = new System.Drawing.Size(545, 29);
             this.txtFullName.TabIndex = 13;
             this.txtFullName.Text = "Prof. Carlo Dizon";
             // 
@@ -287,9 +296,10 @@
             this.lblFullName.AutoSize = true;
             this.lblFullName.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblFullName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            this.lblFullName.Location = new System.Drawing.Point(50, 105);
+            this.lblFullName.Location = new System.Drawing.Point(67, 129);
+            this.lblFullName.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblFullName.Name = "lblFullName";
-            this.lblFullName.Size = new System.Drawing.Size(71, 17);
+            this.lblFullName.Size = new System.Drawing.Size(88, 21);
             this.lblFullName.TabIndex = 14;
             this.lblFullName.Text = "Full Name";
             // 
@@ -298,9 +308,10 @@
             this.lblSub.AutoSize = true;
             this.lblSub.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.lblSub.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
-            this.lblSub.Location = new System.Drawing.Point(50, 66);
+            this.lblSub.Location = new System.Drawing.Point(67, 81);
+            this.lblSub.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblSub.Name = "lblSub";
-            this.lblSub.Size = new System.Drawing.Size(54, 17);
+            this.lblSub.Size = new System.Drawing.Size(65, 21);
             this.lblSub.TabIndex = 15;
             this.lblSub.Text = "Sign Up";
             this.lblSub.Click += new System.EventHandler(this.lblSub_Click);
@@ -310,22 +321,24 @@
             this.lblHeader.AutoSize = true;
             this.lblHeader.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
             this.lblHeader.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            this.lblHeader.Location = new System.Drawing.Point(48, 30);
+            this.lblHeader.Location = new System.Drawing.Point(64, 37);
+            this.lblHeader.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblHeader.Name = "lblHeader";
-            this.lblHeader.Size = new System.Drawing.Size(189, 32);
+            this.lblHeader.Size = new System.Drawing.Size(232, 41);
             this.lblHeader.TabIndex = 16;
             this.lblHeader.Text = "Create Account";
             // 
             // frmSignup
             // 
             this.AcceptButton = this.btnRegister;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(860, 560);
+            this.ClientSize = new System.Drawing.Size(1147, 689);
             this.Controls.Add(this.pnlRightForm);
             this.Controls.Add(this.pnlLeftBrand);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.MaximizeBox = false;
             this.Name = "frmSignup";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
