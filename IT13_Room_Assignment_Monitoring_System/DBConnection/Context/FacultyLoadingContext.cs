@@ -441,6 +441,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             "The selected subject does not have units for this component.");
                     }
 
+                    LockAssignmentResources(conn, transaction, userProfileID, roomID, sectionID);
                     string roomCheckQuery = @"
                         SELECT COUNT(*)
                         FROM room
@@ -476,6 +477,25 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         }
                     }
 
+                    const string capacityQuery = @"
+                        SELECT s.student_count, r.capacity
+                        FROM section s CROSS JOIN room r
+                        WHERE s.sectionID = @sectionID AND r.roomID = @roomID;";
+                    using (MySqlCommand cmd = new MySqlCommand(capacityQuery, conn, transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@sectionID", sectionID);
+                        cmd.Parameters.AddWithValue("@roomID", roomID);
+                        using (MySqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (!reader.Read())
+                                throw new Exception("The selected section or room does not exist.");
+                            int studentCount = Convert.ToInt32(reader["student_count"]);
+                            int roomCapacity = Convert.ToInt32(reader["capacity"]);
+                            if (studentCount > roomCapacity)
+                                throw new Exception("The selected room capacity (" + roomCapacity +
+                                    ") is too small for this section (" + studentCount + " students).");
+                        }
+                    }
                     string duplicateQuery = @"
                         SELECT COUNT(*)
                         FROM faculty_load fl
@@ -646,6 +666,31 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             }
         }
 
+        private void LockAssignmentResources(
+            MySqlConnection conn, MySqlTransaction transaction,
+            int userProfileID, int roomID, int sectionID)
+        {
+            const string roomQuery = "SELECT roomID FROM room WHERE roomID=@id FOR UPDATE";
+            const string sectionQuery = "SELECT sectionID FROM section WHERE sectionID=@id FOR UPDATE";
+            const string facultyQuery = "SELECT userProfileID FROM user_profile WHERE userProfileID=@id FOR UPDATE";
+
+            using (MySqlCommand cmd = new MySqlCommand(roomQuery, conn, transaction))
+            {
+                cmd.Parameters.AddWithValue("@id", roomID);
+                if (cmd.ExecuteScalar() == null) throw new Exception("The selected room does not exist.");
+            }
+            using (MySqlCommand cmd = new MySqlCommand(sectionQuery, conn, transaction))
+            {
+                cmd.Parameters.AddWithValue("@id", sectionID);
+                if (cmd.ExecuteScalar() == null) throw new Exception("The selected section does not exist.");
+            }
+            using (MySqlCommand cmd = new MySqlCommand(facultyQuery, conn, transaction))
+            {
+                cmd.Parameters.AddWithValue("@id", userProfileID);
+                if (cmd.ExecuteScalar() == null) throw new Exception("The selected faculty member does not exist.");
+            }
+        }
+
         private void CheckScheduleConflict(
             MySqlConnection conn,
             MySqlTransaction transaction,
@@ -679,7 +724,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     OR sc.roomID = @roomID
                     OR sc.sectionID = @sectionID
                 )
-                LIMIT 1;";
+                LIMIT 1 FOR UPDATE;";
 
             using (MySqlCommand cmd =
                 new MySqlCommand(query, conn, transaction))

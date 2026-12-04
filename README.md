@@ -90,19 +90,23 @@
 
 ## IN PROGRESS:
 
-### Room Assignment Module: [Joshua-Apor]
-- Implement adding rooms.
-- Implement editing room information.
-- Implement deleting rooms.
-- Implement room capacity management.
-- Implement room type classification.
-- Display available rooms.
-- Implement room assignment to classes.
-- Prevent double-booking of rooms.
-- Implement room availability checking.
-- Create visual room availability calendar.
-- Display room utilization information.
-- 
+### Schedule Management Module: [Joshua-Apor]
+- Implement schedule creation.
+- Implement schedule editing.
+- Implement schedule deletion.
+- Implement day and time slot selection.
+- Implement faculty assignment.
+- Implement room assignment.
+- Implement subject assignment.
+- Implement schedule search and filtering.
+- Implement schedule conflict detection for faculty.
+- Implement schedule conflict detection for rooms.
+- Implement schedule conflict detection for students.
+- Implement block scheduling support.
+- Display the master class schedule.
+- Implement live schedule viewing.
+- Refresh schedule information when changes occur.
+
 ---
 
 ## DONE:
@@ -186,3 +190,16 @@
 - Prevent faculty loading beyond the allowed limit.
 - Display faculty teaching load.
 - Validate faculty schedule availability.
+
+### Room Assignment Module: [Joshua-Apor]
+- Implement adding rooms.
+- Implement editing room information.
+- Implement deleting rooms.
+- Implement room capacity management.
+- Implement room type classification.
+- Display available rooms.
+- Implement room assignment to classes.
+- Prevent double-booking of rooms.
+- Implement room availability checking.
+- Create visual room availability calendar.
+- Display room utilization information.
