@@ -16,25 +16,11 @@
    * **XAMPP:** Open XAMPP Control Panel and start **MySQL** (and **Apache** if using phpMyAdmin).
 2. **Open your MySQL client** (**SQLyog**, **HeidiSQL**, **MySQL Workbench**, or **phpMyAdmin**) and connect to `localhost` (`root`, blank password by default).
 3. **Import the Schema:**
-   * Create the database `subjectloading_roomassignment_monitoringsys`.
+   * Create the database `db_subject_loading`.
    * Execute the `.sql` schema script located in the `Database/` folder.
 4. **Seed the `department` table** (required so user registration does not trigger a foreign key constraint error on `fk_userprofile_dept`):
 
 ## TO DO:
-
-
-### Room Assignment Module:
-- Implement adding rooms.
-- Implement editing room information.
-- Implement deleting rooms.
-- Implement room capacity management.
-- Implement room type classification.
-- Display available rooms.
-- Implement room assignment to classes.
-- Prevent double-booking of rooms.
-- Implement room availability checking.
-- Create visual room availability calendar.
-- Display room utilization information.
 
 ### Schedule Management Module:
 - Implement schedule creation.
@@ -103,7 +89,20 @@
 ---
 
 ## IN PROGRESS:
- - Not yet
+
+### Room Assignment Module: [Joshua-Apor]
+- Implement adding rooms.
+- Implement editing room information.
+- Implement deleting rooms.
+- Implement room capacity management.
+- Implement room type classification.
+- Display available rooms.
+- Implement room assignment to classes.
+- Prevent double-booking of rooms.
+- Implement room availability checking.
+- Create visual room availability calendar.
+- Display room utilization information.
+- 
 ---
 
 ## DONE:
