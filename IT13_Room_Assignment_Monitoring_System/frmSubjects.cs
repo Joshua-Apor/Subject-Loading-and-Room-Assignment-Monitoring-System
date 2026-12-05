@@ -15,29 +15,9 @@ namespace IT13_Room_Assignment_Monitoring_System
         private Dictionary<int, string> departments = new Dictionary<int, string>();
         private List<Subject> subjectList = new List<Subject>();
 
-        private Button btnEdit;
-
         public frmSubjects()
         {
             InitializeComponent();
-
-            btnEdit = new Button();
-            btnEdit.Name = "btnEdit";
-            btnEdit.Text = "Edit Subject";
-            btnEdit.Size = btnDelete.Size;
-            btnEdit.Location = new Point(
-                btnDelete.Left - btnDelete.Width - 10,
-                btnDelete.Top
-            );
-            btnEdit.BackColor = btnDelete.BackColor;
-            btnEdit.ForeColor = btnDelete.ForeColor;
-            btnEdit.FlatStyle = btnDelete.FlatStyle;
-            btnEdit.Font = btnDelete.Font;
-            btnEdit.Cursor = Cursors.Hand;
-            btnEdit.Click += btnEdit_Click;
-
-            pnlToolbar.Controls.Add(btnEdit);
-            btnEdit.BringToFront();
 
             LoadDepartments();
             LoadSubjects();

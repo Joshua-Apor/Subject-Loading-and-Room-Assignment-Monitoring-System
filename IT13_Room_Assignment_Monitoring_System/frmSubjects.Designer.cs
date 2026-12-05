@@ -8,6 +8,8 @@
         private System.Windows.Forms.TextBox txtSearch;
         private System.Windows.Forms.ComboBox cmbDept;
         private System.Windows.Forms.Button btnAdd;
+        private System.Windows.Forms.Button btnEdit;
+        private System.Windows.Forms.FlowLayoutPanel flowButtons;
         private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.DataGridView dgvSubjects;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCode;
@@ -39,11 +41,14 @@
             this.pnlToolbar = new System.Windows.Forms.Panel();
             this.btnDelete = new System.Windows.Forms.Button();
             this.btnAdd = new System.Windows.Forms.Button();
+            this.btnEdit = new System.Windows.Forms.Button();
+            this.flowButtons = new System.Windows.Forms.FlowLayoutPanel();
             this.cmbDept = new System.Windows.Forms.ComboBox();
             this.txtSearch = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSubjects)).BeginInit();
             this.cardMain.SuspendLayout();
             this.pnlToolbar.SuspendLayout();
+            this.flowButtons.SuspendLayout();
             this.SuspendLayout();
             // 
             // dgvSubjects
@@ -155,8 +160,7 @@
             // 
             // pnlToolbar
             // 
-            this.pnlToolbar.Controls.Add(this.btnDelete);
-            this.pnlToolbar.Controls.Add(this.btnAdd);
+            this.pnlToolbar.Controls.Add(this.flowButtons);
             this.pnlToolbar.Controls.Add(this.cmbDept);
             this.pnlToolbar.Controls.Add(this.txtSearch);
             this.pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
@@ -166,41 +170,76 @@
             this.pnlToolbar.Size = new System.Drawing.Size(1319, 64);
             this.pnlToolbar.TabIndex = 1;
             // 
+            // flowButtons
+            // 
+            this.flowButtons.AutoSize = true;
+            this.flowButtons.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.flowButtons.Controls.Add(this.btnAdd);
+            this.flowButtons.Controls.Add(this.btnEdit);
+            this.flowButtons.Controls.Add(this.btnDelete);
+            this.flowButtons.Dock = System.Windows.Forms.DockStyle.Right;
+            this.flowButtons.FlowDirection = System.Windows.Forms.FlowDirection.LeftToRight;
+            this.flowButtons.Location = new System.Drawing.Point(900, 0);
+            this.flowButtons.Margin = new System.Windows.Forms.Padding(0);
+            this.flowButtons.Name = "flowButtons";
+            this.flowButtons.Padding = new System.Windows.Forms.Padding(0, 11, 0, 0);
+            this.flowButtons.Size = new System.Drawing.Size(419, 64);
+            this.flowButtons.TabIndex = 4;
+            this.flowButtons.WrapContents = false;
+            // 
+            // btnAdd
+            // 
+            this.btnAdd.BackColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.btnAdd.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnAdd.FlatAppearance.BorderSize = 0;
+            this.btnAdd.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(30, 126, 87);
+            this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAdd.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnAdd.ForeColor = System.Drawing.Color.White;
+            this.btnAdd.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
+            this.btnAdd.Name = "btnAdd";
+            this.btnAdd.Size = new System.Drawing.Size(150, 42);
+            this.btnAdd.TabIndex = 0;
+            this.btnAdd.Text = "+ Add Subject";
+            this.btnAdd.UseVisualStyleBackColor = false;
+            this.btnAdd.Click += new System.EventHandler(this.btnAdd_Click);
+            // 
+            // btnEdit
+            // 
+            this.btnEdit.BackColor = System.Drawing.Color.White;
+            this.btnEdit.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnEdit.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.btnEdit.FlatAppearance.BorderSize = 1;
+            this.btnEdit.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(209, 250, 229);
+            this.btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEdit.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnEdit.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.btnEdit.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
+            this.btnEdit.Name = "btnEdit";
+            this.btnEdit.Size = new System.Drawing.Size(140, 42);
+            this.btnEdit.TabIndex = 1;
+            this.btnEdit.Text = "Edit Subject";
+            this.btnEdit.UseVisualStyleBackColor = false;
+            this.btnEdit.Click += new System.EventHandler(this.btnEdit_Click);
+            // 
             // btnDelete
             // 
-            this.btnDelete.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnDelete.BackColor = System.Drawing.Color.White;
             this.btnDelete.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnDelete.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(231)))), ((int)(((byte)(226)))));
+            this.btnDelete.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(222, 231, 226);
+            this.btnDelete.FlatAppearance.BorderSize = 1;
+            this.btnDelete.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(244, 247, 245);
             this.btnDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDelete.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnDelete.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(69)))));
-            this.btnDelete.Location = new System.Drawing.Point(1166, 5);
-            this.btnDelete.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnDelete.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.btnDelete.Margin = new System.Windows.Forms.Padding(0);
             this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(147, 42);
-            this.btnDelete.TabIndex = 0;
+            this.btnDelete.Size = new System.Drawing.Size(119, 42);
+            this.btnDelete.TabIndex = 2;
             this.btnDelete.Text = "Remove";
             this.btnDelete.UseVisualStyleBackColor = false;
             this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
             // 
-            // btnAdd
-            // 
-            this.btnAdd.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnAdd.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(69)))));
-            this.btnAdd.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnAdd.FlatAppearance.BorderSize = 0;
-            this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAdd.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnAdd.ForeColor = System.Drawing.Color.White;
-            this.btnAdd.Location = new System.Drawing.Point(967, 5);
-            this.btnAdd.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new System.Drawing.Size(187, 42);
-            this.btnAdd.TabIndex = 1;
-            this.btnAdd.Text = "+ Add Subject";
-            this.btnAdd.UseVisualStyleBackColor = false;
-            this.btnAdd.Click += new System.EventHandler(this.btnAdd_Click);
             // 
             // cmbDept
             // 
@@ -246,6 +285,8 @@
             this.cardMain.ResumeLayout(false);
             this.pnlToolbar.ResumeLayout(false);
             this.pnlToolbar.PerformLayout();
+            this.flowButtons.ResumeLayout(false);
+            this.flowButtons.PerformLayout();
             this.ResumeLayout(false);
 
         }
