@@ -1,8 +1,9 @@
-﻿using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using IT13_Room_Assignment_Monitoring_System.Models.Facilities;
 using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -11,13 +12,13 @@ namespace IT13_Room_Assignment_Monitoring_System
     public partial class frmRooms : UserControl
     {
         private readonly FacilityContext _context = new FacilityContext();
-        private readonly Button _edit = new Button();
-        private readonly Button _delete = new Button();
-        private readonly Button _assign = new Button();
+        private readonly Button _edit;
+        private readonly Button _delete;
+        private readonly Button _assign;
         private readonly FacultyLoadingContext _facultyContext = new FacultyLoadingContext();
         private readonly SubjectOfferingContext _offeringContext = new SubjectOfferingContext();
-        private readonly DateTimePicker _date = new DateTimePicker();
-        private readonly Label _utilization = new Label();
+        private readonly DateTimePicker _date;
+        private readonly Label _utilization;
         private bool _loading;
         private static readonly string[] RoomTypes = {
             "Lecture Room", "Computer Laboratory", "Networking Lab",
@@ -34,48 +35,25 @@ namespace IT13_Room_Assignment_Monitoring_System
         public frmRooms()
         {
             InitializeComponent();
-            colRoomNum.HeaderText = "Room Number";
-            colBuilding.HeaderText = "Room Type";
-            colRoomType.HeaderText = "Capacity";
-            colCap.HeaderText = "Operational";
-            colRoomStatus.HeaderText = "Day Utilization";
-            btnAddRoom.Location = new Point(590, 2);
-            btnAddRoom.Size = new Size(120, 32);
-            AddButton(_assign, "Assign Class", 460);
-            _assign.Size = new Size(120, 32);
-            AddButton(_edit, "Edit", 718);
-            AddButton(_delete, "Delete", 804);
+            _edit = btnEditRoom;
+            _delete = btnDeleteRoom;
+            _assign = btnAssignClass;
+            _date = dtpAvailabilityDate;
+            _utilization = lblUtilization;
+
             _assign.Click += AssignClass;
             _edit.Click += EditRoom;
             _delete.Click += DeleteRoom;
             dgvInventory.SelectionChanged += (s, e) => UpdateButtons();
-            _date.Format = DateTimePickerFormat.Custom;
-            _date.CustomFormat = "dddd, MMMM d, yyyy";
-            _date.Width = 210;
-            _date.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            _date.Location = new Point(760, 2);
             _date.ValueChanged += (s, e) => LoadData();
-            _utilization.AutoSize = true;
-            _utilization.Location = new Point(360, 11);
-            _utilization.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            _utilization.ForeColor = Theme.PrimaryDark;
-            pnlCalHeader.Controls.Add(_date);
-            pnlCalHeader.Controls.Add(_utilization);
+
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+
             dgvAvailability.Columns.Clear();
             dgvAvailability.Columns.Add(new DataGridViewTextBoxColumn {
                 Name = "room", HeaderText = "Room", ReadOnly = true
             });
             LoadData();
-        }
-
-        private void AddButton(Button b, string text, int x)
-        {
-            b.Text = text; b.Location = new Point(x, 2); b.Size = new Size(80, 32);
-            b.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            b.FlatStyle = btnAddRoom.FlatStyle; b.FlatAppearance.BorderSize = 0;
-            b.BackColor = btnAddRoom.BackColor; b.ForeColor = btnAddRoom.ForeColor;
-            b.Font = btnAddRoom.Font; b.Cursor = Cursors.Hand;
-            pnlInvHeader.Controls.Add(b); b.BringToFront();
         }
 
         private string ConnString { get { return DBConnection.Helpers.MySQLConnection.GetConnectionString(); } }
@@ -307,9 +285,17 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void UpdateButtons()
         {
             Room room = dgvInventory.SelectedRows.Count == 0 ? null : dgvInventory.SelectedRows[0].Tag as Room;
-            _edit.Enabled = room != null;
-            _delete.Enabled = room != null;
-            _assign.Enabled = room != null && room.is_available;
+            SetRoomActionState(_edit, room != null);
+            SetRoomActionState(_delete, room != null);
+            SetRoomActionState(_assign, room != null && room.is_available);
+        }
+
+        private void SetRoomActionState(Button button, bool enabled)
+        {
+            button.Enabled = enabled;
+            button.BackColor = enabled ? Theme.Primary : Color.FromArgb(229, 233, 231);
+            button.ForeColor = enabled ? Color.White : Theme.TextSecondary;
+            button.Cursor = enabled ? Cursors.Hand : Cursors.Default;
         }
 
         private static void ShowRoomError(string action, Exception ex)

@@ -1,4 +1,4 @@
-﻿namespace IT13_Room_Assignment_Monitoring_System
+namespace IT13_Room_Assignment_Monitoring_System
 {
     partial class frmSchedules
     {
@@ -7,6 +7,12 @@
         private System.Windows.Forms.Panel pnlToolbar;
         private System.Windows.Forms.ComboBox cmbDay;
         private System.Windows.Forms.Button btnNewSched;
+        private System.Windows.Forms.Label lblScheduleTerm;
+        private System.Windows.Forms.TextBox txtScheduleSearch;
+        private System.Windows.Forms.ComboBox cmbBlockFilter;
+        private System.Windows.Forms.Button btnAddBlockSlots;
+        private System.Windows.Forms.Button btnEditSchedule;
+        private System.Windows.Forms.Button btnDeleteSchedule;
         private System.Windows.Forms.DataGridView dgvSchedules;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDay;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSchedTime;
@@ -39,6 +45,12 @@
             this.pnlToolbar = new System.Windows.Forms.Panel();
             this.cmbDay = new System.Windows.Forms.ComboBox();
             this.btnNewSched = new System.Windows.Forms.Button();
+            this.lblScheduleTerm = new System.Windows.Forms.Label();
+            this.txtScheduleSearch = new System.Windows.Forms.TextBox();
+            this.cmbBlockFilter = new System.Windows.Forms.ComboBox();
+            this.btnAddBlockSlots = new System.Windows.Forms.Button();
+            this.btnEditSchedule = new System.Windows.Forms.Button();
+            this.btnDeleteSchedule = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSchedules)).BeginInit();
             this.cardMain.SuspendLayout();
             this.pnlToolbar.SuspendLayout();
@@ -52,14 +64,15 @@
             this.cardMain.Padding = new System.Windows.Forms.Padding(18);
 
             this.pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlToolbar.Size = new System.Drawing.Size(989, 52);
+            this.pnlToolbar.Size = new System.Drawing.Size(989, 92);
 
             this.cmbDay.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbDay.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.cmbDay.Items.AddRange(new object[] { "All Days", "MWF", "TTh", "Wednesday", "Saturday" });
+            this.cmbDay.Items.Add("All Days");
             this.cmbDay.Location = new System.Drawing.Point(0, 6);
             this.cmbDay.Name = "cmbDay";
-            this.cmbDay.Size = new System.Drawing.Size(160, 25);
+            this.cmbDay.Size = new System.Drawing.Size(150, 25);
+            this.cmbDay.TabIndex = 0;
 
             this.btnNewSched.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnNewSched.BackColor = System.Drawing.Color.FromArgb(22, 101, 69);
@@ -68,15 +81,84 @@
             this.btnNewSched.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNewSched.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNewSched.ForeColor = System.Drawing.Color.White;
-            this.btnNewSched.Location = new System.Drawing.Point(830, 4);
+            this.btnNewSched.Location = new System.Drawing.Point(850, 4);
             this.btnNewSched.Name = "btnNewSched";
-            this.btnNewSched.Size = new System.Drawing.Size(155, 34);
+            this.btnNewSched.Size = new System.Drawing.Size(135, 34);
             this.btnNewSched.Text = "+ Create Schedule";
             this.btnNewSched.UseVisualStyleBackColor = false;
             this.btnNewSched.Click += new System.EventHandler(this.btnNewSched_Click);
 
+            this.lblScheduleTerm.AutoSize = true;
+            this.lblScheduleTerm.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblScheduleTerm.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblScheduleTerm.Location = new System.Drawing.Point(170, 11);
+            this.lblScheduleTerm.Name = "lblScheduleTerm";
+            this.lblScheduleTerm.Size = new System.Drawing.Size(150, 15);
+            this.lblScheduleTerm.Text = "No active academic term";
+
+            this.txtScheduleSearch.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtScheduleSearch.Location = new System.Drawing.Point(360, 6);
+            this.txtScheduleSearch.Name = "txtScheduleSearch";
+            this.txtScheduleSearch.Size = new System.Drawing.Size(210, 23);
+            this.txtScheduleSearch.TabIndex = 1;
+
+            this.cmbBlockFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbBlockFilter.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.cmbBlockFilter.Items.Add("All Blocks");
+            this.cmbBlockFilter.Location = new System.Drawing.Point(585, 6);
+            this.cmbBlockFilter.Name = "cmbBlockFilter";
+            this.cmbBlockFilter.Size = new System.Drawing.Size(160, 25);
+            this.cmbBlockFilter.TabIndex = 2;
+
+            this.btnAddBlockSlots.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAddBlockSlots.BackColor = System.Drawing.Color.FromArgb(229, 233, 231);
+            this.btnAddBlockSlots.Cursor = System.Windows.Forms.Cursors.Default;
+            this.btnAddBlockSlots.Enabled = false;
+            this.btnAddBlockSlots.FlatAppearance.BorderSize = 0;
+            this.btnAddBlockSlots.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAddBlockSlots.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnAddBlockSlots.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.btnAddBlockSlots.Location = new System.Drawing.Point(750, 50);
+            this.btnAddBlockSlots.Name = "btnAddBlockSlots";
+            this.btnAddBlockSlots.Size = new System.Drawing.Size(85, 34);
+            this.btnAddBlockSlots.Text = "Add Slots";
+            this.btnAddBlockSlots.UseVisualStyleBackColor = false;
+
+            this.btnEditSchedule.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnEditSchedule.BackColor = System.Drawing.Color.FromArgb(229, 233, 231);
+            this.btnEditSchedule.Cursor = System.Windows.Forms.Cursors.Default;
+            this.btnEditSchedule.Enabled = false;
+            this.btnEditSchedule.FlatAppearance.BorderSize = 0;
+            this.btnEditSchedule.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEditSchedule.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnEditSchedule.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.btnEditSchedule.Location = new System.Drawing.Point(843, 50);
+            this.btnEditSchedule.Name = "btnEditSchedule";
+            this.btnEditSchedule.Size = new System.Drawing.Size(60, 34);
+            this.btnEditSchedule.Text = "Edit";
+            this.btnEditSchedule.UseVisualStyleBackColor = false;
+
+            this.btnDeleteSchedule.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnDeleteSchedule.BackColor = System.Drawing.Color.FromArgb(229, 233, 231);
+            this.btnDeleteSchedule.Cursor = System.Windows.Forms.Cursors.Default;
+            this.btnDeleteSchedule.Enabled = false;
+            this.btnDeleteSchedule.FlatAppearance.BorderSize = 0;
+            this.btnDeleteSchedule.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDeleteSchedule.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnDeleteSchedule.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.btnDeleteSchedule.Location = new System.Drawing.Point(911, 50);
+            this.btnDeleteSchedule.Name = "btnDeleteSchedule";
+            this.btnDeleteSchedule.Size = new System.Drawing.Size(70, 34);
+            this.btnDeleteSchedule.Text = "Delete";
+            this.btnDeleteSchedule.UseVisualStyleBackColor = false;
             this.pnlToolbar.Controls.Add(this.btnNewSched);
             this.pnlToolbar.Controls.Add(this.cmbDay);
+            this.pnlToolbar.Controls.Add(this.lblScheduleTerm);
+            this.pnlToolbar.Controls.Add(this.txtScheduleSearch);
+            this.pnlToolbar.Controls.Add(this.cmbBlockFilter);
+            this.pnlToolbar.Controls.Add(this.btnAddBlockSlots);
+            this.pnlToolbar.Controls.Add(this.btnEditSchedule);
+            this.pnlToolbar.Controls.Add(this.btnDeleteSchedule);
 
             this.dgvSchedules.AllowUserToAddRows = false;
             this.dgvSchedules.AllowUserToDeleteRows = false;

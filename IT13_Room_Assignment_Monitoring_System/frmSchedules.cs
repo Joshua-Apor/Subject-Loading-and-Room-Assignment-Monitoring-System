@@ -1,46 +1,383 @@
-﻿using System;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.Models.Facilities;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System
 {
     public partial class frmSchedules : UserControl
     {
+        private readonly SchedulingContext _schedules = new SchedulingContext();
+        private readonly FacultyLoadingContext _faculty = new FacultyLoadingContext();
+        private readonly SubjectOfferingContext _offerings = new SubjectOfferingContext();
+        private readonly FacilityContext _facilities = new FacilityContext();
+        private readonly TextBox _search;
+        private readonly ComboBox _blockFilter;
+        private readonly Button _editButton;
+        private readonly Button _deleteButton;
+        private readonly Button _addBlockSlotsButton;
+        private readonly Label _termLabel;
+        private readonly Timer _refreshTimer = new Timer();
+        private List<SchedulingContext.ScheduleViewRow> _rows =
+            new List<SchedulingContext.ScheduleViewRow>();
+        private int _termID;
+
         public frmSchedules()
         {
             InitializeComponent();
-            cmbDay.SelectedIndex = 0;
+            _search = txtScheduleSearch;
+            _blockFilter = cmbBlockFilter;
+            _editButton = btnEditSchedule;
+            _deleteButton = btnDeleteSchedule;
+            _addBlockSlotsButton = btnAddBlockSlots;
+            _termLabel = lblScheduleTerm;
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+            ConfigureToolbar();
+            LoadActiveTerm();
+            _refreshTimer.Interval = 30000;
+            _refreshTimer.Tick += (s, e) => RefreshSchedules();
+            _refreshTimer.Start();
+            Disposed += (s, e) => _refreshTimer.Dispose();
+        }
 
-            dgvSchedules.Rows.Add("MWF", "08:00 - 09:00 AM", "IT 13 - OOP", "BSIT-2A", "Prof. M. Santos", "Lab 301", "Clear");
-            dgvSchedules.Rows.Add("MWF", "09:00 - 10:00 AM", "IT 15 - Database", "BSIT-3A", "Dr. A. Cruz", "Lab 302", "Clear");
-            dgvSchedules.Rows.Add("TTh", "10:00 - 11:30 AM", "CS 21 - Data Struct", "BSCS-2B", "Prof. R. Reyes", "Room 204", "Clear");
-            dgvSchedules.Rows.Add("TTh", "01:00 - 02:30 PM", "CS 32 - Software Eng", "BSCS-3A", "Dr. E. Bautista", "Room 202", "Clear");
-            dgvSchedules.Rows.Add("Wednesday", "10:00 - 11:30 AM", "GE 04 - Purposive Comm", "BSIT-1C", "Prof. L. Garcia", "Room 105", "Clear");
+        private void ConfigureToolbar()
+        {
+            cmbDay.Items.Clear();
+            cmbDay.Items.Add("All Days");
+            foreach (string day in _facilities.GetTimeSlots().Select(x => x.dayOfweek).Distinct())
+                cmbDay.Items.Add(day);
+            cmbDay.SelectedIndexChanged += (s, e) => ApplyFilters();
+            if (cmbDay.Items.Count > 0) cmbDay.SelectedIndex = 0;
+
+            _search.TextChanged += (s, e) => ApplyFilters();
+            _blockFilter.Items.Clear();
+            _blockFilter.Items.Add("All Blocks");
+            foreach (var section in _faculty.GetSections())
+                _blockFilter.Items.Add(section.DisplayName);
+            _blockFilter.SelectedIndexChanged += (s, e) => ApplyFilters();
+            _blockFilter.SelectedIndex = 0;
+
+            _addBlockSlotsButton.Click += AddBlockSlotsToSelected;
+            _editButton.Click += EditSelectedSchedule;
+            _deleteButton.Click += DeleteSelectedSchedule;
+            dgvSchedules.SelectionChanged += (s, e) => UpdateActionButtons();
+            dgvSchedules.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) EditSelectedSchedule(s, e); };
+        }
+
+        private void LoadActiveTerm()
+        {
+            List<SubjectOfferingContext.AcademicTerm> terms = _offerings.GetAvailableTerms();
+            if (terms.Count == 0)
+            {
+                _termID = 0;
+                _termLabel.Text = "No available academic term";
+                btnNewSched.Text = "+ Create Term";
+                btnNewSched.Enabled = true;
+                dgvSchedules.Rows.Clear();
+                UpdateActionButtons();
+                return;
+            }
+            _termID = terms[0].TermID;
+            _termLabel.Text = "Term: " + terms[0].DisplayName;
+            btnNewSched.Text = "+ Create Schedule";
+            btnNewSched.Enabled = true;
+            LoadScheduleRows();
+        }
+
+        private void RefreshSchedules()
+        {
+            LoadActiveTerm();
+        }
+
+        private void LoadScheduleRows()
+        {
+            if (_termID <= 0) return;
+            _rows = _schedules.GetScheduleRows(_termID);
+            ApplyFilters();
+        }
+
+        private void ApplyFilters()
+        {
+            if (_termID <= 0 || cmbDay.SelectedItem == null || _blockFilter.SelectedItem == null) return;
+            string day = cmbDay.SelectedItem.ToString();
+            string block = _blockFilter.SelectedItem.ToString();
+            string search = _search.Text.Trim();
+            dgvSchedules.Rows.Clear();
+
+            foreach (SchedulingContext.ScheduleViewRow row in _rows)
+            {
+                if (day != "All Days" && !string.Equals(day, row.Day, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (block != "All Blocks" && !string.Equals(block, row.Section, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                string searchable = row.Day + " " + row.Time + " " + row.Subject + " " +
+                    row.Section + " " + row.Faculty + " " + row.Room + " " + row.Component;
+                if (search.Length > 0 && searchable.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+
+                int index = dgvSchedules.Rows.Add(row.Day, row.Time, row.Subject,
+                    row.Section, row.Faculty, row.Room, row.Component + " - Clear");
+                dgvSchedules.Rows[index].Tag = row;
+            }
+            UpdateActionButtons();
         }
 
         private void btnNewSched_Click(object sender, EventArgs e)
         {
-            using (var dlg = new SampleEntryDialog("Create Class Schedule", new[]
+            if (_termID <= 0)
             {
-                ("Day(s)", "MWF", new[] { "MWF", "TTh", "Wednesday", "Saturday" }),
-                ("Time Slot", "01:00 - 02:00 PM", null),
-                ("Subject", "IT 18 - Web Systems", null),
-                ("Block / Section", "BSIT-3B", null),
-                ("Instructor", "Prof. J. Mendoza", null),
-                ("Assigned Room", "Lab 301", new[] { "Lab 301", "Lab 302", "Room 105", "Room 204" })
+                using (SampleEntryDialog termDialog = new SampleEntryDialog("Create Academic Term", new[]
+                {
+                    ("School Year", "", (string[])null),
+                    ("Semester", "1st Semester", new[] { "1st Semester", "2nd Semester", "Summer" })
+                }))
+                {
+                    if (termDialog.ShowDialog(this) != DialogResult.OK) return;
+                    if (_offerings.AddAcademicTerm(termDialog.Values["School Year"], termDialog.Values["Semester"]))
+                    {
+                        LoadActiveTerm();
+                        ResetFiltersAndReload();
+                    }
+                }
+                return;
+            }
+            var faculty = _faculty.GetFacultyMembers();
+            var offerings = _faculty.GetAvailableOfferings(_termID);
+            var sections = _faculty.GetSections();
+            var rooms = _faculty.GetAvailableRooms();
+            var slots = _faculty.GetTimeSlots();
+            if (faculty.Count == 0 || offerings.Count == 0 || sections.Count == 0 ||
+                rooms.Count == 0 || slots.Count == 0)
+            {
+                MessageBox.Show("Configure faculty, subject offerings, blocks/sections, available rooms, and time slots first.",
+                    "Missing Records", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string[] facultyOptions = faculty.ConvertAll(x => x.DisplayName).ToArray();
+            string[] offeringOptions = offerings.ConvertAll(x => x.DisplayName).ToArray();
+            string[] sectionOptions = sections.ConvertAll(x => x.DisplayName).ToArray();
+            string[] roomOptions = rooms.ConvertAll(x => x.DisplayName).ToArray();
+            string[] slotOptions = slots.ConvertAll(x => x.DisplayName).ToArray();
+            using (SampleEntryDialog dlg = new SampleEntryDialog("Create Schedule for a Block / Section", new[]
+            {
+                ("Faculty", facultyOptions[0], facultyOptions),
+                ("Subject", offeringOptions[0], offeringOptions),
+                ("Block / Section", sectionOptions[0], sectionOptions),
+                ("Room", roomOptions[0], roomOptions),
+                ("Day / Time Slot", slotOptions[0], slotOptions),
+                ("Component", "Lecture", new[] { "Lecture", "Laboratory" })
             }))
             {
-                if (dlg.ShowDialog() == DialogResult.OK)
+                if (dlg.ShowDialog() != DialogResult.OK) return;
+                var f = faculty.Find(x => x.DisplayName == dlg.Values["Faculty"]);
+                var o = offerings.Find(x => x.DisplayName == dlg.Values["Subject"]);
+                var sec = sections.Find(x => x.DisplayName == dlg.Values["Block / Section"]);
+                var room = rooms.Find(x => x.DisplayName == dlg.Values["Room"]);
+                var slot = slots.Find(x => x.DisplayName == dlg.Values["Day / Time Slot"]);
+                if (f == null || o == null || sec == null || room == null || slot == null)
                 {
-                    dgvSchedules.Rows.Add(
-                        dlg.Values["Day(s)"],
-                        dlg.Values["Time Slot"],
-                        dlg.Values["Subject"],
-                        dlg.Values["Block / Section"],
-                        dlg.Values["Instructor"],
-                        dlg.Values["Assigned Room"],
-                        "Clear");
+                    MessageBox.Show("Select valid schedule details.", "Invalid Schedule",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (_faculty.AssignFaculty(f.UserProfileID, o.OfferID, sec.SectionID,
+                    room.RoomID, slot.SlotID, dlg.Values["Component"]))
+                {
+                    ResetFiltersAndReload();
+                    MessageBox.Show("Schedule created successfully.", "Schedule Saved",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
+        }
+
+        private void AddBlockSlotsToSelected(object sender, EventArgs e)
+        {
+            if (dgvSchedules.SelectedRows.Count == 0) return;
+            SchedulingContext.ScheduleViewRow row =
+                dgvSchedules.SelectedRows[0].Tag as SchedulingContext.ScheduleViewRow;
+            if (row == null) return;
+
+            var existing = _schedules.GetSchedules().FindAll(x => x.loadID == row.LoadID)
+                .ConvertAll(x => x.slotID);
+            var slots = _faculty.GetTimeSlots();
+            var candidates = slots.FindAll(x => !existing.Contains(x.SlotID));
+            if (candidates.Count == 0)
+            {
+                MessageBox.Show("This block already uses every configured time slot for the selected class.",
+                    "No Additional Slots", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (Form dialog = new Form())
+            using (CheckedListBox list = new CheckedListBox())
+            using (Button save = new Button())
+            using (Button cancel = new Button())
+            {
+                dialog.Text = "Add Time Slots to Block";
+                dialog.StartPosition = FormStartPosition.CenterParent;
+                dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dialog.MinimizeBox = false;
+                dialog.MaximizeBox = false;
+                dialog.ClientSize = new Size(440, 430);
+                Label heading = new Label {
+                    Text = row.Subject + " - " + row.Section + Environment.NewLine +
+                        "Select additional class meetings:",
+                    Dock = DockStyle.Top, Height = 48, Padding = new Padding(10),
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+                };
+                list.Dock = DockStyle.Fill;
+                list.CheckOnClick = true;
+                list.Font = new Font("Segoe UI", 9F);
+                foreach (var slot in candidates) list.Items.Add(slot.DisplayName);
+
+                FlowLayoutPanel buttons = new FlowLayoutPanel {
+                    Dock = DockStyle.Bottom, Height = 48, FlowDirection = FlowDirection.RightToLeft,
+                    Padding = new Padding(5)
+                };
+                save.Text = "Add Slots";
+                save.DialogResult = DialogResult.OK;
+                save.Width = 95;
+                cancel.Text = "Cancel";
+                cancel.DialogResult = DialogResult.Cancel;
+                cancel.Width = 85;
+                buttons.Controls.Add(save);
+                buttons.Controls.Add(cancel);
+                dialog.Controls.Add(list);
+                dialog.Controls.Add(buttons);
+                dialog.Controls.Add(heading);
+                dialog.AcceptButton = save;
+                dialog.CancelButton = cancel;
+
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                List<int> slotIDs = new List<int>();
+                foreach (object item in list.CheckedItems)
+                {
+                    var slot = candidates.Find(x => x.DisplayName == item.ToString());
+                    if (slot != null) slotIDs.Add(slot.SlotID);
+                }
+                if (_schedules.AddBlockSlots(row.LoadID, row.RoomID, row.SectionID,
+                    row.Component, slotIDs))
+                    ResetFiltersAndReload();
+            }
+        }
+
+        private void EditSelectedSchedule(object sender, EventArgs e)
+        {
+            if (dgvSchedules.SelectedRows.Count == 0) return;
+            SchedulingContext.ScheduleViewRow row =
+                dgvSchedules.SelectedRows[0].Tag as SchedulingContext.ScheduleViewRow;
+            if (row == null) return;
+
+            List<Room> rooms = _facilities.GetRooms();
+            var faculty = _faculty.GetFacultyMembers();
+            var offerings = _faculty.GetAvailableOfferings(_termID);
+            var sections = _faculty.GetSections();
+            var slots = _faculty.GetTimeSlots();
+            if (rooms.Count == 0 || faculty.Count == 0 || offerings.Count == 0 ||
+                sections.Count == 0 || slots.Count == 0) return;
+
+            string[] roomOptions = rooms.ConvertAll(x => x.room_number + " - " + x.room_type).ToArray();
+            string[] facultyOptions = faculty.ConvertAll(x => x.DisplayName).ToArray();
+            string[] offerOptions = offerings.ConvertAll(x => x.DisplayName).ToArray();
+            string[] sectionOptions = sections.ConvertAll(x => x.DisplayName).ToArray();
+            string[] slotOptions = slots.ConvertAll(x => x.DisplayName).ToArray();
+            Room oldRoom = rooms.Find(x => x.roomID == row.RoomID);
+            var oldFaculty = faculty.Find(x => x.UserProfileID == row.UserProfileID);
+            var oldOffer = offerings.Find(x => x.OfferID == row.OfferID);
+            var oldSection = sections.Find(x => x.SectionID == row.SectionID);
+            var oldSlot = slots.Find(x => x.SlotID == row.SlotID);
+            string roomDefault = oldRoom == null ? roomOptions[0] : oldRoom.room_number + " - " + oldRoom.room_type;
+            string sectionDefault = oldSection == null ? sectionOptions[0] : oldSection.DisplayName;
+            string slotDefault = oldSlot == null ? slotOptions[0] : oldSlot.DisplayName;
+            string facultyDefault = oldFaculty == null ? facultyOptions[0] : oldFaculty.DisplayName;
+            string offerDefault = oldOffer == null ? offerOptions[0] : oldOffer.DisplayName;
+
+            bool isBlockSchedule = _schedules.GetSchedules().FindAll(x => x.loadID == row.LoadID).Count > 1;
+            if (isBlockSchedule)
+            {
+                using (SampleEntryDialog dlg = new SampleEntryDialog("Edit Block Meeting", new[]
+                {
+                    ("Room", roomDefault, roomOptions),
+                    ("Block / Section", sectionDefault, sectionOptions),
+                    ("Day / Time Slot", slotDefault, slotOptions),
+                    ("Component", row.Component, new[] { "Lecture", "Laboratory" })
+                }))
+                {
+                    if (dlg.ShowDialog() != DialogResult.OK) return;
+                    Room room = rooms.Find(x => x.room_number + " - " + x.room_type == dlg.Values["Room"]);
+                    var section = sections.Find(x => x.DisplayName == dlg.Values["Block / Section"]);
+                    var slot = slots.Find(x => x.DisplayName == dlg.Values["Day / Time Slot"]);
+                    if (room != null && section != null && slot != null &&
+                        _schedules.UpdateSchedule(row.ScheduleID, row.UserProfileID, row.OfferID,
+                            room.roomID, section.SectionID, slot.SlotID, dlg.Values["Component"]))
+                        ResetFiltersAndReload();
+                }
+                return;
+            }
+
+            using (SampleEntryDialog dlg = new SampleEntryDialog("Edit Schedule", new[]
+            {
+                ("Faculty", facultyDefault, facultyOptions),
+                ("Subject", offerDefault, offerOptions),
+                ("Room", roomDefault, roomOptions),
+                ("Block / Section", sectionDefault, sectionOptions),
+                ("Day / Time Slot", slotDefault, slotOptions),
+                ("Component", row.Component, new[] { "Lecture", "Laboratory" })
+            }))
+            {
+                if (dlg.ShowDialog() != DialogResult.OK) return;
+                var selectedFaculty = faculty.Find(x => x.DisplayName == dlg.Values["Faculty"]);
+                var selectedOffer = offerings.Find(x => x.DisplayName == dlg.Values["Subject"]);
+                Room room = rooms.Find(x => x.room_number + " - " + x.room_type == dlg.Values["Room"]);
+                var section = sections.Find(x => x.DisplayName == dlg.Values["Block / Section"]);
+                var slot = slots.Find(x => x.DisplayName == dlg.Values["Day / Time Slot"]);
+                if (selectedFaculty == null || selectedOffer == null || room == null || section == null || slot == null)
+                    return;
+                if (_schedules.UpdateSchedule(row.ScheduleID, selectedFaculty.UserProfileID,
+                    selectedOffer.OfferID, room.roomID, section.SectionID, slot.SlotID,
+                    dlg.Values["Component"]))
+                    ResetFiltersAndReload();
+            }
+        }
+        private void DeleteSelectedSchedule(object sender, EventArgs e)
+        {
+            if (dgvSchedules.SelectedRows.Count == 0) return;
+            SchedulingContext.ScheduleViewRow row =
+                dgvSchedules.SelectedRows[0].Tag as SchedulingContext.ScheduleViewRow;
+            if (row == null) return;
+            if (MessageBox.Show("Delete " + row.Subject + " for " + row.Section + "?",
+                "Confirm Schedule Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+            if (_schedules.DeleteSchedule(row.ScheduleID)) ResetFiltersAndReload();
+        }
+
+        private void ResetFiltersAndReload()
+        {
+            if (cmbDay.Items.Count > 0) cmbDay.SelectedIndex = 0;
+            if (_blockFilter.Items.Count > 0) _blockFilter.SelectedIndex = 0;
+            _search.Clear();
+            LoadScheduleRows();
+        }
+
+        private void UpdateActionButtons()
+        {
+            bool selected = dgvSchedules.SelectedRows.Count > 0 && _termID > 0;
+            SetActionButtonState(_addBlockSlotsButton, selected);
+            SetActionButtonState(_editButton, selected);
+            SetActionButtonState(_deleteButton, selected);
+        }
+
+        private void SetActionButtonState(Button button, bool enabled)
+        {
+            button.Enabled = enabled;
+            button.BackColor = enabled ? btnNewSched.BackColor : Color.FromArgb(229, 233, 231);
+            button.ForeColor = enabled ? btnNewSched.ForeColor : Theme.TextSecondary;
+            button.Cursor = enabled ? Cursors.Hand : Cursors.Default;
         }
     }
 }

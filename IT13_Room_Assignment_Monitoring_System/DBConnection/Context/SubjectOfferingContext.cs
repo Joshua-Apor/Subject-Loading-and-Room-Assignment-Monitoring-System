@@ -1,4 +1,4 @@
-﻿
+
 using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
@@ -41,7 +41,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     SELECT termID, school_year, semester
                     FROM acad_term
                     WHERE is_available = 1
-                    ORDER BY school_year DESC, semester;";
+                    ORDER BY termID DESC;";
 
                 try
                 {
@@ -70,6 +70,49 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return terms;
         }
 
+        public bool AddAcademicTerm(string schoolYear, string semester)
+        {
+            schoolYear = (schoolYear ?? "").Trim();
+            semester = (semester ?? "").Trim();
+            if (schoolYear.Length == 0 || semester.Length == 0)
+            {
+                MessageBox.Show("Enter a school year and semester.", "Invalid Academic Term",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            try
+            {
+                using (MySqlConnection conn = GetConnection())
+                {
+                    conn.Open();
+                    using (MySqlCommand check = new MySqlCommand(@"SELECT COUNT(*) FROM acad_term
+                        WHERE school_year=@year AND semester=@semester", conn))
+                    {
+                        check.Parameters.AddWithValue("@year", schoolYear);
+                        check.Parameters.AddWithValue("@semester", semester);
+                        if (Convert.ToInt32(check.ExecuteScalar()) > 0)
+                        {
+                            MessageBox.Show("That academic term already exists.", "Duplicate Academic Term",
+                                MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            return false;
+                        }
+                    }
+                    using (MySqlCommand insert = new MySqlCommand(@"INSERT INTO acad_term
+                        (school_year,semester,is_available) VALUES (@year,@semester,1)", conn))
+                    {
+                        insert.Parameters.AddWithValue("@year", schoolYear);
+                        insert.Parameters.AddWithValue("@semester", semester);
+                        return insert.ExecuteNonQuery() > 0;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowDbWarning("creating an academic term", ex);
+                return false;
+            }
+        }
         public List<SubjectOffering> GetAllOfferings(int termID)
         {
             List<SubjectOffering> offerings = new List<SubjectOffering>();
