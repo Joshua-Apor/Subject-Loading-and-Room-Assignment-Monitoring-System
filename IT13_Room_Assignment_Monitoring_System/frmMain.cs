@@ -1,6 +1,9 @@
 ﻿
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System
@@ -9,6 +12,19 @@ namespace IT13_Room_Assignment_Monitoring_System
     {
         private readonly string _role;
         private readonly string _username;
+        private readonly DashboardContext _dashboardContext = new DashboardContext();
+
+        // Sidebar order. Visible buttons are stacked in this order.
+        private static readonly NavTarget[] NavOrder =
+        {
+            NavTarget.Dashboard,
+            NavTarget.Subjects,
+            NavTarget.FacultyLoading,
+            NavTarget.Rooms,
+            NavTarget.Schedules,
+            NavTarget.Reports,
+            NavTarget.Users
+        };
 
         public frmMain()
         {
@@ -31,28 +47,72 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             lblUserInfo.Text = _username + "\nRole: " + _role;
 
-            btnNavUsers.Visible = SessionManager.IsAdmin();
+            ApplyRoleNavigation();
 
-            ShowView(
-                btnNavDashboard,
-                "Dashboard",
-                "Live overview of active classes, room occupancy, and faculty load",
-                new frmDashboard());
+            NavigateTo(NavTarget.Dashboard);
         }
 
         public frmMain(string role, string username) : this()
         {
         }
 
-        private void ShowView(Button activeBtn, string title, string subtitle, UserControl view)
+        // ---------------------------------------------------------------
+        //  Role-based sidebar
+        // ---------------------------------------------------------------
+
+        private Button GetNavButton(NavTarget target)
+        {
+            switch (target)
+            {
+                case NavTarget.Dashboard: return btnNavDashboard;
+                case NavTarget.Subjects: return btnNavSubjects;
+                case NavTarget.FacultyLoading: return btnNavFaculty;
+                case NavTarget.Rooms: return btnNavRooms;
+                case NavTarget.Schedules: return btnNavSchedules;
+                case NavTarget.Reports: return btnNavReports;
+                default: return btnNavUsers;
+            }
+        }
+
+        // Shows only the modules the current role may open and closes the gaps.
+        private void ApplyRoleNavigation()
+        {
+            int y = btnNavDashboard.Top;
+            int step = btnNavSubjects.Top - btnNavDashboard.Top;
+
+            foreach (NavTarget target in NavOrder)
+            {
+                Button button = GetNavButton(target);
+                bool allowed = SessionManager.CanAccess(target);
+
+                button.Visible = allowed;
+
+                if (allowed)
+                {
+                    button.Top = y;
+                    y += step;
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------
+        //  Navigation
+        // ---------------------------------------------------------------
+
+        /// <summary>
+        /// Single entry point used by the sidebar and by the dashboard.
+        /// Always builds a fresh view, so whatever was saved in the database
+        /// by another module is what the user sees.
+        /// </summary>
+        public void NavigateTo(NavTarget target)
         {
             if (!SessionManager.IsLoggedIn)
                 return;
 
-            if (view is frmUsers && !SessionManager.IsAdmin())
+            if (!SessionManager.CanAccess(target))
             {
                 MessageBox.Show(
-                    "Only Admin users can access User Management.",
+                    "Your account role (" + _role + ") does not have access to this module.",
                     "Access Denied",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -60,19 +120,68 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            Button[] navButtons =
-            {
-                btnNavDashboard,
-                btnNavSubjects,
-                btnNavFaculty,
-                btnNavRooms,
-                btnNavSchedules,
-                btnNavReports,
-                btnNavUsers
-            };
+            string title;
+            string subtitle;
+            UserControl view;
 
-            foreach (var button in navButtons)
+            switch (target)
             {
+                case NavTarget.Subjects:
+                    title = "Subject Management";
+                    subtitle = "Manage course catalog, units, and lec/lab components";
+                    view = new frmSubjects();
+                    break;
+
+                case NavTarget.FacultyLoading:
+                    title = "Faculty Loading";
+                    subtitle = "Assign teaching loads, monitor units, and overload status";
+                    view = new frmFacultyLoading();
+                    break;
+
+                case NavTarget.Rooms:
+                    title = "Room Assignment";
+                    subtitle = "Room inventory, capacity, and visual availability grid";
+                    view = new frmRooms();
+                    break;
+
+                case NavTarget.Schedules:
+                    title = "Schedule Management";
+                    subtitle = "Master schedule builder and conflict check preview";
+                    view = new frmSchedules();
+                    break;
+
+                case NavTarget.Reports:
+                    title = "Reports & Export";
+                    subtitle = "Generate faculty load, room utilization, and master schedules";
+                    view = new frmReports();
+                    break;
+
+                case NavTarget.Users:
+                    title = "User Management";
+                    subtitle = "Manage Admin, Registrar, and Faculty system accounts";
+                    view = new frmUsers();
+                    break;
+
+                default:
+                    title = "Dashboard";
+                    subtitle = SessionManager.IsFaculty()
+                        ? "Your teaching load, classes today, and notifications"
+                        : "Live overview of active classes, room occupancy, and faculty load";
+
+                    frmDashboard dashboard = new frmDashboard();
+                    dashboard.NavigationRequested += NavigateTo;
+                    view = dashboard;
+                    break;
+            }
+
+            ShowView(GetNavButton(target), title, subtitle, view);
+        }
+
+        private void ShowView(Button activeBtn, string title, string subtitle, UserControl view)
+        {
+            foreach (NavTarget target in NavOrder)
+            {
+                Button button = GetNavButton(target);
                 button.BackColor = Theme.PrimaryDark;
                 button.ForeColor = Theme.AccentSoft;
             }
@@ -83,85 +192,37 @@ namespace IT13_Room_Assignment_Monitoring_System
             lblPageTitle.Text = title;
             lblPageSub.Text = subtitle;
 
+            UpdateTermBadge();
+
+            // Dispose the previous view so its timers stop running in the background.
+            List<Control> previous = pnlContentHost.Controls.Cast<Control>().ToList();
             pnlContentHost.Controls.Clear();
+            foreach (Control control in previous)
+                control.Dispose();
 
             view.Dock = DockStyle.Fill;
             pnlContentHost.Controls.Add(view);
         }
 
-        private void btnNavDashboard_Click(object sender, EventArgs e)
+        private void UpdateTermBadge()
         {
-            ShowView(
-                btnNavDashboard,
-                "Dashboard",
-                "Live overview of active classes, room occupancy, and faculty load",
-                new frmDashboard());
+            string label = _dashboardContext.GetActiveTermLabel();
+            if (string.IsNullOrEmpty(label))
+                label = "No active academic term";
+
+            // The badge is auto-sized and right-anchored; keep its right edge in place.
+            int rightGap = lblTermBadge.Parent.ClientSize.Width - lblTermBadge.Right;
+            lblTermBadge.Text = label;
+            lblTermBadge.Left = lblTermBadge.Parent.ClientSize.Width - lblTermBadge.Width - rightGap;
         }
 
-        private void btnNavSubjects_Click(object sender, EventArgs e)
-        {
-            ShowView(
-                btnNavSubjects,
-                "Subject Management",
-                "Manage course catalog, units, and lec/lab components",
-                new frmSubjects());
-        }
-
-        private void btnNavFaculty_Click(object sender, EventArgs e)
-        {
-            ShowView(
-                btnNavFaculty,
-                "Faculty Loading",
-                "Assign teaching loads, monitor units, and overload status",
-                new frmFacultyLoading());
-        }
-
-        private void btnNavRooms_Click(object sender, EventArgs e)
-        {
-            ShowView(
-                btnNavRooms,
-                "Room Assignment",
-                "Room inventory, capacity, and visual availability grid",
-                new frmRooms());
-        }
-
-        private void btnNavSchedules_Click(object sender, EventArgs e)
-        {
-            ShowView(
-                btnNavSchedules,
-                "Schedule Management",
-                "Master schedule builder and conflict check preview",
-                new frmSchedules());
-        }
-
-        private void btnNavReports_Click(object sender, EventArgs e)
-        {
-            ShowView(
-                btnNavReports,
-                "Reports & Export",
-                "Generate faculty load, room utilization, and master schedules",
-                new frmReports());
-        }
-
-        private void btnNavUsers_Click(object sender, EventArgs e)
-        {
-            if (!SessionManager.IsAdmin())
-            {
-                MessageBox.Show(
-                    "Only Admin users can access User Management.",
-                    "Access Denied",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
-                return;
-            }
-
-            ShowView(
-                btnNavUsers,
-                "User Management",
-                "Manage Admin, Registrar, and Faculty system accounts",
-                new frmUsers());
-        }
+        private void btnNavDashboard_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Dashboard); }
+        private void btnNavSubjects_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Subjects); }
+        private void btnNavFaculty_Click(object sender, EventArgs e) { NavigateTo(NavTarget.FacultyLoading); }
+        private void btnNavRooms_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Rooms); }
+        private void btnNavSchedules_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Schedules); }
+        private void btnNavReports_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Reports); }
+        private void btnNavUsers_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Users); }
 
         private void lnkSignOut_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {

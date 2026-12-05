@@ -94,6 +94,7 @@
   <ItemGroup>
     <Compile Include="DBConnection\Context\AcademicContext.cs" />
     <Compile Include="DBConnection\Context\BaseMySQLContext.cs" />
+    <Compile Include="DBConnection\Context\DashboardContext.cs" />
     <Compile Include="DBConnection\Context\FacilitiesContext.cs" />
     <Compile Include="DBConnection\Context\FacultyLoadingContext.cs" />
     <Compile Include="DBConnection\Context\SchedulingContext.cs" />
@@ -123,6 +124,7 @@
     <Compile Include="Models\Users\User.cs" />
     <Compile Include="Models\Users\UserProfile.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="NavTarget.cs" />
     <Compile Include="Theme.cs" />
     <Compile Include="frmLogin.cs">
       <SubType>Form</SubType>
