@@ -66,17 +66,6 @@
 
 ## IN PROGRESS:
 
-### Dashboard and System Integration: [Ciely]
-- Display total registered subjects.
-- Display total faculty members.
-- Display total available rooms.
-- Display total scheduled classes.
-- Display pending notifications.
-- Integrate all modules with the dashboard.
-- Implement navigation between forms.
-- Implement role-based dashboard access.
-- Ensure database updates reflect across forms.
-
 [Joshua-Apor]
 - Cleanup of commits, hardcoded and repetitive codes 
 
@@ -84,7 +73,7 @@
 
 ## DONE:
 
-### UI Design: [Ciely]
+### UI Design: [AntonSanchez]
 - Dashboard Form
 - Login Form
 - Signup Form
@@ -191,3 +180,14 @@
 - Implement block scheduling support.
 - Display the master class schedule.
 - Refresh schedule information when changes occur.
+
+### Dashboard and System Integration: [AntonSanchez]
+- Display total registered subjects.
+- Display total faculty members.
+- Display total available rooms.
+- Display total scheduled classes.
+- Display pending notifications.
+- Integrate all modules with the dashboard.
+- Implement navigation between forms.
+- Implement role-based dashboard access.
+- Ensure database updates reflect across forms.
