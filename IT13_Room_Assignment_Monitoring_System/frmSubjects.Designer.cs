@@ -25,9 +25,9 @@
 
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             this.dgvSubjects = new System.Windows.Forms.DataGridView();
             this.colCode = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colTitle = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -51,19 +51,19 @@
             this.dgvSubjects.AllowUserToAddRows = false;
             this.dgvSubjects.AllowUserToDeleteRows = false;
             this.dgvSubjects.AllowUserToResizeRows = false;
-            dataGridViewCellStyle10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(249)))), ((int)(((byte)(252)))), ((int)(((byte)(250)))));
-            this.dgvSubjects.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle10;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(249)))), ((int)(((byte)(252)))), ((int)(((byte)(250)))));
+            this.dgvSubjects.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
             this.dgvSubjects.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvSubjects.BackgroundColor = System.Drawing.Color.White;
             this.dgvSubjects.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvSubjects.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             this.dgvSubjects.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle11.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle11.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
-            dataGridViewCellStyle11.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            dataGridViewCellStyle11.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle11.Padding = new System.Windows.Forms.Padding(10, 8, 10, 8);
-            this.dgvSubjects.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle11;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle2.Padding = new System.Windows.Forms.Padding(10, 8, 10, 8);
+            this.dgvSubjects.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.dgvSubjects.ColumnHeadersHeight = 40;
             this.dgvSubjects.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.dgvSubjects.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -73,20 +73,20 @@
             this.colComp,
             this.colProg,
             this.colDept});
-            dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle12.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle12.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            dataGridViewCellStyle12.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            dataGridViewCellStyle12.Padding = new System.Windows.Forms.Padding(10, 6, 10, 6);
-            dataGridViewCellStyle12.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
-            dataGridViewCellStyle12.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
-            dataGridViewCellStyle12.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvSubjects.DefaultCellStyle = dataGridViewCellStyle12;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
+            dataGridViewCellStyle3.Padding = new System.Windows.Forms.Padding(10, 6, 10, 6);
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvSubjects.DefaultCellStyle = dataGridViewCellStyle3;
             this.dgvSubjects.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvSubjects.EnableHeadersVisualStyles = false;
             this.dgvSubjects.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(231)))), ((int)(((byte)(226)))));
-            this.dgvSubjects.Location = new System.Drawing.Point(27, 108);
-            this.dgvSubjects.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.dgvSubjects.Location = new System.Drawing.Point(24, 86);
+            this.dgvSubjects.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.dgvSubjects.MultiSelect = false;
             this.dgvSubjects.Name = "dgvSubjects";
             this.dgvSubjects.ReadOnly = true;
@@ -94,7 +94,7 @@
             this.dgvSubjects.RowHeadersWidth = 62;
             this.dgvSubjects.RowTemplate.Height = 36;
             this.dgvSubjects.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvSubjects.Size = new System.Drawing.Size(1484, 871);
+            this.dgvSubjects.Size = new System.Drawing.Size(1319, 696);
             this.dgvSubjects.TabIndex = 0;
             // 
             // colCode
@@ -146,11 +146,11 @@
             this.cardMain.Controls.Add(this.dgvSubjects);
             this.cardMain.Controls.Add(this.pnlToolbar);
             this.cardMain.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.cardMain.Location = new System.Drawing.Point(36, 37);
-            this.cardMain.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.cardMain.Location = new System.Drawing.Point(32, 30);
+            this.cardMain.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.cardMain.Name = "cardMain";
-            this.cardMain.Padding = new System.Windows.Forms.Padding(27, 28, 27, 28);
-            this.cardMain.Size = new System.Drawing.Size(1540, 1009);
+            this.cardMain.Padding = new System.Windows.Forms.Padding(24, 22, 24, 22);
+            this.cardMain.Size = new System.Drawing.Size(1369, 806);
             this.cardMain.TabIndex = 0;
             // 
             // pnlToolbar
@@ -160,10 +160,10 @@
             this.pnlToolbar.Controls.Add(this.cmbDept);
             this.pnlToolbar.Controls.Add(this.txtSearch);
             this.pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlToolbar.Location = new System.Drawing.Point(27, 28);
-            this.pnlToolbar.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.pnlToolbar.Location = new System.Drawing.Point(24, 22);
+            this.pnlToolbar.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.pnlToolbar.Name = "pnlToolbar";
-            this.pnlToolbar.Size = new System.Drawing.Size(1484, 80);
+            this.pnlToolbar.Size = new System.Drawing.Size(1319, 64);
             this.pnlToolbar.TabIndex = 1;
             // 
             // btnDelete
@@ -175,10 +175,10 @@
             this.btnDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDelete.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnDelete.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(69)))));
-            this.btnDelete.Location = new System.Drawing.Point(1312, 6);
-            this.btnDelete.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.btnDelete.Location = new System.Drawing.Point(1166, 5);
+            this.btnDelete.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(165, 52);
+            this.btnDelete.Size = new System.Drawing.Size(147, 42);
             this.btnDelete.TabIndex = 0;
             this.btnDelete.Text = "Remove";
             this.btnDelete.UseVisualStyleBackColor = false;
@@ -193,10 +193,10 @@
             this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAdd.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnAdd.ForeColor = System.Drawing.Color.White;
-            this.btnAdd.Location = new System.Drawing.Point(1088, 6);
-            this.btnAdd.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.btnAdd.Location = new System.Drawing.Point(967, 5);
+            this.btnAdd.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new System.Drawing.Size(210, 52);
+            this.btnAdd.Size = new System.Drawing.Size(187, 42);
             this.btnAdd.TabIndex = 1;
             this.btnAdd.Text = "+ Add Subject";
             this.btnAdd.UseVisualStyleBackColor = false;
@@ -211,10 +211,10 @@
             "IT Department",
             "CS Department",
             "General Education"});
-            this.cmbDept.Location = new System.Drawing.Point(440, 18);
-            this.cmbDept.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.cmbDept.Location = new System.Drawing.Point(391, 14);
+            this.cmbDept.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.cmbDept.Name = "cmbDept";
-            this.cmbDept.Size = new System.Drawing.Size(253, 33);
+            this.cmbDept.Size = new System.Drawing.Size(225, 29);
             this.cmbDept.TabIndex = 2;
             // 
             // txtSearch
@@ -222,10 +222,10 @@
             this.txtSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.txtSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
-            this.txtSearch.Location = new System.Drawing.Point(21, 18);
-            this.txtSearch.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtSearch.Location = new System.Drawing.Point(19, 14);
+            this.txtSearch.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(389, 33);
+            this.txtSearch.Size = new System.Drawing.Size(346, 29);
             this.txtSearch.TabIndex = 3;
             this.txtSearch.Text = "Search code or title...";
             this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
@@ -234,14 +234,14 @@
             // 
             // frmSubjects
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(247)))), ((int)(((byte)(245)))));
             this.Controls.Add(this.cardMain);
-            this.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.Name = "frmSubjects";
-            this.Padding = new System.Windows.Forms.Padding(36, 37, 36, 37);
-            this.Size = new System.Drawing.Size(1612, 1083);
+            this.Padding = new System.Windows.Forms.Padding(32, 30, 32, 30);
+            this.Size = new System.Drawing.Size(1433, 866);
             ((System.ComponentModel.ISupportInitialize)(this.dgvSubjects)).EndInit();
             this.cardMain.ResumeLayout(false);
             this.pnlToolbar.ResumeLayout(false);

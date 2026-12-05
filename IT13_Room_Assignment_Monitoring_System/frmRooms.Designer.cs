@@ -1,4 +1,4 @@
-﻿namespace IT13_Room_Assignment_Monitoring_System
+namespace IT13_Room_Assignment_Monitoring_System
 {
     partial class frmRooms
     {
@@ -8,6 +8,11 @@
         private System.Windows.Forms.Panel pnlInvHeader;
         private System.Windows.Forms.Label lblInvTitle;
         private System.Windows.Forms.Button btnAddRoom;
+        private System.Windows.Forms.Button btnAssignClass;
+        private System.Windows.Forms.Button btnEditRoom;
+        private System.Windows.Forms.Button btnDeleteRoom;
+        private System.Windows.Forms.DateTimePicker dtpAvailabilityDate;
+        private System.Windows.Forms.Label lblUtilization;
         private System.Windows.Forms.DataGridView dgvInventory;
         private System.Windows.Forms.DataGridViewTextBoxColumn colRoomNum;
         private System.Windows.Forms.DataGridViewTextBoxColumn colBuilding;
@@ -55,6 +60,11 @@
             this.pnlInvHeader = new System.Windows.Forms.Panel();
             this.lblInvTitle = new System.Windows.Forms.Label();
             this.btnAddRoom = new System.Windows.Forms.Button();
+            this.btnAssignClass = new System.Windows.Forms.Button();
+            this.btnEditRoom = new System.Windows.Forms.Button();
+            this.btnDeleteRoom = new System.Windows.Forms.Button();
+            this.dtpAvailabilityDate = new System.Windows.Forms.DateTimePicker();
+            this.lblUtilization = new System.Windows.Forms.Label();
             this.cardCalendar = new System.Windows.Forms.Panel();
             this.pnlCalHeader = new System.Windows.Forms.Panel();
             this.lblCalTitle = new System.Windows.Forms.Label();
@@ -99,13 +109,57 @@
             this.btnAddRoom.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAddRoom.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnAddRoom.ForeColor = System.Drawing.Color.White;
-            this.btnAddRoom.Location = new System.Drawing.Point(860, 2);
+            this.btnAddRoom.Location = new System.Drawing.Point(590, 2);
             this.btnAddRoom.Name = "btnAddRoom";
-            this.btnAddRoom.Size = new System.Drawing.Size(130, 32);
+            this.btnAddRoom.Size = new System.Drawing.Size(120, 32);
             this.btnAddRoom.Text = "+ Add Room";
             this.btnAddRoom.UseVisualStyleBackColor = false;
             this.btnAddRoom.Click += new System.EventHandler(this.btnAddRoom_Click);
+            this.btnAssignClass.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAssignClass.BackColor = System.Drawing.Color.FromArgb(229, 233, 231);
+            this.btnAssignClass.Cursor = System.Windows.Forms.Cursors.Default;
+            this.btnAssignClass.Enabled = false;
+            this.btnAssignClass.FlatAppearance.BorderSize = 0;
+            this.btnAssignClass.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAssignClass.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnAssignClass.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.btnAssignClass.Location = new System.Drawing.Point(460, 2);
+            this.btnAssignClass.Name = "btnAssignClass";
+            this.btnAssignClass.Size = new System.Drawing.Size(120, 32);
+            this.btnAssignClass.Text = "Assign Class";
+            this.btnAssignClass.UseVisualStyleBackColor = false;
+
+            this.btnEditRoom.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnEditRoom.BackColor = System.Drawing.Color.FromArgb(229, 233, 231);
+            this.btnEditRoom.Cursor = System.Windows.Forms.Cursors.Default;
+            this.btnEditRoom.Enabled = false;
+            this.btnEditRoom.FlatAppearance.BorderSize = 0;
+            this.btnEditRoom.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEditRoom.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnEditRoom.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.btnEditRoom.Location = new System.Drawing.Point(718, 2);
+            this.btnEditRoom.Name = "btnEditRoom";
+            this.btnEditRoom.Size = new System.Drawing.Size(80, 32);
+            this.btnEditRoom.Text = "Edit";
+            this.btnEditRoom.UseVisualStyleBackColor = false;
+
+            this.btnDeleteRoom.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnDeleteRoom.BackColor = System.Drawing.Color.FromArgb(229, 233, 231);
+            this.btnDeleteRoom.Cursor = System.Windows.Forms.Cursors.Default;
+            this.btnDeleteRoom.Enabled = false;
+            this.btnDeleteRoom.FlatAppearance.BorderSize = 0;
+            this.btnDeleteRoom.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDeleteRoom.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnDeleteRoom.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.btnDeleteRoom.Location = new System.Drawing.Point(804, 2);
+            this.btnDeleteRoom.Name = "btnDeleteRoom";
+            this.btnDeleteRoom.Size = new System.Drawing.Size(80, 32);
+            this.btnDeleteRoom.Text = "Delete";
+            this.btnDeleteRoom.UseVisualStyleBackColor = false;
             this.pnlInvHeader.Controls.Add(this.btnAddRoom);
+            this.pnlInvHeader.Controls.Add(this.btnAssignClass);
+            this.pnlInvHeader.Controls.Add(this.btnEditRoom);
+            this.pnlInvHeader.Controls.Add(this.btnDeleteRoom);
             this.pnlInvHeader.Controls.Add(this.lblInvTitle);
 
             this.dgvInventory.AllowUserToAddRows = false;
@@ -147,16 +201,16 @@
             this.colRoomNum.HeaderText = "Room Number";
             this.colRoomNum.Name = "colRoomNum";
             this.colRoomNum.ReadOnly = true;
-            this.colBuilding.HeaderText = "Building / Floor";
+            this.colBuilding.HeaderText = "Room Type";
             this.colBuilding.Name = "colBuilding";
             this.colBuilding.ReadOnly = true;
-            this.colRoomType.HeaderText = "Room Type";
+            this.colRoomType.HeaderText = "Capacity";
             this.colRoomType.Name = "colRoomType";
             this.colRoomType.ReadOnly = true;
-            this.colCap.HeaderText = "Capacity";
+            this.colCap.HeaderText = "Operational";
             this.colCap.Name = "colCap";
             this.colCap.ReadOnly = true;
-            this.colRoomStatus.HeaderText = "Current Status";
+            this.colRoomStatus.HeaderText = "Day Utilization";
             this.colRoomStatus.Name = "colRoomStatus";
             this.colRoomStatus.ReadOnly = true;
 
@@ -175,6 +229,23 @@
             this.lblCalTitle.Location = new System.Drawing.Point(0, 4);
             this.lblCalTitle.Text = "Visual Room Availability Matrix (Wednesday)";
             this.pnlCalHeader.Controls.Add(this.lblCalTitle);
+            this.dtpAvailabilityDate.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.dtpAvailabilityDate.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.dtpAvailabilityDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpAvailabilityDate.CustomFormat = "dddd, MMMM d, yyyy";
+            this.dtpAvailabilityDate.Location = new System.Drawing.Point(760, 2);
+            this.dtpAvailabilityDate.Name = "dtpAvailabilityDate";
+            this.dtpAvailabilityDate.Size = new System.Drawing.Size(210, 23);
+
+            this.lblUtilization.AutoSize = true;
+            this.lblUtilization.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblUtilization.ForeColor = System.Drawing.Color.FromArgb(16, 61, 44);
+            this.lblUtilization.Location = new System.Drawing.Point(360, 11);
+            this.lblUtilization.Name = "lblUtilization";
+            this.lblUtilization.Size = new System.Drawing.Size(160, 15);
+            this.lblUtilization.Text = "Booked slots: 0 / 0 (0%)";
+            this.pnlCalHeader.Controls.Add(this.dtpAvailabilityDate);
+            this.pnlCalHeader.Controls.Add(this.lblUtilization);
 
             this.dgvAvailability.AllowUserToAddRows = false;
             this.dgvAvailability.AllowUserToDeleteRows = false;

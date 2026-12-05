@@ -23,32 +23,8 @@
 ## TO DO:
 
 ### Schedule Management Module:
-- Implement schedule creation.
-- Implement schedule editing.
-- Implement schedule deletion.
-- Implement day and time slot selection.
-- Implement faculty assignment.
-- Implement room assignment.
-- Implement subject assignment.
-- Implement schedule search and filtering.
-- Implement schedule conflict detection for faculty.
-- Implement schedule conflict detection for rooms.
 - Implement schedule conflict detection for students.
-- Implement block scheduling support.
-- Display the master class schedule.
 - Implement live schedule viewing.
-- Refresh schedule information when changes occur.
-
-### Dashboard and System Integration:
-- Display total registered subjects.
-- Display total faculty members.
-- Display total available rooms.
-- Display total scheduled classes.
-- Display pending notifications.
-- Integrate all modules with the dashboard.
-- Implement navigation between forms.
-- Implement role-based dashboard access.
-- Ensure database updates reflect across forms.
 
 ### Validation and Error Handling:
 - Validate required input fields.
@@ -90,22 +66,19 @@
 
 ## IN PROGRESS:
 
-### Schedule Management Module: [Joshua-Apor]
-- Implement schedule creation.
-- Implement schedule editing.
-- Implement schedule deletion.
-- Implement day and time slot selection.
-- Implement faculty assignment.
-- Implement room assignment.
-- Implement subject assignment.
-- Implement schedule search and filtering.
-- Implement schedule conflict detection for faculty.
-- Implement schedule conflict detection for rooms.
-- Implement schedule conflict detection for students.
-- Implement block scheduling support.
-- Display the master class schedule.
-- Implement live schedule viewing.
-- Refresh schedule information when changes occur.
+### Dashboard and System Integration: [Ciely]
+- Display total registered subjects.
+- Display total faculty members.
+- Display total available rooms.
+- Display total scheduled classes.
+- Display pending notifications.
+- Integrate all modules with the dashboard.
+- Implement navigation between forms.
+- Implement role-based dashboard access.
+- Ensure database updates reflect across forms.
+
+[Joshua-Apor]
+- Cleanup of commits, hardcoded and repetitive codes 
 
 ---
 
@@ -203,3 +176,18 @@
 - Implement room availability checking.
 - Create visual room availability calendar.
 - Display room utilization information.
+
+### Schedule Management Module: [Joshua-Apor]
+- Implement schedule creation.
+- Implement schedule editing.
+- Implement schedule deletion.
+- Implement day and time slot selection.
+- Implement faculty assignment.
+- Implement room assignment.
+- Implement subject assignment.
+- Implement schedule search and filtering.
+- Implement schedule conflict detection for faculty.
+- Implement schedule conflict detection for rooms.
+- Implement block scheduling support.
+- Display the master class schedule.
+- Refresh schedule information when changes occur.
