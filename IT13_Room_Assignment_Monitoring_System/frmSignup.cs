@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 using IT13_Room_Assignment_Monitoring_System.Models.User;
 using IT13_Room_Assignment_Monitoring_System.Models.Users;
 
@@ -14,17 +15,16 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private readonly AcademicContext _academicContext = new AcademicContext();
 
-        public string RegisteredName { get; private set; }
-        public string RegisteredEmail { get; private set; }
-        public string RegisteredRole { get; private set; }
-        public string RegisteredDepartment { get; private set; }
-        public string RegisteredPassword { get; private set; }
+        public User CreatedUser { get; private set; }
 
         public frmSignup()
         {
             InitializeComponent();
             LoadRoles();
             LoadDepartments();
+            PasswordToggleHelper.Attach(txtPassword, picTogglePass);
+            PasswordToggleHelper.Attach(txtConfirmPassword, picToggleConfirmPass);
+            DBStatusConnection.Attach(lblStatusDB, autoRefresh: true, intervalMs: 5000);
         }
 
         private void LoadRoles()
@@ -34,6 +34,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 cmbRole.Items.AddRange(new object[] { "Admin", "Registrar", "Faculty" });
             }
             cmbRole.SelectedIndex = cmbRole.Items.Count > 2 ? 2 : 0;
+
         }
 
         private void LoadDepartments()
@@ -50,22 +51,50 @@ namespace IT13_Room_Assignment_Monitoring_System
                 }
             }
             catch
-            {
-                
+            { 
             }
+
+            // If no departments this populate the combo box
 
             if (cmbDepartment.Items.Count == 0)
             {
                 cmbDepartment.Items.AddRange(new object[]
                 {
-                    "CCS - College of Computing Studies",
-                    "CEA - College of Engineering and Architecture",
-                    "CBA - College of Business Administration",
-                    "CAS - College of Arts and Sciences",
-                    "CED - College of Education"
+                    "CAE – College of Accounting Education",
+                    "CAFAE – College of Architecture and Fine Arts Education",
+                    "CASE – College of Arts and Sciences Education",
+                    "CBAE – College of Business Administration Education",
+                    "CCE – College of Computing Education",
+                    "CCJE – College of Criminal Justice Education",
+                    "CEE – College of Engineering Education",
+                    "CHE – College of Hospitality Education",
+                    "CHSE – College of Health Sciences Education",
+                    "CTE – College of Teacher Education",
+                    "CLE – College of Legal Education",
+                    "PS – Professional Schools (Graduate School)",
+                    "BED – Basic Education Department",
                 });
             }
             cmbDepartment.SelectedIndex = 0;
+        }
+
+        // Email & Input validation
+
+        private bool isValidEmail(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return false;
+
+            try
+            {
+                string trimmed = email.Trim();
+                var addr = new System.Net.Mail.MailAddress(trimmed);
+                return addr.Address == trimmed && addr.Host.Contains(".");
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private void btnRegister_Click(object sender, EventArgs e)
@@ -85,6 +114,14 @@ namespace IT13_Room_Assignment_Monitoring_System
                 MessageBox.Show("Passwords do not match.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            if (!isValidEmail(txtEmail.Text))
+            {
+                MessageBox.Show("Please enter a valid email address (e.g., name@umindanao.edu.ph).", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtEmail.Focus();
+                return;
+            }
+
+            // For adding to Users table
 
             string[] nameParts = txtFullName.Text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             string fname = nameParts[0];
@@ -114,6 +151,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
+            // For adding to UserProfile table
+
             var profile = new UserProfile
             {
                 userID = newUserId,
@@ -123,14 +162,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             };
 
             _userContext.SaveUserProfile(profile);
+            CreatedUser = newUser;
 
-            RegisteredName = txtFullName.Text.Trim();
-            RegisteredEmail = txtEmail.Text.Trim();
-            RegisteredRole = selectedRole;
-            RegisteredDepartment = cmbDepartment.Text;
-            RegisteredPassword = txtPassword.Text;
-
-            MessageBox.Show($"Account created for {RegisteredName} ({RegisteredRole})!\nYou can now sign in.",
+            MessageBox.Show($"Account created for {newUser.Lname} ({newUser.Role})!\nYou can now sign in.",
                 "Registration Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             DialogResult = DialogResult.OK;
@@ -141,10 +175,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             DialogResult = DialogResult.Cancel;
             Close();
-        }
-
-        private void lblSub_Click(object sender, EventArgs e)
-        {
         }
     }
 }

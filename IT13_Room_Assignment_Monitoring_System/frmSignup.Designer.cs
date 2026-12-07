@@ -37,6 +37,8 @@
             this.lblAppTitle = new System.Windows.Forms.Label();
             this.lblBadge = new System.Windows.Forms.Label();
             this.pnlRightForm = new System.Windows.Forms.Panel();
+            this.picToggleConfirmPass = new System.Windows.Forms.PictureBox();
+            this.picTogglePass = new System.Windows.Forms.PictureBox();
             this.lnkBackToLogin = new System.Windows.Forms.LinkLabel();
             this.lblHaveAccount = new System.Windows.Forms.Label();
             this.btnRegister = new System.Windows.Forms.Button();
@@ -54,8 +56,11 @@
             this.lblFullName = new System.Windows.Forms.Label();
             this.lblSub = new System.Windows.Forms.Label();
             this.lblHeader = new System.Windows.Forms.Label();
+            this.lblStatusDB = new System.Windows.Forms.Label();
             this.pnlLeftBrand.SuspendLayout();
             this.pnlRightForm.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picToggleConfirmPass)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picTogglePass)).BeginInit();
             this.SuspendLayout();
             // 
             // pnlLeftBrand
@@ -97,6 +102,9 @@
             // pnlRightForm
             // 
             this.pnlRightForm.BackColor = System.Drawing.Color.White;
+            this.pnlRightForm.Controls.Add(this.lblStatusDB);
+            this.pnlRightForm.Controls.Add(this.picToggleConfirmPass);
+            this.pnlRightForm.Controls.Add(this.picTogglePass);
             this.pnlRightForm.Controls.Add(this.lnkBackToLogin);
             this.pnlRightForm.Controls.Add(this.lblHaveAccount);
             this.pnlRightForm.Controls.Add(this.btnRegister);
@@ -121,6 +129,24 @@
             this.pnlRightForm.Size = new System.Drawing.Size(694, 689);
             this.pnlRightForm.TabIndex = 0;
             // 
+            // picToggleConfirmPass
+            // 
+            this.picToggleConfirmPass.Location = new System.Drawing.Point(570, 455);
+            this.picToggleConfirmPass.Name = "picToggleConfirmPass";
+            this.picToggleConfirmPass.Size = new System.Drawing.Size(29, 22);
+            this.picToggleConfirmPass.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picToggleConfirmPass.TabIndex = 18;
+            this.picToggleConfirmPass.TabStop = false;
+            // 
+            // picTogglePass
+            // 
+            this.picTogglePass.Location = new System.Drawing.Point(570, 381);
+            this.picTogglePass.Name = "picTogglePass";
+            this.picTogglePass.Size = new System.Drawing.Size(29, 22);
+            this.picTogglePass.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picTogglePass.TabIndex = 17;
+            this.picTogglePass.TabStop = false;
+            // 
             // lnkBackToLogin
             // 
             this.lnkBackToLogin.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
@@ -132,7 +158,7 @@
             this.lnkBackToLogin.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lnkBackToLogin.Name = "lnkBackToLogin";
             this.lnkBackToLogin.Size = new System.Drawing.Size(63, 21);
-            this.lnkBackToLogin.TabIndex = 0;
+            this.lnkBackToLogin.TabIndex = 7;
             this.lnkBackToLogin.TabStop = true;
             this.lnkBackToLogin.Text = "Sign In";
             this.lnkBackToLogin.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkBackToLogin_LinkClicked);
@@ -162,7 +188,7 @@
             this.btnRegister.Margin = new System.Windows.Forms.Padding(4);
             this.btnRegister.Name = "btnRegister";
             this.btnRegister.Size = new System.Drawing.Size(547, 52);
-            this.btnRegister.TabIndex = 2;
+            this.btnRegister.TabIndex = 6;
             this.btnRegister.Text = "Create Account";
             this.btnRegister.UseVisualStyleBackColor = false;
             this.btnRegister.Click += new System.EventHandler(this.btnRegister_Click);
@@ -174,7 +200,7 @@
             this.txtConfirmPassword.Margin = new System.Windows.Forms.Padding(4);
             this.txtConfirmPassword.Name = "txtConfirmPassword";
             this.txtConfirmPassword.Size = new System.Drawing.Size(545, 29);
-            this.txtConfirmPassword.TabIndex = 3;
+            this.txtConfirmPassword.TabIndex = 5;
             this.txtConfirmPassword.Text = "password123";
             this.txtConfirmPassword.UseSystemPasswordChar = true;
             // 
@@ -197,7 +223,7 @@
             this.txtPassword.Margin = new System.Windows.Forms.Padding(4);
             this.txtPassword.Name = "txtPassword";
             this.txtPassword.Size = new System.Drawing.Size(545, 29);
-            this.txtPassword.TabIndex = 5;
+            this.txtPassword.TabIndex = 4;
             this.txtPassword.Text = "password123";
             this.txtPassword.UseSystemPasswordChar = true;
             // 
@@ -222,7 +248,7 @@
             this.cmbDepartment.Margin = new System.Windows.Forms.Padding(4);
             this.cmbDepartment.Name = "cmbDepartment";
             this.cmbDepartment.Size = new System.Drawing.Size(265, 29);
-            this.cmbDepartment.TabIndex = 7;
+            this.cmbDepartment.TabIndex = 3;
             // 
             // lblDepartment
             // 
@@ -245,7 +271,7 @@
             this.cmbRole.Margin = new System.Windows.Forms.Padding(4);
             this.cmbRole.Name = "cmbRole";
             this.cmbRole.Size = new System.Drawing.Size(259, 29);
-            this.cmbRole.TabIndex = 9;
+            this.cmbRole.TabIndex = 2;
             // 
             // lblRole
             // 
@@ -266,7 +292,7 @@
             this.txtEmail.Margin = new System.Windows.Forms.Padding(4);
             this.txtEmail.Name = "txtEmail";
             this.txtEmail.Size = new System.Drawing.Size(545, 29);
-            this.txtEmail.TabIndex = 11;
+            this.txtEmail.TabIndex = 1;
             this.txtEmail.Text = "cdizon@school.edu";
             // 
             // lblEmail
@@ -288,7 +314,7 @@
             this.txtFullName.Margin = new System.Windows.Forms.Padding(4);
             this.txtFullName.Name = "txtFullName";
             this.txtFullName.Size = new System.Drawing.Size(545, 29);
-            this.txtFullName.TabIndex = 13;
+            this.txtFullName.TabIndex = 0;
             this.txtFullName.Text = "Prof. Carlo Dizon";
             // 
             // lblFullName
@@ -314,7 +340,6 @@
             this.lblSub.Size = new System.Drawing.Size(65, 21);
             this.lblSub.TabIndex = 15;
             this.lblSub.Text = "Sign Up";
-            this.lblSub.Click += new System.EventHandler(this.lblSub_Click);
             // 
             // lblHeader
             // 
@@ -327,6 +352,18 @@
             this.lblHeader.Size = new System.Drawing.Size(232, 41);
             this.lblHeader.TabIndex = 16;
             this.lblHeader.Text = "Create Account";
+            // 
+            // lblStatusDB
+            // 
+            this.lblStatusDB.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatusDB.AutoSize = true;
+            this.lblStatusDB.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblStatusDB.ForeColor = System.Drawing.Color.Gray;
+            this.lblStatusDB.Location = new System.Drawing.Point(460, 22);
+            this.lblStatusDB.Name = "lblStatusDB";
+            this.lblStatusDB.Size = new System.Drawing.Size(109, 20);
+            this.lblStatusDB.TabIndex = 20;
+            this.lblStatusDB.Text = "Checking DB...";
             // 
             // frmSignup
             // 
@@ -347,8 +384,14 @@
             this.pnlLeftBrand.PerformLayout();
             this.pnlRightForm.ResumeLayout(false);
             this.pnlRightForm.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picToggleConfirmPass)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picTogglePass)).EndInit();
             this.ResumeLayout(false);
 
         }
+
+        private System.Windows.Forms.PictureBox picTogglePass;
+        private System.Windows.Forms.PictureBox picToggleConfirmPass;
+        private System.Windows.Forms.Label lblStatusDB;
     }
 }
