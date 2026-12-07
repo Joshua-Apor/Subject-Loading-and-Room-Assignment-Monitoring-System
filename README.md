@@ -117,9 +117,14 @@
 - Create the ScheduleConflictChecker class.
 
 ### User Management Module: [ShakeRattleAndRoll]
+- Implement Email validation. 
 - Implement user login authentication.
 - Implement password validation.
 - Implement adding user accounts.
+
+### QOL [ShakeRattleAndRoll]
+- Added Eye Toggle Password
+- Visual Database Connection Indicator (Login/Signup)
 
 ### User Management Module: [danicavillaver7]
 - Implement role-based access control.
