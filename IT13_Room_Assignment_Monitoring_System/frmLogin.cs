@@ -2,6 +2,7 @@
 using System;
 using System.Windows.Forms;
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 using IT13_Room_Assignment_Monitoring_System.Models.User;
 
 namespace IT13_Room_Assignment_Monitoring_System
@@ -9,8 +10,6 @@ namespace IT13_Room_Assignment_Monitoring_System
     public partial class frmLogin : Form
     {
         private readonly UserContext _userContext = new UserContext();
-
-
         public string SelectedRole { get; private set; } = "Admin";
         public string Username { get; private set; } = "";
         public User AuthenticatedUser { get; private set; }
@@ -18,6 +17,9 @@ namespace IT13_Room_Assignment_Monitoring_System
         public frmLogin()
         {
             InitializeComponent();
+
+            PasswordToggleHelper.Attach(txtPass, picTogglePass);
+            DBStatusConnection.Attach(lblStatusDB, autoRefresh: true, intervalMs: 5000);
 
             if (cmbRole.Items.Count == 0)
             {
@@ -106,9 +108,9 @@ namespace IT13_Room_Assignment_Monitoring_System
 
                     if (signUp.ShowDialog() == DialogResult.OK)
                     {
-                        cmbRole.SelectedItem = signUp.RegisteredRole;
-                        txtUser.Text = signUp.RegisteredEmail;
-                        txtPass.Text = signUp.RegisteredPassword;
+                        cmbRole.SelectedItem = signUp.CreatedUser.Role;
+                        txtUser.Text = signUp.CreatedUser.Username;
+                        txtPass.Text = signUp.CreatedUser.Password;
                     }
                 }
             }

@@ -101,7 +101,9 @@
     <Compile Include="DBConnection\Context\SubjectContext.cs" />
     <Compile Include="DBConnection\Context\SubjectOfferingContext.cs" />
     <Compile Include="DBConnection\Context\UserContext.cs" />
+    <Compile Include="DBConnection\Helpers\DBStatusConnection.cs" />
     <Compile Include="DBConnection\Helpers\MySQLConnection.cs" />
+    <Compile Include="DBConnection\Helpers\PasswordToggle.cs" />
     <Compile Include="DBConnection\Helpers\SessionManager.cs" />
     <Compile Include="frmSubjectOfferings.cs">
       <SubType>UserControl</SubType>

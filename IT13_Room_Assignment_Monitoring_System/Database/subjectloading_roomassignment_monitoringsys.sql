@@ -22,10 +22,20 @@ CREATE TABLE `department` (
     `department_code` VARCHAR(20) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
-INSERT INTO department (department_name, department_code) VALUES
-('Department of Computing Education', 'DCE'),
-('Department of Engineering Education', 'DEE'),
-('Department of Arts and Sciences Education', 'DASE');
+INSERT INTO `department` (`department_code`, `department_name`) VALUES
+('CAE', 'College of Accounting Education'),
+('CAFAE', 'College of Architecture and Fine Arts Education'),
+('CASE', 'College of Arts and Sciences Education'),
+('CBAE', 'College of Business Administration Education'),
+('CCE', 'College of Computing Education'),
+('CCJE', 'College of Criminal Justice Education'),
+('CEE', 'College of Engineering Education'),
+('CHE', 'College of Hospitality Education'),
+('CHSE', 'College of Health Sciences Education'),
+('CTE', 'College of Teacher Education'),
+('CLE', 'College of Legal Education'),
+('PS', 'Professional Schools'),
+('BED', 'Basic Education Department');
 
 -- 3. User_Profile 
 CREATE TABLE `user_profile` (
