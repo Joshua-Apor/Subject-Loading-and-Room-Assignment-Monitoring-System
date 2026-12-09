@@ -43,7 +43,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
 
             _role = SessionManager.CurrentUser.Role;
-            _username = SessionManager.CurrentUser.Username;
+            _username = SessionManager.CurrentUser.Email;
 
             lblUserInfo.Text = _username + "\nRole: " + _role;
 

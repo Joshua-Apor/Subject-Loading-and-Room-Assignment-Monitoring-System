@@ -54,7 +54,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 dgvUsers.Rows.Add(
                     user.userID,
                     user.GetFullName(),
-                    user.Username,
+                    user.Email,
                     user.Role,
                     user.is_active ? "Active" : "Inactive"
                 );
@@ -157,7 +157,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     Fname = dlg.Values["First Name"],
                     Mname = dlg.Values["Middle Name"],
                     Lname = dlg.Values["Last Name"],
-                    Username = dlg.Values["Username / Email"],
+                    Email = dlg.Values["Username / Email"],
                     Password = dlg.Values["Password"],
                     Role = dlg.Values["System Role"],
                     is_active = true
@@ -210,7 +210,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     ("First Name", selectedUser.Fname, (string[])null),
                     ("Middle Name", selectedUser.Mname, (string[])null),
                     ("Last Name", selectedUser.Lname, (string[])null),
-                    ("Username / Email", selectedUser.Username, (string[])null),
+                    ("Username / Email", selectedUser.Email, (string[])null),
                     ("New Password (leave blank to keep current)", "", (string[])null),
                     ("System Role", selectedUser.Role, new[] { "Admin", "Registrar", "Faculty" })
                 }))
@@ -229,7 +229,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 selectedUser.Fname = dlg.Values["First Name"];
                 selectedUser.Mname = dlg.Values["Middle Name"];
                 selectedUser.Lname = dlg.Values["Last Name"];
-                selectedUser.Username = dlg.Values["Username / Email"];
+                selectedUser.Email = dlg.Values["Username / Email"];
                 selectedUser.Role = dlg.Values["System Role"];
 
                 bool updatePassword = !string.IsNullOrWhiteSpace(

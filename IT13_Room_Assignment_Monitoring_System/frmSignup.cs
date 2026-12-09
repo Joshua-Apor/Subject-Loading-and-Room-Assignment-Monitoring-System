@@ -51,8 +51,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 }
             }
             catch
-            { 
-            }
+            {}
 
             // If no departments this populate the combo box
 
@@ -79,7 +78,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         }
 
         // Email & Input validation
-
         private bool isValidEmail(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
@@ -99,9 +97,9 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void btnRegister_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtFullName.Text) || string.IsNullOrWhiteSpace(txtEmail.Text))
+            if (string.IsNullOrWhiteSpace(txtFirstName.Text) || string.IsNullOrWhiteSpace(txtEmail.Text) || string.IsNullOrWhiteSpace(txtLastName.Text))
             {
-                MessageBox.Show("Please enter your full name and email address.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please enter your first name, last name, or email address.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (string.IsNullOrWhiteSpace(txtPassword.Text))
@@ -120,12 +118,13 @@ namespace IT13_Room_Assignment_Monitoring_System
                 txtEmail.Focus();
                 return;
             }
+            if (txtPassword.Text.Length < 8)
+            {
+                MessageBox.Show("Password should be 8 characters or more.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             // For adding to Users table
-
-            string[] nameParts = txtFullName.Text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            string fname = nameParts[0];
-            string lname = nameParts.Length > 1 ? string.Join(" ", nameParts.Skip(1)) : nameParts[0];
 
             string selectedRole = string.IsNullOrWhiteSpace(cmbRole.Text) ? "Faculty" : cmbRole.Text;
             int deptId = cmbDepartment.SelectedValue != null && int.TryParse(cmbDepartment.SelectedValue.ToString(), out int parsedDeptId)
@@ -134,11 +133,11 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             var newUser = new User
             {
-                Username = txtEmail.Text.Trim(),
+                Email = txtEmail.Text.Trim(),
                 Password = txtPassword.Text,
-                Fname = fname,
-                Mname = "",
-                Lname = lname,
+                Fname = txtFirstName.Text.Trim(),
+                Mname = string.IsNullOrWhiteSpace(txtMiddleName.Text) ? "" : txtMiddleName.Text.Trim(),
+                Lname = txtLastName.Text.Trim(),
                 Role = selectedRole,
                 is_active = true
             };
@@ -146,8 +145,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             int newUserId = _userContext.AddUser(newUser);
             if (newUserId <= 0)
             {
-                MessageBox.Show("Registration failed. The email/username may already be taken or the database is unreachable.",
-                    "Registration Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Registration failed. The email/username may already be taken or the database is unreachable.", "Registration Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -164,9 +162,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             _userContext.SaveUserProfile(profile);
             CreatedUser = newUser;
 
-            MessageBox.Show($"Account created for {newUser.Lname} ({newUser.Role})!\nYou can now sign in.",
-                "Registration Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
+            MessageBox.Show($"Account created for {newUser.Lname} ({newUser.Role})!\nYou can now sign in.", "Registration Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK;
             Close();
         }

@@ -41,7 +41,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             _date = dtpAvailabilityDate;
             _utilization = lblUtilization;
 
-            _assign.Click += AssignClass;
             _edit.Click += EditRoom;
             _delete.Click += DeleteRoom;
             dgvInventory.SelectionChanged += (s, e) => UpdateButtons();
@@ -140,61 +139,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             if (dgvInventory.SelectedRows.Count > 0)
                 EditDialog(dgvInventory.SelectedRows[0].Tag as Room);
-        }
-        private void AssignClass(object sender, EventArgs e)
-        {
-            Room room = dgvInventory.SelectedRows.Count == 0 ? null : dgvInventory.SelectedRows[0].Tag as Room;
-            if (room == null || !room.is_available) return;
-            var terms = _offeringContext.GetAvailableTerms();
-            if (terms.Count == 0)
-            {
-                MessageBox.Show("Configure an available academic term before assigning a class.",
-                    "No Available Term", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-            int termID = terms[0].TermID;
-            var faculty = _facultyContext.GetFacultyMembers();
-            var offerings = _facultyContext.GetAvailableOfferings(termID);
-            var sections = _facultyContext.GetSections();
-            var slots = _facultyContext.GetTimeSlots();
-            if (faculty.Count == 0 || offerings.Count == 0 || sections.Count == 0 || slots.Count == 0)
-            {
-                MessageBox.Show("Configure faculty, subject offerings, sections, and time slots first.",
-                    "Missing Records", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            string[] facultyNames = faculty.ConvertAll(x => x.DisplayName).ToArray();
-            string[] offeringNames = offerings.ConvertAll(x => x.DisplayName).ToArray();
-            string[] sectionNames = sections.ConvertAll(x => x.DisplayName).ToArray();
-            string[] slotNames = slots.ConvertAll(x => x.DisplayName).ToArray();
-            using (SampleEntryDialog dlg = new SampleEntryDialog("Assign Class to " + room.room_number, new[]
-            {
-                ("Faculty", facultyNames[0], facultyNames),
-                ("Subject", offeringNames[0], offeringNames),
-                ("Section", sectionNames[0], sectionNames),
-                ("Time Slot", slotNames[0], slotNames),
-                ("Component", "Lecture", new[] { "Lecture", "Laboratory" })
-            }))
-            {
-                if (dlg.ShowDialog() != DialogResult.OK) return;
-                var selectedFaculty = faculty.Find(x => x.DisplayName == dlg.Values["Faculty"]);
-                var selectedOffering = offerings.Find(x => x.DisplayName == dlg.Values["Subject"]);
-                var selectedSection = sections.Find(x => x.DisplayName == dlg.Values["Section"]);
-                var selectedSlot = slots.Find(x => x.DisplayName == dlg.Values["Time Slot"]);
-                if (selectedFaculty == null || selectedOffering == null || selectedSection == null || selectedSlot == null)
-                {
-                    MessageBox.Show("Select valid assignment details.", "Invalid Assignment",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-                if (_facultyContext.AssignFaculty(selectedFaculty.UserProfileID, selectedOffering.OfferID,
-                    selectedSection.SectionID, room.roomID, selectedSlot.SlotID, dlg.Values["Component"]))
-                {
-                    MessageBox.Show("Class assigned to " + room.room_number + ".", "Assignment Saved",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadData();
-                }
-            }
         }
 
         private void EditDialog(Room room)
@@ -312,6 +256,62 @@ namespace IT13_Room_Assignment_Monitoring_System
                 value == "Unavailable" ? Color.Gainsboro : Theme.WarningBg;
             e.CellStyle.ForeColor = value == "Available" ? Theme.PrimaryDark :
                 value == "Unavailable" ? Color.DimGray : Theme.WarningText;
+        }
+
+        private void btnAssignClass_Click(object sender, EventArgs e)   
+        {
+            Room room = dgvInventory.SelectedRows.Count == 0 ? null : dgvInventory.SelectedRows[0].Tag as Room;
+            if (room == null || !room.is_available) return;
+            var terms = _offeringContext.GetAvailableTerms();
+            if (terms.Count == 0)
+            {
+                MessageBox.Show("Configure an available academic term before assigning a class.",
+                    "No Available Term", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            int termID = terms[0].TermID;
+            var faculty = _facultyContext.GetFacultyMembers();
+            var offerings = _facultyContext.GetAvailableOfferings(termID);
+            var sections = _facultyContext.GetSections();
+            var slots = _facultyContext.GetTimeSlots();
+            if (faculty.Count == 0 || offerings.Count == 0 || sections.Count == 0 || slots.Count == 0)
+            {
+                MessageBox.Show("Configure faculty, subject offerings, sections, and time slots first.",
+                    "Missing Records", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            string[] facultyNames = faculty.ConvertAll(x => x.DisplayName).ToArray();
+            string[] offeringNames = offerings.ConvertAll(x => x.DisplayName).ToArray();
+            string[] sectionNames = sections.ConvertAll(x => x.DisplayName).ToArray();
+            string[] slotNames = slots.ConvertAll(x => x.DisplayName).ToArray();
+            using (SampleEntryDialog dlg = new SampleEntryDialog("Assign Class to " + room.room_number, new[]
+            {
+                ("Faculty", facultyNames[0], facultyNames),
+                ("Subject", offeringNames[0], offeringNames),
+                ("Section", sectionNames[0], sectionNames),
+                ("Time Slot", slotNames[0], slotNames),
+                ("Component", "Lecture", new[] { "Lecture", "Laboratory" })
+            }))
+            {
+                if (dlg.ShowDialog() != DialogResult.OK) return;
+                var selectedFaculty = faculty.Find(x => x.DisplayName == dlg.Values["Faculty"]);
+                var selectedOffering = offerings.Find(x => x.DisplayName == dlg.Values["Subject"]);
+                var selectedSection = sections.Find(x => x.DisplayName == dlg.Values["Section"]);
+                var selectedSlot = slots.Find(x => x.DisplayName == dlg.Values["Time Slot"]);
+                if (selectedFaculty == null || selectedOffering == null || selectedSection == null || selectedSlot == null)
+                {
+                    MessageBox.Show("Select valid assignment details.", "Invalid Assignment",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (_facultyContext.AssignFaculty(selectedFaculty.UserProfileID, selectedOffering.OfferID,
+                    selectedSection.SectionID, room.roomID, selectedSlot.SlotID, dlg.Values["Component"]))
+                {
+                    MessageBox.Show("Class assigned to " + room.room_number + ".", "Assignment Saved",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadData();
+                }
+            }
         }
     }
 }
