@@ -11,7 +11,9 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 {
     public class UserContext : BaseMySQLContext
     {
-        public User Authenticate(string username, string password)
+
+        // Login 
+        public User Authenticate(string email, string password)
         {
             try
             {
@@ -20,14 +22,14 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     conn.Open();
 
                     string qry = @"SELECT * FROM `user`
-                                   WHERE username = @user
+                                   WHERE email = @email
                                    AND password = @pass
                                    AND is_active = 1
                                    LIMIT 1";
 
                     using (MySqlCommand cmd = new MySqlCommand(qry, conn))
                     {
-                        cmd.Parameters.AddWithValue("@user", username);
+                        cmd.Parameters.AddWithValue("@email", email);
                         cmd.Parameters.AddWithValue("@pass", password);
 
                         using (MySqlDataReader reader = cmd.ExecuteReader())
@@ -37,7 +39,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                                 return new User
                                 {
                                     userID = Convert.ToInt32(reader["userID"]),
-                                    Username = reader["username"].ToString(),
+                                    Email = reader["email"].ToString(),
                                     Fname = reader["first_name"].ToString(),
                                     Mname = reader["middle_name"] == DBNull.Value
                                         ? "" : reader["middle_name"].ToString(),
@@ -46,6 +48,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                                     is_active = Convert.ToBoolean(reader["is_active"])
                                 };
                             }
+                            
                         }
                     }
                 }
@@ -79,7 +82,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             list.Add(new User
                             {
                                 userID = Convert.ToInt32(reader["userID"]),
-                                Username = reader["username"].ToString(),
+                                Email = reader["email"].ToString(),
                                 Fname = reader["first_name"].ToString(),
                                 Mname = reader["middle_name"] == DBNull.Value
                                     ? "" : reader["middle_name"].ToString(),
@@ -108,17 +111,17 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     conn.Open();
 
                     string qry = @"INSERT INTO `user`
-                        (username, password, first_name, middle_name,
+                        (email, password, first_name, middle_name,
                          last_name, role, is_active)
                         VALUES
-                        (@user, @pass, @fname, @mname,
+                        (@email, @pass, @fname, @mname,
                          @lname, @role, @active);
 
                         SELECT LAST_INSERT_ID();";
 
                     using (MySqlCommand cmd = new MySqlCommand(qry, conn))
                     {
-                        cmd.Parameters.AddWithValue("@user", u.Username);
+                        cmd.Parameters.AddWithValue("@email", u.Email);
                         cmd.Parameters.AddWithValue("@pass", u.Password);
                         cmd.Parameters.AddWithValue("@fname", u.Fname);
                         cmd.Parameters.AddWithValue("@mname",
@@ -148,20 +151,20 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     conn.Open();
 
                     string checkQuery = @"SELECT COUNT(*) FROM `user`
-                                          WHERE username = @username
+                                          WHERE email = @email
                                           AND userID <> @userID";
 
                     using (MySqlCommand checkCmd =
                         new MySqlCommand(checkQuery, conn))
                     {
-                        checkCmd.Parameters.AddWithValue("@username", u.Username);
+                        checkCmd.Parameters.AddWithValue("@email", u.Email);
                         checkCmd.Parameters.AddWithValue("@userID", u.userID);
 
                         if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
                         {
                             MessageBox.Show(
-                                "This username is already used by another account.",
-                                "Duplicate Username",
+                                "This email is already used by another account.",
+                                "Duplicate Email",
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Warning);
 
@@ -170,7 +173,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     }
 
                     string qry = @"UPDATE `user` SET
-                        username = @username,
+                        email = @email,
                         first_name = @fname,
                         middle_name = @mname,
                         last_name = @lname,
@@ -183,7 +186,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
                     using (MySqlCommand cmd = new MySqlCommand(qry, conn))
                     {
-                        cmd.Parameters.AddWithValue("@username", u.Username);
+                        cmd.Parameters.AddWithValue("@email", u.Email);
                         cmd.Parameters.AddWithValue("@fname", u.Fname);
                         cmd.Parameters.AddWithValue("@mname",
                             string.IsNullOrWhiteSpace(u.Mname)

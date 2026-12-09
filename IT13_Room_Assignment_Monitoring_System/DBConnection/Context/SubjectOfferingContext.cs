@@ -13,7 +13,6 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             public int TermID { get; set; }
             public string SchoolYear { get; set; }
             public string Semester { get; set; }
-
             public string DisplayName
             {
                 get { return SchoolYear + " - " + Semester; }

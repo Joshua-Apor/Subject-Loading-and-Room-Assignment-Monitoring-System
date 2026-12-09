@@ -33,11 +33,8 @@ namespace IT13_Room_Assignment_Monitoring_System
         public static bool IsFaculty() =>
             CurrentUser != null && CurrentUser.Role.Equals("Faculty", StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>
-        /// Role matrix for the main shell and dashboard.
-        /// Admin: everything. Registrar: everything except User Management.
-        /// Faculty: Dashboard, Rooms and Schedules only.
-        /// </summary>
+
+        // Role based login based on user role
         public static bool CanAccess(NavTarget target)
         {
             if (!IsLoggedIn) return false;

@@ -11,7 +11,7 @@
         private System.Windows.Forms.Label lblRole;
         private System.Windows.Forms.ComboBox cmbRole;
         private System.Windows.Forms.Label lblUser;
-        private System.Windows.Forms.TextBox txtUser;
+        private System.Windows.Forms.TextBox txtEmail;
         private System.Windows.Forms.Label lblPass;
         private System.Windows.Forms.TextBox txtPass;
         private System.Windows.Forms.Button btnLogin;
@@ -30,19 +30,19 @@
             this.lblAppTitle = new System.Windows.Forms.Label();
             this.lblBadge = new System.Windows.Forms.Label();
             this.pnlRightForm = new System.Windows.Forms.Panel();
+            this.lblStatusDB = new System.Windows.Forms.Label();
+            this.picTogglePass = new System.Windows.Forms.PictureBox();
             this.lnkSignUp = new System.Windows.Forms.LinkLabel();
             this.lblNoAccount = new System.Windows.Forms.Label();
             this.btnLogin = new System.Windows.Forms.Button();
             this.txtPass = new System.Windows.Forms.TextBox();
             this.lblPass = new System.Windows.Forms.Label();
-            this.txtUser = new System.Windows.Forms.TextBox();
+            this.txtEmail = new System.Windows.Forms.TextBox();
             this.lblUser = new System.Windows.Forms.Label();
             this.cmbRole = new System.Windows.Forms.ComboBox();
             this.lblRole = new System.Windows.Forms.Label();
             this.lblSub = new System.Windows.Forms.Label();
             this.lblWelcome = new System.Windows.Forms.Label();
-            this.picTogglePass = new System.Windows.Forms.PictureBox();
-            this.lblStatusDB = new System.Windows.Forms.Label();
             this.pnlLeftBrand.SuspendLayout();
             this.pnlRightForm.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picTogglePass)).BeginInit();
@@ -94,7 +94,7 @@
             this.pnlRightForm.Controls.Add(this.btnLogin);
             this.pnlRightForm.Controls.Add(this.txtPass);
             this.pnlRightForm.Controls.Add(this.lblPass);
-            this.pnlRightForm.Controls.Add(this.txtUser);
+            this.pnlRightForm.Controls.Add(this.txtEmail);
             this.pnlRightForm.Controls.Add(this.lblUser);
             this.pnlRightForm.Controls.Add(this.cmbRole);
             this.pnlRightForm.Controls.Add(this.lblRole);
@@ -106,6 +106,27 @@
             this.pnlRightForm.Name = "pnlRightForm";
             this.pnlRightForm.Size = new System.Drawing.Size(654, 615);
             this.pnlRightForm.TabIndex = 0;
+            // 
+            // lblStatusDB
+            // 
+            this.lblStatusDB.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatusDB.AutoSize = true;
+            this.lblStatusDB.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblStatusDB.ForeColor = System.Drawing.Color.Gray;
+            this.lblStatusDB.Location = new System.Drawing.Point(426, 20);
+            this.lblStatusDB.Name = "lblStatusDB";
+            this.lblStatusDB.Size = new System.Drawing.Size(109, 20);
+            this.lblStatusDB.TabIndex = 19;
+            this.lblStatusDB.Text = "Checking DB...";
+            // 
+            // picTogglePass
+            // 
+            this.picTogglePass.Location = new System.Drawing.Point(500, 343);
+            this.picTogglePass.Name = "picTogglePass";
+            this.picTogglePass.Size = new System.Drawing.Size(29, 22);
+            this.picTogglePass.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picTogglePass.TabIndex = 18;
+            this.picTogglePass.TabStop = false;
             // 
             // lnkSignUp
             // 
@@ -161,7 +182,6 @@
             this.txtPass.Name = "txtPass";
             this.txtPass.Size = new System.Drawing.Size(465, 29);
             this.txtPass.TabIndex = 2;
-            this.txtPass.Text = "password123";
             this.txtPass.UseSystemPasswordChar = true;
             // 
             // lblPass
@@ -176,15 +196,14 @@
             this.lblPass.TabIndex = 4;
             this.lblPass.Text = "Password";
             // 
-            // txtUser
+            // txtEmail
             // 
-            this.txtUser.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.txtUser.Location = new System.Drawing.Point(76, 261);
-            this.txtUser.Margin = new System.Windows.Forms.Padding(4);
-            this.txtUser.Name = "txtUser";
-            this.txtUser.Size = new System.Drawing.Size(465, 29);
-            this.txtUser.TabIndex = 1;
-            this.txtUser.Text = "admin@school.edu";
+            this.txtEmail.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.txtEmail.Location = new System.Drawing.Point(76, 261);
+            this.txtEmail.Margin = new System.Windows.Forms.Padding(4);
+            this.txtEmail.Name = "txtEmail";
+            this.txtEmail.Size = new System.Drawing.Size(465, 29);
+            this.txtEmail.TabIndex = 1;
             // 
             // lblUser
             // 
@@ -194,9 +213,9 @@
             this.lblUser.Location = new System.Drawing.Point(76, 234);
             this.lblUser.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblUser.Name = "lblUser";
-            this.lblUser.Size = new System.Drawing.Size(145, 21);
+            this.lblUser.Size = new System.Drawing.Size(53, 21);
             this.lblUser.TabIndex = 6;
-            this.lblUser.Text = "Username / Email";
+            this.lblUser.Text = "Email";
             // 
             // cmbRole
             // 
@@ -208,7 +227,6 @@
             this.cmbRole.Name = "cmbRole";
             this.cmbRole.Size = new System.Drawing.Size(465, 29);
             this.cmbRole.TabIndex = 0;
-            this.cmbRole.SelectedIndexChanged += new System.EventHandler(this.cmbRole_SelectedIndexChanged);
             // 
             // lblRole
             // 
@@ -245,27 +263,6 @@
             this.lblWelcome.Size = new System.Drawing.Size(221, 41);
             this.lblWelcome.TabIndex = 10;
             this.lblWelcome.Text = "Welcome Back";
-            // 
-            // picTogglePass
-            // 
-            this.picTogglePass.Location = new System.Drawing.Point(500, 343);
-            this.picTogglePass.Name = "picTogglePass";
-            this.picTogglePass.Size = new System.Drawing.Size(29, 22);
-            this.picTogglePass.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.picTogglePass.TabIndex = 18;
-            this.picTogglePass.TabStop = false;
-            // 
-            // lblStatusDB
-            // 
-            this.lblStatusDB.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblStatusDB.AutoSize = true;
-            this.lblStatusDB.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStatusDB.ForeColor = System.Drawing.Color.Gray;
-            this.lblStatusDB.Location = new System.Drawing.Point(426, 20);
-            this.lblStatusDB.Name = "lblStatusDB";
-            this.lblStatusDB.Size = new System.Drawing.Size(109, 20);
-            this.lblStatusDB.TabIndex = 19;
-            this.lblStatusDB.Text = "Checking DB...";
             // 
             // frmLogin
             // 
