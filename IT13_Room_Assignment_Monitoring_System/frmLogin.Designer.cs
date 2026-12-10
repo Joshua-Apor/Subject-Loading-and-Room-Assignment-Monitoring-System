@@ -27,6 +27,7 @@
         private void InitializeComponent()
         {
             this.pnlLeftBrand = new System.Windows.Forms.Panel();
+            this.picLogo = new System.Windows.Forms.PictureBox();
             this.lblAppTitle = new System.Windows.Forms.Label();
             this.lblBadge = new System.Windows.Forms.Label();
             this.pnlRightForm = new System.Windows.Forms.Panel();
@@ -50,7 +51,8 @@
             // 
             // pnlLeftBrand
             // 
-            this.pnlLeftBrand.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
+            this.pnlLeftBrand.BackColor = System.Drawing.Color.FromArgb(16, 61, 44);
+            this.pnlLeftBrand.Controls.Add(this.picLogo);
             this.pnlLeftBrand.Controls.Add(this.lblAppTitle);
             this.pnlLeftBrand.Controls.Add(this.lblBadge);
             this.pnlLeftBrand.Dock = System.Windows.Forms.DockStyle.Left;
@@ -60,12 +62,22 @@
             this.pnlLeftBrand.Size = new System.Drawing.Size(493, 615);
             this.pnlLeftBrand.TabIndex = 1;
             // 
+            // picLogo
+            // 
+            this.picLogo.BackColor = System.Drawing.Color.Transparent;
+            this.picLogo.Location = new System.Drawing.Point(45, 28);
+            this.picLogo.Name = "picLogo";
+            this.picLogo.Size = new System.Drawing.Size(300, 182);
+            this.picLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picLogo.TabIndex = 3;
+            this.picLogo.TabStop = false;
+            // 
             // lblAppTitle
             // 
             this.lblAppTitle.AutoSize = true;
             this.lblAppTitle.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
             this.lblAppTitle.ForeColor = System.Drawing.Color.White;
-            this.lblAppTitle.Location = new System.Drawing.Point(45, 154);
+            this.lblAppTitle.Location = new System.Drawing.Point(45, 272);
             this.lblAppTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblAppTitle.Name = "lblAppTitle";
             this.lblAppTitle.Size = new System.Drawing.Size(354, 138);
@@ -76,8 +88,8 @@
             // 
             this.lblBadge.AutoSize = true;
             this.lblBadge.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.lblBadge.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
-            this.lblBadge.Location = new System.Drawing.Point(48, 117);
+            this.lblBadge.ForeColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            this.lblBadge.Location = new System.Drawing.Point(48, 235);
             this.lblBadge.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblBadge.Name = "lblBadge";
             this.lblBadge.Size = new System.Drawing.Size(148, 20);
@@ -291,5 +303,6 @@
         private System.Windows.Forms.Label lblSub;
         private System.Windows.Forms.PictureBox picTogglePass;
         private System.Windows.Forms.Label lblStatusDB;
+        private System.Windows.Forms.PictureBox picLogo;
     }
 }

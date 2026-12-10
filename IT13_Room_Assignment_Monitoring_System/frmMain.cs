@@ -30,6 +30,8 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             InitializeComponent();
 
+            picLogo.Image = Properties.Resources.Classify_Logo;
+
             if (!SessionManager.IsLoggedIn)
             {
                 MessageBox.Show(

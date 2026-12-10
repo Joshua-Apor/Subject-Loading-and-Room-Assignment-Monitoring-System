@@ -7,6 +7,7 @@
         private System.Windows.Forms.Panel pnlBrandBox;
         private System.Windows.Forms.Label lblBrand;
         private System.Windows.Forms.Label lblBrandSub;
+        private System.Windows.Forms.PictureBox picLogo;
         private System.Windows.Forms.Panel pnlSidebarFooter;
         private System.Windows.Forms.Label lblUserInfo;
         private System.Windows.Forms.LinkLabel lnkSignOut;
@@ -43,6 +44,7 @@
             this.lnkSignOut = new System.Windows.Forms.LinkLabel();
             this.lblUserInfo = new System.Windows.Forms.Label();
             this.pnlBrandBox = new System.Windows.Forms.Panel();
+            this.picLogo = new System.Windows.Forms.PictureBox();
             this.lblBrandSub = new System.Windows.Forms.Label();
             this.lblBrand = new System.Windows.Forms.Label();
             this.pnlTopBar = new System.Windows.Forms.Panel();
@@ -256,6 +258,8 @@
             // 
             // pnlBrandBox
             // 
+            this.pnlBrandBox.BackColor = System.Drawing.Color.FromArgb(16, 61, 44);
+            this.pnlBrandBox.Controls.Add(this.picLogo);
             this.pnlBrandBox.Controls.Add(this.lblBrandSub);
             this.pnlBrandBox.Controls.Add(this.lblBrand);
             this.pnlBrandBox.Dock = System.Windows.Forms.DockStyle.Top;
@@ -264,6 +268,16 @@
             this.pnlBrandBox.Name = "pnlBrandBox";
             this.pnlBrandBox.Size = new System.Drawing.Size(327, 103);
             this.pnlBrandBox.TabIndex = 8;
+            // 
+            // picLogo
+            // 
+            this.picLogo.BackColor = System.Drawing.Color.Transparent;
+            this.picLogo.Location = new System.Drawing.Point(16, 8);
+            this.picLogo.Name = "picLogo";
+            this.picLogo.Size = new System.Drawing.Size(295, 87);
+            this.picLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picLogo.TabIndex = 2;
+            this.picLogo.TabStop = false;
             // 
             // lblBrandSub
             // 
@@ -275,6 +289,7 @@
             this.lblBrandSub.Name = "lblBrandSub";
             this.lblBrandSub.Size = new System.Drawing.Size(144, 20);
             this.lblBrandSub.TabIndex = 0;
+            this.lblBrandSub.Visible = false;
             this.lblBrandSub.Text = "Academic Scheduler";
             // 
             // lblBrand
@@ -287,6 +302,7 @@
             this.lblBrand.Name = "lblBrand";
             this.lblBrand.Size = new System.Drawing.Size(206, 37);
             this.lblBrand.TabIndex = 1;
+            this.lblBrand.Visible = false;
             this.lblBrand.Text = "PLACEHOLDER";
             // 
             // pnlTopBar

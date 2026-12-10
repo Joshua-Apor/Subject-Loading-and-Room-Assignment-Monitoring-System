@@ -15,6 +15,10 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             InitializeComponent();
 
+            picLogo.Image = Properties.Resources.Classify_Logo;
+            PlaceholderHelper.Apply(txtEmail, "example@gmail.com");
+            PlaceholderHelper.Apply(txtPass, "Enter your password");
+
             PasswordToggleHelper.Attach(txtPass, picTogglePass);
             DBStatusConnection.Attach(lblStatusDB, autoRefresh: true, intervalMs: 5000);
 
@@ -78,8 +82,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                     if (signUp.ShowDialog() == DialogResult.OK)
                     {
                         cmbRole.SelectedItem = signUp.CreatedUser.Role;
-                        txtEmail.Text = signUp.CreatedUser.Email;
-                        txtPass.Text = signUp.CreatedUser.Password;
                     }
                 }
             }

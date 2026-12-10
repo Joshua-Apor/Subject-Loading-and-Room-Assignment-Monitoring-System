@@ -20,6 +20,13 @@ namespace IT13_Room_Assignment_Monitoring_System
         public frmSignup()
         {
             InitializeComponent();
+            picLogo.Image = Properties.Resources.Classify_Logo;
+            PlaceholderHelper.Apply(txtFirstName, "Juan");
+            PlaceholderHelper.Apply(txtMiddleName, "Santos (optional)");
+            PlaceholderHelper.Apply(txtLastName, "Dela Cruz");
+            PlaceholderHelper.Apply(txtEmail, "example@gmail.com");
+            PlaceholderHelper.Apply(txtPassword, "At least 8 characters");
+            PlaceholderHelper.Apply(txtConfirmPassword, "Re-enter your password");
             LoadRoles();
             LoadDepartments();
             PasswordToggleHelper.Attach(txtPassword, picTogglePass);

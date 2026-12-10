@@ -63,6 +63,16 @@ namespace IT13_Room_Assignment_Monitoring_System.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap Classify_Logo {
+            get {
+                object obj = ResourceManager.GetObject("Classify_Logo", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap Eye_Close {
             get {
                 object obj = ResourceManager.GetObject("Eye_Close", resourceCulture);
