@@ -55,6 +55,7 @@
             this.pnlSidebar.SuspendLayout();
             this.pnlSidebarFooter.SuspendLayout();
             this.pnlBrandBox.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogo)).BeginInit();
             this.pnlTopBar.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -72,9 +73,9 @@
             this.pnlSidebar.Controls.Add(this.pnlBrandBox);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
-            this.pnlSidebar.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.pnlSidebar.Margin = new System.Windows.Forms.Padding(4);
             this.pnlSidebar.Name = "pnlSidebar";
-            this.pnlSidebar.Size = new System.Drawing.Size(327, 922);
+            this.pnlSidebar.Size = new System.Drawing.Size(327, 953);
             this.pnlSidebar.TabIndex = 2;
             // 
             // btnNavUsers
@@ -87,7 +88,7 @@
             this.btnNavUsers.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavUsers.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
             this.btnNavUsers.Location = new System.Drawing.Point(16, 487);
-            this.btnNavUsers.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnNavUsers.Margin = new System.Windows.Forms.Padding(4);
             this.btnNavUsers.Name = "btnNavUsers";
             this.btnNavUsers.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.btnNavUsers.Size = new System.Drawing.Size(293, 54);
@@ -107,7 +108,7 @@
             this.btnNavReports.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavReports.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
             this.btnNavReports.Location = new System.Drawing.Point(16, 426);
-            this.btnNavReports.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnNavReports.Margin = new System.Windows.Forms.Padding(4);
             this.btnNavReports.Name = "btnNavReports";
             this.btnNavReports.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.btnNavReports.Size = new System.Drawing.Size(293, 54);
@@ -127,7 +128,7 @@
             this.btnNavSchedules.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavSchedules.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
             this.btnNavSchedules.Location = new System.Drawing.Point(16, 364);
-            this.btnNavSchedules.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnNavSchedules.Margin = new System.Windows.Forms.Padding(4);
             this.btnNavSchedules.Name = "btnNavSchedules";
             this.btnNavSchedules.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.btnNavSchedules.Size = new System.Drawing.Size(293, 54);
@@ -147,7 +148,7 @@
             this.btnNavRooms.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavRooms.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
             this.btnNavRooms.Location = new System.Drawing.Point(16, 303);
-            this.btnNavRooms.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnNavRooms.Margin = new System.Windows.Forms.Padding(4);
             this.btnNavRooms.Name = "btnNavRooms";
             this.btnNavRooms.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.btnNavRooms.Size = new System.Drawing.Size(293, 54);
@@ -167,7 +168,7 @@
             this.btnNavFaculty.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavFaculty.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
             this.btnNavFaculty.Location = new System.Drawing.Point(16, 241);
-            this.btnNavFaculty.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnNavFaculty.Margin = new System.Windows.Forms.Padding(4);
             this.btnNavFaculty.Name = "btnNavFaculty";
             this.btnNavFaculty.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.btnNavFaculty.Size = new System.Drawing.Size(293, 54);
@@ -187,7 +188,7 @@
             this.btnNavSubjects.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavSubjects.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
             this.btnNavSubjects.Location = new System.Drawing.Point(16, 180);
-            this.btnNavSubjects.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnNavSubjects.Margin = new System.Windows.Forms.Padding(4);
             this.btnNavSubjects.Name = "btnNavSubjects";
             this.btnNavSubjects.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.btnNavSubjects.Size = new System.Drawing.Size(293, 54);
@@ -207,7 +208,7 @@
             this.btnNavDashboard.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavDashboard.ForeColor = System.Drawing.Color.White;
             this.btnNavDashboard.Location = new System.Drawing.Point(16, 118);
-            this.btnNavDashboard.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnNavDashboard.Margin = new System.Windows.Forms.Padding(4);
             this.btnNavDashboard.Name = "btnNavDashboard";
             this.btnNavDashboard.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.btnNavDashboard.Size = new System.Drawing.Size(293, 54);
@@ -223,8 +224,8 @@
             this.pnlSidebarFooter.Controls.Add(this.lnkSignOut);
             this.pnlSidebarFooter.Controls.Add(this.lblUserInfo);
             this.pnlSidebarFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlSidebarFooter.Location = new System.Drawing.Point(0, 821);
-            this.pnlSidebarFooter.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.pnlSidebarFooter.Location = new System.Drawing.Point(0, 852);
+            this.pnlSidebarFooter.Margin = new System.Windows.Forms.Padding(4);
             this.pnlSidebarFooter.Name = "pnlSidebarFooter";
             this.pnlSidebarFooter.Size = new System.Drawing.Size(327, 101);
             this.pnlSidebarFooter.TabIndex = 7;
@@ -258,13 +259,13 @@
             // 
             // pnlBrandBox
             // 
-            this.pnlBrandBox.BackColor = System.Drawing.Color.FromArgb(16, 61, 44);
+            this.pnlBrandBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
             this.pnlBrandBox.Controls.Add(this.picLogo);
             this.pnlBrandBox.Controls.Add(this.lblBrandSub);
             this.pnlBrandBox.Controls.Add(this.lblBrand);
             this.pnlBrandBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlBrandBox.Location = new System.Drawing.Point(0, 0);
-            this.pnlBrandBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.pnlBrandBox.Margin = new System.Windows.Forms.Padding(4);
             this.pnlBrandBox.Name = "pnlBrandBox";
             this.pnlBrandBox.Size = new System.Drawing.Size(327, 103);
             this.pnlBrandBox.TabIndex = 8;
@@ -289,8 +290,8 @@
             this.lblBrandSub.Name = "lblBrandSub";
             this.lblBrandSub.Size = new System.Drawing.Size(144, 20);
             this.lblBrandSub.TabIndex = 0;
-            this.lblBrandSub.Visible = false;
             this.lblBrandSub.Text = "Academic Scheduler";
+            this.lblBrandSub.Visible = false;
             // 
             // lblBrand
             // 
@@ -302,8 +303,8 @@
             this.lblBrand.Name = "lblBrand";
             this.lblBrand.Size = new System.Drawing.Size(206, 37);
             this.lblBrand.TabIndex = 1;
-            this.lblBrand.Visible = false;
             this.lblBrand.Text = "PLACEHOLDER";
+            this.lblBrand.Visible = false;
             // 
             // pnlTopBar
             // 
@@ -313,9 +314,9 @@
             this.pnlTopBar.Controls.Add(this.lblPageTitle);
             this.pnlTopBar.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlTopBar.Location = new System.Drawing.Point(327, 0);
-            this.pnlTopBar.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.pnlTopBar.Margin = new System.Windows.Forms.Padding(4);
             this.pnlTopBar.Name = "pnlTopBar";
-            this.pnlTopBar.Size = new System.Drawing.Size(1433, 94);
+            this.pnlTopBar.Size = new System.Drawing.Size(1597, 94);
             this.pnlTopBar.TabIndex = 1;
             // 
             // lblTermBadge
@@ -325,7 +326,7 @@
             this.lblTermBadge.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
             this.lblTermBadge.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblTermBadge.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(69)))));
-            this.lblTermBadge.Location = new System.Drawing.Point(1140, 27);
+            this.lblTermBadge.Location = new System.Drawing.Point(1304, 27);
             this.lblTermBadge.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblTermBadge.Name = "lblTermBadge";
             this.lblTermBadge.Padding = new System.Windows.Forms.Padding(16, 7, 16, 7);
@@ -362,9 +363,9 @@
             this.pnlContentHost.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(247)))), ((int)(((byte)(245)))));
             this.pnlContentHost.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlContentHost.Location = new System.Drawing.Point(327, 94);
-            this.pnlContentHost.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.pnlContentHost.Margin = new System.Windows.Forms.Padding(4);
             this.pnlContentHost.Name = "pnlContentHost";
-            this.pnlContentHost.Size = new System.Drawing.Size(1433, 828);
+            this.pnlContentHost.Size = new System.Drawing.Size(1597, 859);
             this.pnlContentHost.TabIndex = 0;
             // 
             // frmMain
@@ -372,12 +373,12 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(247)))), ((int)(((byte)(245)))));
-            this.ClientSize = new System.Drawing.Size(1760, 922);
+            this.ClientSize = new System.Drawing.Size(1924, 953);
             this.Controls.Add(this.pnlContentHost);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);
-            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.MinimumSize = new System.Drawing.Size(1461, 826);
+            this.Margin = new System.Windows.Forms.Padding(4);
+            this.MinimumSize = new System.Drawing.Size(1550, 800);
             this.Name = "frmMain";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Subject Loading & Room Assignment Monitoring System";
@@ -386,6 +387,7 @@
             this.pnlSidebarFooter.PerformLayout();
             this.pnlBrandBox.ResumeLayout(false);
             this.pnlBrandBox.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogo)).EndInit();
             this.pnlTopBar.ResumeLayout(false);
             this.pnlTopBar.PerformLayout();
             this.ResumeLayout(false);

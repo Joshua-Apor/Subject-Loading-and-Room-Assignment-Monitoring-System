@@ -68,6 +68,8 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             btnCancel.Location = new Point(192, y + 8);
             btnSave.Location = new Point(302, y + 8);
+
+            ClientSize = new Size(ClientSize.Width, btnSave.Bottom + 24);
         }
 
         private void btnCancel_Click(object sender, System.EventArgs e)
