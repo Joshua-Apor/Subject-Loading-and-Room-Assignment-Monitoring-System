@@ -20,7 +20,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             PlaceholderHelper.Apply(txtPass, "Enter your password");
 
             PasswordToggleHelper.Attach(txtPass, picTogglePass);
-            DBStatusConnection.Attach(lblStatusDB, autoRefresh: true, intervalMs: 5000);
 
             if (cmbRole.Items.Count == 0)
             {
@@ -63,6 +62,16 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             SessionManager.Login(user);
 
+            string welcomeName = string.IsNullOrWhiteSpace(user.Fname)
+                ? user.Email
+                : user.Fname.Trim();
+
+            MessageBox.Show(
+                "Welcome, " + welcomeName + "!\nYou have signed in as " + user.Role + ".",
+                "Welcome",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+
             DialogResult = DialogResult.OK;
             Close();
         }
@@ -93,3 +102,4 @@ namespace IT13_Room_Assignment_Monitoring_System
         }
     }
 }
+

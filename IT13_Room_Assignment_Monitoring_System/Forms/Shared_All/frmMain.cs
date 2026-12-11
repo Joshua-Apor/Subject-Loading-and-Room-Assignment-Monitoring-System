@@ -19,6 +19,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             NavTarget.Dashboard,
             NavTarget.Subjects,
+            NavTarget.SubjectOfferings,
             NavTarget.FacultyLoading,
             NavTarget.Rooms,
             NavTarget.Schedules,
@@ -68,6 +69,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             {
                 case NavTarget.Dashboard: return btnNavDashboard;
                 case NavTarget.Subjects: return btnNavSubjects;
+                case NavTarget.SubjectOfferings: return btnNavSubjectOfferings;
                 case NavTarget.FacultyLoading: return btnNavFaculty;
                 case NavTarget.Rooms: return btnNavRooms;
                 case NavTarget.Schedules: return btnNavSchedules;
@@ -132,6 +134,12 @@ namespace IT13_Room_Assignment_Monitoring_System
                     title = "Subject Management";
                     subtitle = "Manage course catalog, units, and lec/lab components";
                     view = new frmSubjects();
+                    break;
+
+                case NavTarget.SubjectOfferings:
+                    title = "Subject Offerings";
+                    subtitle = "Manage subjects offered for each academic term";
+                    view = new frmSubjectOfferings();
                     break;
 
                 case NavTarget.FacultyLoading:
@@ -220,6 +228,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void btnNavDashboard_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Dashboard); }
         private void btnNavSubjects_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Subjects); }
+        private void btnNavSubjectOfferings_Click(object sender, EventArgs e) { NavigateTo(NavTarget.SubjectOfferings); }
         private void btnNavFaculty_Click(object sender, EventArgs e) { NavigateTo(NavTarget.FacultyLoading); }
         private void btnNavRooms_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Rooms); }
         private void btnNavSchedules_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Schedules); }

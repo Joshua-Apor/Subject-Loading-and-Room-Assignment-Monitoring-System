@@ -504,7 +504,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     ts.day_of_week, ts.start_time, ts.end_time,
                     CONCAT(TIME_FORMAT(ts.start_time, '%h:%i %p'), ' - ',
                            TIME_FORMAT(ts.end_time, '%h:%i %p')) AS class_time,
-                    CONCAT(s.subject_code, ' - ', s.title) AS subject_name,
+                    CONCAT(so.subject_code, ' - ', s.title) AS subject_name,
                     CONCAT(sec.program, ' - Year ', sec.year_level, ' - ', sec.section_name) AS section_name,
                     CONCAT(u.first_name, ' ', u.last_name) AS faculty_name,
                     r.room_number, r.room_type

@@ -61,7 +61,7 @@ CREATE TABLE `subject` (
     `subjectID` INT AUTO_INCREMENT PRIMARY KEY,
     `departmentID` INT NOT NULL,
     `title` VARCHAR(150) NOT NULL,
-    `subject_code` VARCHAR(30) NOT NULL UNIQUE,
+    `description` TEXT NULL,
     `lecture_unit` INT NOT NULL DEFAULT 0,
     `lab_unit` INT NOT NULL DEFAULT 0,
     `program` VARCHAR(100) NOT NULL,
@@ -73,6 +73,7 @@ CREATE TABLE `subject_offer` (
     `offerID` INT AUTO_INCREMENT PRIMARY KEY,
     `subjectID` INT NOT NULL,
     `termID` INT NOT NULL,
+    `subject_code` VARCHAR(30) NOT NULL,
     CONSTRAINT `fk_offer_subject` FOREIGN KEY (`subjectID`) REFERENCES `subject`(`subjectID`) ON DELETE CASCADE,
     CONSTRAINT `fk_offer_term` FOREIGN KEY (`termID`) REFERENCES `acad_term`(`termID`) ON DELETE CASCADE
 ) ENGINE=InnoDB;

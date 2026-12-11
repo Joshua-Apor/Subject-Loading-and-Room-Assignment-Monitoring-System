@@ -1,12 +1,14 @@
 ﻿using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 
 namespace IT13_Room_Assignment_Monitoring_System
 {
     public partial class SampleEntryDialog : Form
     {
         private readonly Dictionary<string, Control> _inputs = new Dictionary<string, Control>();
+        private System.Func<Dictionary<string, string>, string> _validator;
         public Dictionary<string, string> Values { get; private set; } = new Dictionary<string, string>();
 
         public SampleEntryDialog()
@@ -72,6 +74,18 @@ namespace IT13_Room_Assignment_Monitoring_System
             ClientSize = new Size(ClientSize.Width, btnSave.Bottom + 24);
         }
 
+        public void SetPlaceholder(string fieldName, string placeholder)
+        {
+            Control input;
+            if (_inputs.TryGetValue(fieldName, out input) && input is TextBox)
+                PlaceholderHelper.Apply((TextBox)input, placeholder);
+        }
+
+        public void SetValidator(System.Func<Dictionary<string, string>, string> validator)
+        {
+            _validator = validator;
+        }
+
         private void btnCancel_Click(object sender, System.EventArgs e)
         {
             DialogResult = DialogResult.Cancel;
@@ -80,8 +94,27 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void btnSave_Click(object sender, System.EventArgs e)
         {
+            var values = new Dictionary<string, string>();
             foreach (var kv in _inputs)
-                Values[kv.Key] = kv.Value.Text.Trim();
+                values[kv.Key] = kv.Value.Text.Trim();
+
+            if (_validator != null)
+            {
+                string validationMessage = _validator(values);
+                if (!string.IsNullOrEmpty(validationMessage))
+                {
+                    MessageBox.Show(
+                        this,
+                        validationMessage,
+                        Text,
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+                    return;
+                }
+            }
+
+            Values = values;
             DialogResult = DialogResult.OK;
             Close();
         }

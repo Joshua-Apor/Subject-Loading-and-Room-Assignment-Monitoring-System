@@ -47,6 +47,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     return true;
 
                 case NavTarget.Subjects:
+                case NavTarget.SubjectOfferings:
                 case NavTarget.FacultyLoading:
                 case NavTarget.Reports:
                     return IsAdmin() || IsRegistrar();

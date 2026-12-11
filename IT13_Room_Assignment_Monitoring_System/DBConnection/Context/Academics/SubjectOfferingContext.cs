@@ -123,7 +123,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         so.offerID,
                         so.subjectID,
                         so.termID,
-                        s.subject_code,
+                        so.subject_code,
                         s.title,
                         at.school_year,
                         at.semester
@@ -131,7 +131,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     INNER JOIN subject s ON so.subjectID = s.subjectID
                     INNER JOIN acad_term at ON so.termID = at.termID
                     WHERE so.termID = @termID
-                    ORDER BY s.subject_code;";
+                    ORDER BY so.subject_code;";
 
                 try
                 {
@@ -176,6 +176,22 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 {
                     conn.Open();
 
+                    string subjectCode;
+                    const string existingCodeQuery = @"
+                        SELECT subject_code
+                        FROM subject_offer
+                        WHERE subjectID = @subjectID
+                        LIMIT 1;";
+
+                    using (MySqlCommand codeCmd = new MySqlCommand(existingCodeQuery, conn))
+                    {
+                        codeCmd.Parameters.AddWithValue("@subjectID", subjectID);
+                        object existingCode = codeCmd.ExecuteScalar();
+                        subjectCode = existingCode == null || existingCode == DBNull.Value
+                            ? "SUB-" + Guid.NewGuid().ToString("N").Substring(0, 12).ToUpperInvariant()
+                            : existingCode.ToString();
+                    }
+
                     string checkQuery = @"
                         SELECT COUNT(*)
                         FROM subject_offer
@@ -201,13 +217,14 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     }
 
                     string insertQuery = @"
-                        INSERT INTO subject_offer (subjectID, termID)
-                        VALUES (@subjectID, @termID);";
+                        INSERT INTO subject_offer (subjectID, termID, subject_code)
+                        VALUES (@subjectID, @termID, @subjectCode);";
 
                     using (MySqlCommand cmd = new MySqlCommand(insertQuery, conn))
                     {
                         cmd.Parameters.AddWithValue("@subjectID", subjectID);
                         cmd.Parameters.AddWithValue("@termID", termID);
+                        cmd.Parameters.AddWithValue("@subjectCode", subjectCode);
 
                         return cmd.ExecuteNonQuery() > 0;
                     }
