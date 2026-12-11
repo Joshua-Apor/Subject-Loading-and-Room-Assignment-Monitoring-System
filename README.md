@@ -22,10 +22,6 @@
 
 ## TO DO:
 
-### Schedule Management Module:
-- Implement schedule conflict detection for students.
-- Implement live schedule viewing.
-
 ### Validation and Error Handling:
 - Validate required input fields.
 - Validate numeric fields.
@@ -196,3 +192,9 @@
 - Implement navigation between forms.
 - Implement role-based dashboard access.
 - Ensure database updates reflect across forms.
+
+### Fixed Bugs/Added Changes: [Joshua-Apor]
+- Added subject title and subject description
+- Users password hashed when passed to database
+- Update subject units (minimum of 1, maximum of 5)
+- Moved subject code to subject offerings

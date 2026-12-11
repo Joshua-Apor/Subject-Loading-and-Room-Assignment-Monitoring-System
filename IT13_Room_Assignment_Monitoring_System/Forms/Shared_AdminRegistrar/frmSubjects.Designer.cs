@@ -59,6 +59,7 @@
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(249)))), ((int)(((byte)(252)))), ((int)(((byte)(250)))));
             this.dgvSubjects.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
             this.dgvSubjects.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvSubjects.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllCells;
             this.dgvSubjects.BackgroundColor = System.Drawing.Color.White;
             this.dgvSubjects.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvSubjects.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
@@ -136,6 +137,7 @@
             this.colProg.MinimumWidth = 8;
             this.colProg.Name = "colProg";
             this.colProg.ReadOnly = true;
+            this.colProg.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
             // 
             // colDept
             // 

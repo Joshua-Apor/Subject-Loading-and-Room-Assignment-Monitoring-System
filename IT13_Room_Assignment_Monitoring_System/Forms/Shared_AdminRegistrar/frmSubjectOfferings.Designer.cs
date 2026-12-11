@@ -6,8 +6,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         private System.ComponentModel.IContainer components = null;
         private System.Windows.Forms.Panel cardMain;
         private System.Windows.Forms.Panel pnlToolbar;
-        private System.Windows.Forms.Label lblTitle;
-        private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.Panel pnlFilters;
         private System.Windows.Forms.Label lblTerm;
         private System.Windows.Forms.ComboBox cmbTerm;
@@ -48,8 +46,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.lblSubject = new System.Windows.Forms.Label();
             this.cmbSubject = new System.Windows.Forms.ComboBox();
             this.pnlToolbar = new System.Windows.Forms.Panel();
-            this.lblTitle = new System.Windows.Forms.Label();
-            this.lblSubtitle = new System.Windows.Forms.Label();
             this.btnRemoveOffering = new System.Windows.Forms.Button();
             this.btnAddOffering = new System.Windows.Forms.Button();
             this.cardMain.SuspendLayout();
@@ -108,7 +104,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.dgvOfferings.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvOfferings.EnableHeadersVisualStyles = false;
             this.dgvOfferings.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(235)))), ((int)(((byte)(230)))));
-            this.dgvOfferings.Location = new System.Drawing.Point(20, 180);
+            this.dgvOfferings.Location = new System.Drawing.Point(20, 149);
             this.dgvOfferings.MultiSelect = false;
             this.dgvOfferings.Name = "dgvOfferings";
             this.dgvOfferings.ReadOnly = true;
@@ -163,7 +159,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.pnlFilters.Controls.Add(this.lblSubject);
             this.pnlFilters.Controls.Add(this.cmbSubject);
             this.pnlFilters.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlFilters.Location = new System.Drawing.Point(20, 95);
+            this.pnlFilters.Location = new System.Drawing.Point(20, 64);
             this.pnlFilters.Name = "pnlFilters";
             this.pnlFilters.Size = new System.Drawing.Size(860, 85);
             this.pnlFilters.TabIndex = 1;
@@ -212,37 +208,13 @@ namespace IT13_Room_Assignment_Monitoring_System
             // pnlToolbar
             // 
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
-            this.pnlToolbar.Controls.Add(this.lblTitle);
-            this.pnlToolbar.Controls.Add(this.lblSubtitle);
             this.pnlToolbar.Controls.Add(this.btnRemoveOffering);
             this.pnlToolbar.Controls.Add(this.btnAddOffering);
             this.pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlToolbar.Location = new System.Drawing.Point(20, 20);
             this.pnlToolbar.Name = "pnlToolbar";
-            this.pnlToolbar.Size = new System.Drawing.Size(860, 75);
+            this.pnlToolbar.Size = new System.Drawing.Size(860, 44);
             this.pnlToolbar.TabIndex = 2;
-            // 
-            // lblTitle
-            // 
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(75)))), ((int)(((byte)(55)))));
-            this.lblTitle.Location = new System.Drawing.Point(0, 2);
-            this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(279, 45);
-            this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Subject Offerings";
-            // 
-            // lblSubtitle
-            // 
-            this.lblSubtitle.AutoSize = true;
-            this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.lblSubtitle.ForeColor = System.Drawing.Color.Gray;
-            this.lblSubtitle.Location = new System.Drawing.Point(3, 43);
-            this.lblSubtitle.Name = "lblSubtitle";
-            this.lblSubtitle.Size = new System.Drawing.Size(382, 23);
-            this.lblSubtitle.TabIndex = 1;
-            this.lblSubtitle.Text = "Manage subjects offered for each academic term";
             // 
             // btnRemoveOffering
             // 
@@ -251,7 +223,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnRemoveOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRemoveOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnRemoveOffering.ForeColor = System.Drawing.Color.White;
-            this.btnRemoveOffering.Location = new System.Drawing.Point(756, 13);
+            this.btnRemoveOffering.Location = new System.Drawing.Point(756, 5);
             this.btnRemoveOffering.Name = "btnRemoveOffering";
             this.btnRemoveOffering.Size = new System.Drawing.Size(90, 34);
             this.btnRemoveOffering.TabIndex = 2;
@@ -266,7 +238,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnAddOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAddOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnAddOffering.ForeColor = System.Drawing.Color.White;
-            this.btnAddOffering.Location = new System.Drawing.Point(650, 13);
+            this.btnAddOffering.Location = new System.Drawing.Point(650, 5);
             this.btnAddOffering.Name = "btnAddOffering";
             this.btnAddOffering.Size = new System.Drawing.Size(100, 34);
             this.btnAddOffering.TabIndex = 3;

@@ -14,6 +14,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly SubjectContext subjectContext = new SubjectContext();
         private Dictionary<int, string> departments = new Dictionary<int, string>();
         private List<Subject> subjectList = new List<Subject>();
+        private int mixDepartmentID;
 
         public frmSubjects()
         {
@@ -28,6 +29,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void LoadDepartments()
         {
             departments = subjectContext.GetDepartments();
+            mixDepartmentID = subjectContext.GetMixDepartmentID();
 
             cmbDept.Items.Clear();
             cmbDept.Items.Add("All Departments");
@@ -36,6 +38,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             {
                 cmbDept.Items.Add(department);
             }
+
+            cmbDept.Items.Add("Mix");
 
             cmbDept.SelectedIndex = 0;
         }
@@ -88,7 +92,9 @@ namespace IT13_Room_Assignment_Monitoring_System
                      (subject.Title ?? "").ToLower().Contains(search) ||
                      (subject.Description ?? "").ToLower().Contains(search)) &&
                     (selectedDepartment == "All Departments" ||
-                     subject.DepartmentName == selectedDepartment))
+                     (subject.DepartmentName ?? string.Empty)
+                        .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                        .Any(name => name.Trim() == selectedDepartment)))
                 .ToList();
 
             DisplaySubjects(filteredSubjects);
@@ -137,7 +143,33 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            string[] departmentNames = departments.Values.ToArray();
+            string[] departmentNames = departments.Values.Concat(new[] { "Mix" }).ToArray();
+            Dictionary<int, List<SubjectContext.ProgramChoice>> programsByDepartment =
+                subjectContext.GetProgramsByDepartment();
+            KeyValuePair<int, string> initialDepartment = departments.FirstOrDefault(pair =>
+                programsByDepartment.ContainsKey(pair.Key) && programsByDepartment[pair.Key].Count > 0);
+
+            if (initialDepartment.Value == null)
+            {
+                MessageBox.Show(
+                    "No programs are configured in the database. Add programs first.",
+                    "Subject Management",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
+            List<SubjectContext.ProgramChoice> allPrograms = programsByDepartment.Values
+                .SelectMany(programList => programList)
+                .OrderBy(program => program.ProgramTitle)
+                .ToList();
+            List<int> selectedProgramIDs = new List<int>();
+            int selectedDepartmentID = initialDepartment.Key;
+            string selectedProgramTitle = string.Empty;
+            bool isMixSelection = false;
+            bool isOpeningProgramPicker = false;
+            const string programPrompt = "Click to select program(s)";
 
             using (var dlg = new SampleEntryDialog("Add New Subject", new[]
             {
@@ -145,10 +177,106 @@ namespace IT13_Room_Assignment_Monitoring_System
                 ("Description", "", (string[])null),
                 ("Lecture Units", "2", new[] { "0", "1", "2", "3", "4", "5" }),
                 ("Laboratory Units", "1", new[] { "0", "1", "2", "3", "4", "5" }),
-                ("Department", departmentNames[0], departmentNames),
-                ("Program", "BSIT", new[] { "BSIT", "BSCS", "BSIS", "All" })
+                ("Department", initialDepartment.Value, departmentNames),
+                ("Program", programPrompt, (string[])null)
             }))
             {
+                Action openProgramPicker = () =>
+                {
+                    if (isOpeningProgramPicker)
+                        return;
+
+                    if (isMixSelection && mixDepartmentID <= 0)
+                    {
+                        MessageBox.Show(
+                            dlg,
+                            "The Mix department is missing. Run the Mix department migration first.",
+                            "Subject Management",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning
+                        );
+                        return;
+                    }
+
+                    List<SubjectContext.ProgramChoice> eligiblePrograms;
+                    if (isMixSelection)
+                    {
+                        eligiblePrograms = allPrograms;
+                    }
+                    else if (!programsByDepartment.TryGetValue(selectedDepartmentID, out eligiblePrograms))
+                    {
+                        eligiblePrograms = new List<SubjectContext.ProgramChoice>();
+                    }
+
+                    if (eligiblePrograms.Count == 0)
+                    {
+                        MessageBox.Show(
+                            dlg,
+                            "No programs are configured for the selected department.",
+                            "Subject Management",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning
+                        );
+                        return;
+                    }
+
+                    isOpeningProgramPicker = true;
+                    try
+                    {
+                        using (var programPicker = new ProgramSelectionDialog(
+                            eligiblePrograms, selectedProgramIDs))
+                        {
+                            if (programPicker.ShowDialog(dlg) != DialogResult.OK)
+                                return;
+
+                            selectedProgramIDs.Clear();
+                            selectedProgramIDs.AddRange(
+                                programPicker.SelectedPrograms.Select(program => program.ProgramID));
+
+                            selectedProgramTitle = programPicker.SelectedPrograms[0].ProgramTitle;
+                            string programSummary = programPicker.SelectedPrograms.Count <= 5
+                                ? string.Join(", ", programPicker.SelectedPrograms
+                                    .Select(program => program.ProgramTitle))
+                                : programPicker.SelectedPrograms.Count + " programs selected";
+                            dlg.SetInputText("Program", programSummary);
+                        }
+                    }
+                    finally
+                    {
+                        isOpeningProgramPicker = false;
+                    }
+                };
+
+                dlg.SetSelectionButton("Program", "Choose...", (programSender, args) =>
+                    openProgramPicker());
+
+                dlg.SetSelectionChangedHandler("Department", (departmentSender, args) =>
+                {
+                    string selectedDepartment = dlg.GetInputValue("Department");
+                    selectedProgramIDs.Clear();
+                    selectedProgramTitle = string.Empty;
+                    isMixSelection = selectedDepartment == "Mix";
+                    dlg.SetInputText("Program", programPrompt);
+
+                    if (isMixSelection)
+                    {
+                        selectedDepartmentID = mixDepartmentID;
+                    }
+                    else
+                    {
+                        KeyValuePair<int, string> department = departments
+                            .FirstOrDefault(pair => pair.Value == selectedDepartment);
+
+                        if (department.Value == null)
+                            return;
+
+                        selectedDepartmentID = department.Key;
+                    }
+
+                    if (isMixSelection)
+                        openProgramPicker();
+                });
+
                 dlg.SetValidator(values =>
                 {
                     if (string.IsNullOrWhiteSpace(values["Title"]))
@@ -156,6 +284,12 @@ namespace IT13_Room_Assignment_Monitoring_System
 
                     if (string.IsNullOrWhiteSpace(values["Description"]))
                         return "Description is required.";
+
+                    if (selectedProgramIDs.Count == 0)
+                        return "Select at least one program from the checklist.";
+
+                    if (isMixSelection && mixDepartmentID <= 0)
+                        return "The Mix department is missing. Run the Mix department migration first.";
 
                     if (!int.TryParse(values["Lecture Units"], out int validatedLectureUnits) ||
                         !int.TryParse(values["Laboratory Units"], out int validatedLabUnits) ||
@@ -188,25 +322,204 @@ namespace IT13_Room_Assignment_Monitoring_System
                     MessageBox.Show("Combined lecture and lab units must total between 1 and 5.");
                     return;
                 }
-                int departmentID = departments
-                    .First(pair => pair.Value == dlg.Values["Department"])
-                    .Key;
-
                 Subject subject = new Subject
                 {
                     Title = title,
                     Description = description,
                     LectureUnit = lectureUnits,
                     LabUnit = labUnits,
-                    Program = dlg.Values["Program"],
-                    DepartmentID = departmentID
+                    Program = selectedProgramTitle,
+                    DepartmentID = selectedDepartmentID,
+                    IsMix = isMixSelection
                 };
 
-                if (subjectContext.AddSubject(subject))
+                if (subjectContext.AddSubject(subject, selectedProgramIDs))
                 {
                     MessageBox.Show("Subject added successfully.");
                     LoadSubjects();
                 }
+            }
+        }
+
+        private sealed class ProgramSelectionDialog : Form
+        {
+            private readonly CheckedListBox checkedPrograms = new CheckedListBox();
+            private readonly TextBox txtSearchPrograms = new TextBox();
+            private readonly List<SubjectContext.ProgramChoice> allPrograms;
+            private List<SubjectContext.ProgramChoice> visiblePrograms;
+            private readonly HashSet<int> selectedProgramIDs = new HashSet<int>();
+            private bool updatingChecks;
+
+            public List<SubjectContext.ProgramChoice> SelectedPrograms { get; private set; }
+
+            public ProgramSelectionDialog(
+                List<SubjectContext.ProgramChoice> programs,
+                IEnumerable<int> previouslySelectedProgramIDs = null)
+            {
+                allPrograms = programs ?? new List<SubjectContext.ProgramChoice>();
+                if (previouslySelectedProgramIDs != null)
+                {
+                    foreach (int programID in previouslySelectedProgramIDs)
+                        selectedProgramIDs.Add(programID);
+                }
+
+                Text = "Select Programs";
+                StartPosition = FormStartPosition.CenterParent;
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                MinimizeBox = false;
+                MaximizeBox = false;
+                ShowInTaskbar = false;
+                ClientSize = new Size(540, 560);
+                SelectedPrograms = new List<SubjectContext.ProgramChoice>();
+
+                Label instructions = new Label
+                {
+                    Text = "Choose the programs this subject applies to. All selects every program shown.",
+                    AutoSize = false,
+                    Location = new Point(16, 14),
+                    Size = new Size(508, 42),
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+                };
+
+                Label searchLabel = new Label
+                {
+                    Text = "Search programs",
+                    AutoSize = true,
+                    Location = new Point(16, 60),
+                    Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
+                };
+
+                txtSearchPrograms.Location = new Point(16, 82);
+                txtSearchPrograms.Size = new Size(508, 28);
+                txtSearchPrograms.Font = new Font("Segoe UI", 9F);
+                txtSearchPrograms.TextChanged += txtSearchPrograms_TextChanged;
+
+                checkedPrograms.CheckOnClick = true;
+                checkedPrograms.IntegralHeight = false;
+                checkedPrograms.Location = new Point(16, 120);
+                checkedPrograms.Size = new Size(508, 362);
+                checkedPrograms.Font = new Font("Segoe UI", 9F);
+                checkedPrograms.ItemCheck += checkedPrograms_ItemCheck;
+                UpdateProgramList();
+
+                Button btnCancel = new Button
+                {
+                    Text = "Cancel",
+                    DialogResult = DialogResult.Cancel,
+                    Location = new Point(330, 500),
+                    Size = new Size(90, 34)
+                };
+                Button btnSelect = new Button
+                {
+                    Text = "Select",
+                    Location = new Point(430, 500),
+                    Size = new Size(94, 34)
+                };
+                btnSelect.Click += btnSelect_Click;
+
+                Controls.Add(instructions);
+                Controls.Add(searchLabel);
+                Controls.Add(txtSearchPrograms);
+                Controls.Add(checkedPrograms);
+                Controls.Add(btnCancel);
+                Controls.Add(btnSelect);
+                CancelButton = btnCancel;
+                AcceptButton = btnSelect;
+            }
+
+            private void txtSearchPrograms_TextChanged(object sender, EventArgs e)
+            {
+                UpdateProgramList();
+            }
+
+            private void UpdateProgramList()
+            {
+                string search = txtSearchPrograms.Text.Trim();
+                visiblePrograms = allPrograms
+                    .Where(program =>
+                        string.IsNullOrEmpty(search) ||
+                        program.ProgramTitle.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        program.ProgramName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        program.DepartmentName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                    .ToList();
+
+                bool allVisibleSelected = visiblePrograms.Count > 0 &&
+                    visiblePrograms.All(program => selectedProgramIDs.Contains(program.ProgramID));
+
+                updatingChecks = true;
+                checkedPrograms.BeginUpdate();
+                checkedPrograms.Items.Clear();
+                checkedPrograms.Items.Add("All", allVisibleSelected);
+                foreach (SubjectContext.ProgramChoice program in visiblePrograms)
+                    checkedPrograms.Items.Add(program, selectedProgramIDs.Contains(program.ProgramID));
+                checkedPrograms.EndUpdate();
+                updatingChecks = false;
+            }
+
+            private void checkedPrograms_ItemCheck(object sender, ItemCheckEventArgs e)
+            {
+                if (updatingChecks)
+                    return;
+
+                if (e.Index == 0)
+                {
+                    bool checkAll = e.NewValue == CheckState.Checked;
+                    BeginInvoke(new MethodInvoker(() =>
+                    {
+                        updatingChecks = true;
+                        foreach (SubjectContext.ProgramChoice program in visiblePrograms)
+                        {
+                            if (checkAll)
+                                selectedProgramIDs.Add(program.ProgramID);
+                            else
+                                selectedProgramIDs.Remove(program.ProgramID);
+                        }
+
+                        for (int index = 1; index < checkedPrograms.Items.Count; index++)
+                            checkedPrograms.SetItemChecked(index, checkAll);
+                        updatingChecks = false;
+                    }));
+                    return;
+                }
+
+                SubjectContext.ProgramChoice changedProgram =
+                    (SubjectContext.ProgramChoice)checkedPrograms.Items[e.Index];
+                if (e.NewValue == CheckState.Checked)
+                    selectedProgramIDs.Add(changedProgram.ProgramID);
+                else
+                    selectedProgramIDs.Remove(changedProgram.ProgramID);
+
+                BeginInvoke(new MethodInvoker(() =>
+                {
+                    bool allChecked = visiblePrograms.Count > 0 &&
+                        visiblePrograms.All(program => selectedProgramIDs.Contains(program.ProgramID));
+
+                    updatingChecks = true;
+                    checkedPrograms.SetItemChecked(0, allChecked);
+                    updatingChecks = false;
+                }));
+            }
+
+            private void btnSelect_Click(object sender, EventArgs e)
+            {
+                SelectedPrograms = allPrograms
+                    .Where(program => selectedProgramIDs.Contains(program.ProgramID))
+                    .ToList();
+
+                if (SelectedPrograms.Count == 0)
+                {
+                    MessageBox.Show(
+                        this,
+                        "Select at least one program or choose All.",
+                        "No Programs Selected",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+                    return;
+                }
+
+                DialogResult = DialogResult.OK;
+                Close();
             }
         }
 

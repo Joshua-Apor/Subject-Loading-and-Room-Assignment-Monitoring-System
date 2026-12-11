@@ -86,6 +86,82 @@ namespace IT13_Room_Assignment_Monitoring_System
             _validator = validator;
         }
 
+        public string GetInputValue(string fieldName)
+        {
+            Control input;
+            return _inputs.TryGetValue(fieldName, out input) ? input.Text.Trim() : string.Empty;
+        }
+
+        public void SetOptions(string fieldName, string[] options)
+        {
+            Control input;
+            if (!_inputs.TryGetValue(fieldName, out input) || !(input is ComboBox))
+                return;
+
+            ComboBox comboBox = (ComboBox)input;
+            comboBox.BeginUpdate();
+            comboBox.Items.Clear();
+            if (options != null && options.Length > 0)
+            {
+                comboBox.Items.AddRange(options);
+                comboBox.SelectedIndex = 0;
+            }
+            else
+            {
+                comboBox.SelectedIndex = -1;
+            }
+            comboBox.EndUpdate();
+        }
+
+        public void SetSelectionChangedHandler(string fieldName, System.EventHandler handler)
+        {
+            Control input;
+            if (_inputs.TryGetValue(fieldName, out input) && input is ComboBox)
+                ((ComboBox)input).SelectedIndexChanged += handler;
+        }
+
+        public void SetDropDownHandler(string fieldName, System.EventHandler handler)
+        {
+            Control input;
+            if (_inputs.TryGetValue(fieldName, out input) && input is ComboBox)
+                ((ComboBox)input).DropDown += handler;
+        }
+
+        public void SetSelectionButton(string fieldName, string buttonText, System.EventHandler handler)
+        {
+            Control input;
+            if (!_inputs.TryGetValue(fieldName, out input) || !(input is TextBox))
+                return;
+
+            TextBox textBox = (TextBox)input;
+            textBox.ReadOnly = true;
+            textBox.Cursor = Cursors.Hand;
+            textBox.Width = 380;
+            textBox.Click += handler;
+
+            Button button = new Button
+            {
+                Text = buttonText,
+                Location = new Point(textBox.Right + 8, textBox.Top - 1),
+                Size = new Size(110, textBox.Height + 2),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                BackColor = Color.FromArgb(22, 101, 69),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            };
+            button.FlatAppearance.BorderSize = 0;
+            button.Click += handler;
+            Controls.Add(button);
+        }
+
+        public void SetInputText(string fieldName, string value)
+        {
+            Control input;
+            if (_inputs.TryGetValue(fieldName, out input))
+                input.Text = value ?? string.Empty;
+        }
+
         private void btnCancel_Click(object sender, System.EventArgs e)
         {
             DialogResult = DialogResult.Cancel;

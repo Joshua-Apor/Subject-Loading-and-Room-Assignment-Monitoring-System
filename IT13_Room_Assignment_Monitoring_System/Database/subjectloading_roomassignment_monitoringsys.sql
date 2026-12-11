@@ -35,9 +35,21 @@ INSERT INTO `department` (`department_code`, `department_name`) VALUES
 ('CTE', 'College of Teacher Education'),
 ('CLE', 'College of Legal Education'),
 ('PS', 'Professional Schools'),
-('BED', 'Basic Education Department');
+('BED', 'Basic Education Department'),
+('MIX', 'Mix');
 
--- 3. User_Profile 
+-- 3. Program
+CREATE TABLE `program` (
+    `programID` INT AUTO_INCREMENT PRIMARY KEY,
+    `departmentID` INT NOT NULL,
+    `program_title` VARCHAR(50) NOT NULL,
+    `program_name` VARCHAR(150) NOT NULL,
+    CONSTRAINT `uq_program_department_title` UNIQUE (`departmentID`, `program_title`),
+    CONSTRAINT `fk_program_department` FOREIGN KEY (`departmentID`)
+        REFERENCES `department`(`departmentID`) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 4. User_Profile
 CREATE TABLE `user_profile` (
     `userProfileID` INT AUTO_INCREMENT PRIMARY KEY,
     `userID` INT NOT NULL,
@@ -48,7 +60,7 @@ CREATE TABLE `user_profile` (
     CONSTRAINT `fk_userprofile_dept` FOREIGN KEY (`departmentID`) REFERENCES `department`(`departmentID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- 4. Acad_Term 
+-- 5. Acad_Term
 CREATE TABLE `acad_term` (
     `termID` INT AUTO_INCREMENT PRIMARY KEY,
     `school_year` VARCHAR(20) NOT NULL,
@@ -56,7 +68,7 @@ CREATE TABLE `acad_term` (
     `is_available` TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB;
 
--- 5. Subject 
+-- 6. Subject
 CREATE TABLE `subject` (
     `subjectID` INT AUTO_INCREMENT PRIMARY KEY,
     `departmentID` INT NOT NULL,
@@ -65,10 +77,22 @@ CREATE TABLE `subject` (
     `lecture_unit` INT NOT NULL DEFAULT 0,
     `lab_unit` INT NOT NULL DEFAULT 0,
     `program` VARCHAR(100) NOT NULL,
+    `is_mix` TINYINT(1) NOT NULL DEFAULT 0,
     CONSTRAINT `fk_subject_dept` FOREIGN KEY (`departmentID`) REFERENCES `department`(`departmentID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- 6. subject_offer 
+-- 7. Subject_Program (supports subjects shared by multiple programs)
+CREATE TABLE `subject_program` (
+    `subjectID` INT NOT NULL,
+    `programID` INT NOT NULL,
+    PRIMARY KEY (`subjectID`, `programID`),
+    CONSTRAINT `fk_subject_program_subject` FOREIGN KEY (`subjectID`)
+        REFERENCES `subject`(`subjectID`) ON DELETE CASCADE,
+    CONSTRAINT `fk_subject_program_program` FOREIGN KEY (`programID`)
+        REFERENCES `program`(`programID`) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 8. subject_offer
 CREATE TABLE `subject_offer` (
     `offerID` INT AUTO_INCREMENT PRIMARY KEY,
     `subjectID` INT NOT NULL,
@@ -78,7 +102,7 @@ CREATE TABLE `subject_offer` (
     CONSTRAINT `fk_offer_term` FOREIGN KEY (`termID`) REFERENCES `acad_term`(`termID`) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- 7. Room 
+-- 9. Room
 CREATE TABLE `room` (
     `roomID` INT AUTO_INCREMENT PRIMARY KEY,
     `room_number` VARCHAR(50) NOT NULL UNIQUE,
@@ -87,7 +111,7 @@ CREATE TABLE `room` (
     `is_available` TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB;
 
--- 8. Section
+-- 10. Section
 CREATE TABLE `section` (
     `sectionID` INT AUTO_INCREMENT PRIMARY KEY,
     `program` VARCHAR(100) NOT NULL,
@@ -96,7 +120,7 @@ CREATE TABLE `section` (
     `student_count` INT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB;
 
--- 9. time_slot
+-- 11. time_slot
 CREATE TABLE `time_slot` (
     `slotID` INT AUTO_INCREMENT PRIMARY KEY,
     `day_of_week` VARCHAR(20) NOT NULL,
@@ -104,7 +128,7 @@ CREATE TABLE `time_slot` (
     `end_time` TIME NOT NULL
 ) ENGINE=InnoDB;
 
--- 10. faculty_load 
+-- 12. faculty_load
 CREATE TABLE `faculty_load` (
     `loadID` INT AUTO_INCREMENT PRIMARY KEY,
     `userProfileID` INT NOT NULL,
@@ -116,7 +140,7 @@ CREATE TABLE `faculty_load` (
     CONSTRAINT `fk_load_offer` FOREIGN KEY (`offerID`) REFERENCES `subject_offer`(`offerID`) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- 11. schedule 
+-- 13. schedule
 CREATE TABLE `schedule` (
     `scheduleID` INT AUTO_INCREMENT PRIMARY KEY,
     `roomID` INT NOT NULL,
