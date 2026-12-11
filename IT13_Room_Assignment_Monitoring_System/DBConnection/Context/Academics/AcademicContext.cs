@@ -17,7 +17,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 using (MySqlConnection conn = GetConnection())
                 {
                     conn.Open();
-                    using (MySqlCommand cmd = new MySqlCommand("SELECT * FROM department ORDER BY department_code", conn))
+                    using (MySqlCommand cmd = new MySqlCommand(
+                        "SELECT * FROM department WHERE department_code <> 'MIX' ORDER BY department_code", conn))
                     using (MySqlDataReader r = cmd.ExecuteReader())
                     {
                         while (r.Read())
