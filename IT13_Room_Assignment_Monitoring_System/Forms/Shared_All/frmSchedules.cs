@@ -16,12 +16,16 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly SubjectOfferingContext _offerings = new SubjectOfferingContext();
         private readonly FacilityContext _facilities = new FacilityContext();
         private readonly TextBox _search;
+        private readonly TextBox _scheduleSearch;
         private readonly ComboBox _blockFilter;
         private readonly Button _editButton;
         private readonly Button _deleteButton;
         private readonly Button _addBlockSlotsButton;
         private readonly Label _termLabel;
         private readonly Timer _refreshTimer = new Timer();
+        private readonly HashSet<string> _selectedDays =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private bool _syncingDayFilter;
         private List<SchedulingContext.ScheduleViewRow> _rows =
             new List<SchedulingContext.ScheduleViewRow>();
         private int _termID;
@@ -29,7 +33,8 @@ namespace IT13_Room_Assignment_Monitoring_System
         public frmSchedules()
         {
             InitializeComponent();
-            _search = txtScheduleSearch;
+            _search = txtSearch;
+            _scheduleSearch = txtScheduleSearch;
             _blockFilter = cmbBlockFilter;
             _editButton = btnEditSchedule;
             _deleteButton = btnDeleteSchedule;
@@ -42,6 +47,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             _refreshTimer.Tick += (s, e) => RefreshSchedules();
             _refreshTimer.Start();
             Disposed += (s, e) => _refreshTimer.Dispose();
+
         }
 
         private void ConfigureToolbar()
@@ -50,10 +56,15 @@ namespace IT13_Room_Assignment_Monitoring_System
             cmbDay.Items.Add("All Days");
             foreach (string day in _facilities.GetTimeSlots().Select(x => x.dayOfweek).Distinct())
                 cmbDay.Items.Add(day);
-            cmbDay.SelectedIndexChanged += (s, e) => ApplyFilters();
+            cmbDay.SelectedIndexChanged += DayFilterSelectionChanged;
             if (cmbDay.Items.Count > 0) cmbDay.SelectedIndex = 0;
 
             _search.TextChanged += (s, e) => ApplyFilters();
+            _scheduleSearch.TextChanged += (s, e) => ApplyFilters();
+            txtTime.TextChanged += (s, e) => ApplyFilters();
+            ConfigureMeridiemFilter();
+            cmbMeridiem.SelectedIndexChanged += (s, e) => ApplyFilters();
+            ConfigureDayButtons();
             _blockFilter.Items.Clear();
             _blockFilter.Items.Add("All Blocks");
             foreach (var section in _faculty.GetSections())
@@ -66,6 +77,81 @@ namespace IT13_Room_Assignment_Monitoring_System
             _deleteButton.Click += DeleteSelectedSchedule;
             dgvSchedules.SelectionChanged += (s, e) => UpdateActionButtons();
             dgvSchedules.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) EditSelectedSchedule(s, e); };
+        }
+
+        private void ConfigureMeridiemFilter()
+        {
+            string current = cmbMeridiem.SelectedItem == null
+                ? null
+                : cmbMeridiem.SelectedItem.ToString();
+            cmbMeridiem.Items.Clear();
+            cmbMeridiem.Items.Add("All");
+            cmbMeridiem.Items.Add("AM");
+            cmbMeridiem.Items.Add("PM");
+            cmbMeridiem.SelectedIndex = current == "AM" ? 1 : current == "PM" ? 2 : 0;
+        }
+
+        private void ConfigureDayButtons()
+        {
+            ConfigureDayButton(btnMonday, "Monday");
+            ConfigureDayButton(btnTuesday, "Tuesday");
+            ConfigureDayButton(btnWednesday, "Wednesday");
+            ConfigureDayButton(btnThursday, "Thursday");
+            ConfigureDayButton(btnFriday, "Friday");
+            ConfigureDayButton(btnSaturday, "Saturday");
+        }
+
+        private void ConfigureDayButton(Button button, string day)
+        {
+            button.Tag = day;
+            button.Click += DayButton_Click;
+            UpdateDayButtonStyle(button);
+        }
+
+        private void DayButton_Click(object sender, EventArgs e)
+        {
+            Button button = sender as Button;
+            string day = button == null ? null : button.Tag as string;
+            if (string.IsNullOrEmpty(day)) return;
+
+            if (!_selectedDays.Add(day)) _selectedDays.Remove(day);
+            _syncingDayFilter = true;
+            if (cmbDay.Items.Count > 0) cmbDay.SelectedIndex = 0;
+            _syncingDayFilter = false;
+            UpdateDayButtonStyles();
+            ApplyFilters();
+        }
+
+        private void DayFilterSelectionChanged(object sender, EventArgs e)
+        {
+            if (!_syncingDayFilter &&
+                string.Equals(cmbDay.SelectedItem as string, "All Days", StringComparison.OrdinalIgnoreCase))
+            {
+                _selectedDays.Clear();
+                UpdateDayButtonStyles();
+            }
+            ApplyFilters();
+        }
+
+        private void UpdateDayButtonStyles()
+        {
+            UpdateDayButtonStyle(btnMonday);
+            UpdateDayButtonStyle(btnTuesday);
+            UpdateDayButtonStyle(btnWednesday);
+            UpdateDayButtonStyle(btnThursday);
+            UpdateDayButtonStyle(btnFriday);
+            UpdateDayButtonStyle(btnSaturday);
+        }
+
+        private void UpdateDayButtonStyle(Button button)
+        {
+            bool selected = _selectedDays.Contains(button.Tag as string);
+            button.BackColor = selected
+                ? Color.FromArgb(27, 94, 58)
+                : Color.FromArgb(37, 179, 121);
+            button.ForeColor = Color.White;
+            button.Font = new Font("Segoe UI", 9.5F,
+                selected ? FontStyle.Bold : FontStyle.Bold);
         }
 
         private void LoadActiveTerm()
@@ -106,24 +192,103 @@ namespace IT13_Room_Assignment_Monitoring_System
             string day = cmbDay.SelectedItem.ToString();
             string block = _blockFilter.SelectedItem.ToString();
             string search = _search.Text.Trim();
+            string scheduleSearch = _scheduleSearch.Text.Trim();
+            string timeSearch = txtTime.Text.Trim();
+            string meridiem = cmbMeridiem.SelectedItem == null
+                ? "All"
+                : cmbMeridiem.SelectedItem.ToString();
+            int? selectedScheduleID = dgvSchedules.SelectedRows.Count > 0
+                ? (dgvSchedules.SelectedRows[0].Tag as SchedulingContext.ScheduleViewRow)?.ScheduleID
+                : (int?)null;
             dgvSchedules.Rows.Clear();
 
             foreach (SchedulingContext.ScheduleViewRow row in _rows)
             {
-                if (day != "All Days" && !string.Equals(day, row.Day, StringComparison.OrdinalIgnoreCase))
+                if (_selectedDays.Count > 0 && !MatchesDays(row.Day))
+                    continue;
+                if (_selectedDays.Count == 0 && day != "All Days" && !MatchesDay(row.Day, day))
                     continue;
                 if (block != "All Blocks" && !string.Equals(block, row.Section, StringComparison.OrdinalIgnoreCase))
                     continue;
-                string searchable = row.Day + " " + row.Time + " " + row.Subject + " " +
-                    row.Section + " " + row.Faculty + " " + row.Room + " " + row.Component;
-                if (search.Length > 0 && searchable.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0)
+                if (timeSearch.Length > 0 &&
+                    row.Time.IndexOf(timeSearch, StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+                if (meridiem != "All" &&
+                    row.Time.IndexOf(meridiem, StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+                if (!MatchesSearch(row, search) || !MatchesSearch(row, scheduleSearch))
                     continue;
 
                 int index = dgvSchedules.Rows.Add(row.Day, row.Time, row.Subject,
                     row.Section, row.Faculty, row.Room, row.Component + " - Clear");
                 dgvSchedules.Rows[index].Tag = row;
             }
+            RestoreSelectedRow(selectedScheduleID);
             UpdateActionButtons();
+        }
+
+        private bool MatchesSearch(SchedulingContext.ScheduleViewRow row, string search)
+        {
+            if (string.IsNullOrEmpty(search)) return true;
+            string searchable = row.Subject + " " + row.Section + " " + row.Faculty + " " +
+                row.Room + " " + row.Day;
+            return searchable.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private bool MatchesDays(string scheduleDays)
+        {
+            foreach (string selectedDay in _selectedDays)
+            {
+                if (MatchesDay(scheduleDays, selectedDay)) return true;
+            }
+            return false;
+        }
+
+        private bool MatchesDay(string scheduleDays, string selectedDay)
+        {
+            if (string.IsNullOrWhiteSpace(scheduleDays) || string.IsNullOrWhiteSpace(selectedDay))
+                return false;
+
+            string value = scheduleDays.Trim();
+            if (value.IndexOf(selectedDay, StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+
+            string compact = new string(value
+                .Where(char.IsLetter)
+                .Select(char.ToUpperInvariant)
+                .ToArray());
+            string[] tokens = value.ToUpperInvariant().Split(
+                new[] { ' ', '/', ',', ';', '-', '|' }, StringSplitOptions.RemoveEmptyEntries);
+            string dayCode = selectedDay.Substring(0, 1).ToUpperInvariant();
+
+            switch (selectedDay.ToUpperInvariant())
+            {
+                case "MONDAY": return compact.Contains("M") || tokens.Contains("M");
+                case "WEDNESDAY": return compact.Contains("W") || tokens.Contains("W");
+                case "FRIDAY": return compact.Contains("F") || tokens.Contains("F");
+                case "SATURDAY": return compact == "SAT" || compact == "S" || tokens.Contains("SAT");
+                case "TUESDAY":
+                    return compact == "T" || compact.Contains("TTH") || tokens.Contains("T");
+                case "THURSDAY":
+                    return compact == "TH" || compact.Contains("TTH") || tokens.Contains("TH");
+                default: return compact.Contains(dayCode) || tokens.Contains(dayCode);
+            }
+        }
+
+        private void RestoreSelectedRow(int? scheduleID)
+        {
+            if (!scheduleID.HasValue) return;
+            foreach (DataGridViewRow gridRow in dgvSchedules.Rows)
+            {
+                SchedulingContext.ScheduleViewRow row =
+                    gridRow.Tag as SchedulingContext.ScheduleViewRow;
+                if (row != null && row.ScheduleID == scheduleID.Value)
+                {
+                    gridRow.Selected = true;
+                    dgvSchedules.CurrentCell = gridRow.Cells[0];
+                    break;
+                }
+            }
         }
 
         private void btnNewSched_Click(object sender, EventArgs e)
@@ -361,6 +526,11 @@ namespace IT13_Room_Assignment_Monitoring_System
             if (cmbDay.Items.Count > 0) cmbDay.SelectedIndex = 0;
             if (_blockFilter.Items.Count > 0) _blockFilter.SelectedIndex = 0;
             _search.Clear();
+            _scheduleSearch.Clear();
+            txtTime.Clear();
+            cmbMeridiem.SelectedIndex = 0;
+            _selectedDays.Clear();
+            UpdateDayButtonStyles();
             LoadScheduleRows();
         }
 
@@ -378,6 +548,11 @@ namespace IT13_Room_Assignment_Monitoring_System
             button.BackColor = enabled ? btnNewSched.BackColor : Color.FromArgb(229, 233, 231);
             button.ForeColor = enabled ? btnNewSched.ForeColor : Theme.TextSecondary;
             button.Cursor = enabled ? Cursors.Hand : Cursors.Default;
+        }
+
+        private void frmSchedules_Load(object sender, EventArgs e)
+        {
+            ConfigureMeridiemFilter();
         }
     }
 }

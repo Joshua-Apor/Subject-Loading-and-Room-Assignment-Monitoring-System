@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -92,24 +92,24 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="DBConnection\Context\AcademicContext.cs" />
+    <Compile Include="DBConnection\Context\Academics\AcademicContext.cs" />
     <Compile Include="DBConnection\Context\BaseMySQLContext.cs" />
-    <Compile Include="DBConnection\Context\DashboardContext.cs" />
-    <Compile Include="DBConnection\Context\FacilitiesContext.cs" />
-    <Compile Include="DBConnection\Context\FacultyLoadingContext.cs" />
-    <Compile Include="DBConnection\Context\SchedulingContext.cs" />
-    <Compile Include="DBConnection\Context\SubjectContext.cs" />
-    <Compile Include="DBConnection\Context\SubjectOfferingContext.cs" />
-    <Compile Include="DBConnection\Context\UserContext.cs" />
+    <Compile Include="DBConnection\Context\Dashboard\DashboardContext.cs" />
+    <Compile Include="DBConnection\Context\Scheduling\FacilitiesContext.cs" />
+    <Compile Include="DBConnection\Context\Academics\FacultyLoadingContext.cs" />
+    <Compile Include="DBConnection\Context\Scheduling\SchedulingContext.cs" />
+    <Compile Include="DBConnection\Context\Academics\SubjectContext.cs" />
+    <Compile Include="DBConnection\Context\Academics\SubjectOfferingContext.cs" />
+    <Compile Include="DBConnection\Context\User\UserContext.cs" />
     <Compile Include="DBConnection\Helpers\DBStatusConnection.cs" />
     <Compile Include="DBConnection\Helpers\MySQLConnection.cs" />
     <Compile Include="DBConnection\Helpers\PasswordToggle.cs" />
     <Compile Include="DBConnection\Helpers\PlaceholderHelper.cs" />
     <Compile Include="DBConnection\Helpers\SessionManager.cs" />
-    <Compile Include="frmSubjectOfferings.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\frmSubjectOfferings.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="frmSubjectOfferings.Designer.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\frmSubjectOfferings.Designer.cs">
       <DependentUpon>frmSubjectOfferings.cs</DependentUpon>
     </Compile>
     <Compile Include="Models\Academics\AcadTerm.cs" />
@@ -129,93 +129,99 @@
     <Compile Include="Program.cs" />
     <Compile Include="NavTarget.cs" />
     <Compile Include="Theme.cs" />
-    <Compile Include="frmLogin.cs">
+    <Compile Include="Forms\Shared_All\frmLogin.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmLogin.Designer.cs">
+    <Compile Include="Forms\Shared_All\frmLogin.Designer.cs">
       <DependentUpon>frmLogin.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmSignup.cs">
+    <Compile Include="Forms\Shared_All\frmSignup.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmSignup.Designer.cs">
+    <Compile Include="Forms\Shared_All\frmSignup.Designer.cs">
       <DependentUpon>frmSignup.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmMain.cs">
+    <Compile Include="Forms\Shared_All\frmMain.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmMain.Designer.cs">
+    <Compile Include="Forms\Shared_All\frmMain.Designer.cs">
       <DependentUpon>frmMain.cs</DependentUpon>
     </Compile>
-    <Compile Include="SampleEntryDialog.cs">
+    <Compile Include="Forms\Shared_All\SampleEntryDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="SampleEntryDialog.Designer.cs">
+    <Compile Include="Forms\Shared_All\SampleEntryDialog.Designer.cs">
       <DependentUpon>SampleEntryDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmDashboard.cs">
+    <Compile Include="Forms\Shared_All\frmDashboard.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="frmDashboard.Designer.cs">
+    <Compile Include="Forms\Shared_All\frmDashboard.Designer.cs">
       <DependentUpon>frmDashboard.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmSubjects.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\frmSubjects.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="frmSubjects.Designer.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\frmSubjects.Designer.cs">
       <DependentUpon>frmSubjects.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmFacultyLoading.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\frmFacultyLoading.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="frmFacultyLoading.Designer.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\frmFacultyLoading.Designer.cs">
       <DependentUpon>frmFacultyLoading.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmRooms.cs">
+    <Compile Include="Forms\Shared_All\frmRooms.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="frmRooms.Designer.cs">
+    <Compile Include="Forms\Shared_All\frmRooms.Designer.cs">
       <DependentUpon>frmRooms.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmSchedules.cs">
+    <Compile Include="Forms\Shared_All\frmSchedules.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="frmSchedules.Designer.cs">
+    <Compile Include="Forms\Shared_All\frmSchedules.Designer.cs">
       <DependentUpon>frmSchedules.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmReports.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\frmReports.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="frmReports.Designer.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\frmReports.Designer.cs">
       <DependentUpon>frmReports.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmUsers.cs">
+    <Compile Include="Forms\Admin\frmUsers.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="frmUsers.Designer.cs">
+    <Compile Include="Forms\Admin\frmUsers.Designer.cs">
       <DependentUpon>frmUsers.cs</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="frmLogin.resx">
+    <EmbeddedResource Include="Forms\Shared_All\frmLogin.resx">
       <DependentUpon>frmLogin.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmMain.resx">
+    <EmbeddedResource Include="Forms\Shared_All\frmMain.resx">
       <DependentUpon>frmMain.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmRooms.resx">
+    <EmbeddedResource Include="Forms\Shared_All\frmRooms.resx">
       <DependentUpon>frmRooms.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmSignup.resx">
+    <EmbeddedResource Include="Forms\Shared_All\frmSchedules.resx">
+      <DependentUpon>frmSchedules.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Shared_All\frmSignup.resx">
       <DependentUpon>frmSignup.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmSubjectOfferings.resx">
+    <EmbeddedResource Include="Forms\Shared_AdminRegistrar\frmSubjectOfferings.resx">
       <DependentUpon>frmSubjectOfferings.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmSubjects.resx">
+    <EmbeddedResource Include="Forms\Shared_AdminRegistrar\frmSubjects.resx">
       <DependentUpon>frmSubjects.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmUsers.resx">
+    <EmbeddedResource Include="Forms\Admin\frmUsers.resx">
       <DependentUpon>frmUsers.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Shared_All\SampleEntryDialog.resx">
+      <DependentUpon>SampleEntryDialog.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

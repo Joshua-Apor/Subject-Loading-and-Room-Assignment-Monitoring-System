@@ -269,6 +269,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     "No Available Term", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
+            
             int termID = terms[0].TermID;
             var faculty = _facultyContext.GetFacultyMembers();
             var offerings = _facultyContext.GetAvailableOfferings(termID);

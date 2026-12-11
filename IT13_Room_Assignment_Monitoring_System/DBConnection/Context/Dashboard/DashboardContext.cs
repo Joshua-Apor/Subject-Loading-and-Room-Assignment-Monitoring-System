@@ -362,8 +362,6 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return DateTime.Today.Add(t).ToString("hh:mm tt", CultureInfo.InvariantCulture);
         }
 
-        // Parameters are only added when the query actually uses them
-        // (@t = term, @p = user profile, @day = weekday name, @u = user id).
         private static MySqlCommand Cmd(MySqlConnection conn, string sql,
             int termID, int profileID, string day, int userID)
         {
