@@ -198,7 +198,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         {
             string query =
                 "SELECT ts.start_time, ts.end_time, " +
-                "       CONCAT(s.subject_code, ' - ', s.title) AS subject_name, " +
+                "       CONCAT(so.subject_code, ' - ', s.title) AS subject_name, " +
                 "       CONCAT(sec.program, ' - Year ', sec.year_level, ' - ', sec.section_name) AS section_name, " +
                 "       CONCAT(u.first_name, ' ', u.last_name) AS faculty_name, " +
                 "       r.room_number " +
@@ -272,7 +272,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             // 1) Faculty loads waiting for approval.
             string pendingQuery =
                 "SELECT CONCAT(u.first_name, ' ', u.last_name) AS faculty_name, " +
-                "       s.subject_code, fl.assigned_unit, fl.is_overload " +
+                "       so.subject_code, fl.assigned_unit, fl.is_overload " +
                 "FROM faculty_load fl " +
                 "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
                 "INNER JOIN subject s ON s.subjectID = so.subjectID " +
@@ -333,11 +333,11 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 return;
 
             string unassignedQuery =
-                "SELECT s.subject_code, s.title FROM subject_offer so " +
+                "SELECT so.subject_code, s.title FROM subject_offer so " +
                 "INNER JOIN subject s ON s.subjectID = so.subjectID " +
                 "WHERE so.termID = @t " +
                 "AND NOT EXISTS (SELECT 1 FROM faculty_load fl WHERE fl.offerID = so.offerID) " +
-                "ORDER BY s.subject_code;";
+                "ORDER BY so.subject_code;";
 
             using (MySqlCommand cmd = Cmd(conn, unassignedQuery, termID, 0, null, 0))
             using (MySqlDataReader r = cmd.ExecuteReader())

@@ -1,6 +1,7 @@
 ﻿
 using IT13_Room_Assignment_Monitoring_System.Models;
 using IT13_Room_Assignment_Monitoring_System.Models.User;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 using IT13_Room_Assignment_Monitoring_System.Models.Users;
 using MySql.Data.MySqlClient;
 using System;
@@ -21,22 +22,26 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 {
                     conn.Open();
 
-                    string qry = @"SELECT * FROM `user`
+                    string qry = @"SELECT userID, email, password, first_name, middle_name,
+                                          last_name, role, is_active
+                                   FROM `user`
                                    WHERE email = @email
-                                   AND password = @pass
                                    AND is_active = 1
                                    LIMIT 1";
+
+                    User authenticatedUser = null;
+                    string storedPassword = null;
 
                     using (MySqlCommand cmd = new MySqlCommand(qry, conn))
                     {
                         cmd.Parameters.AddWithValue("@email", email);
-                        cmd.Parameters.AddWithValue("@pass", password);
 
                         using (MySqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (reader.Read())
                             {
-                                return new User
+                                storedPassword = reader["password"].ToString();
+                                authenticatedUser = new User
                                 {
                                     userID = Convert.ToInt32(reader["userID"]),
                                     Email = reader["email"].ToString(),
@@ -48,9 +53,17 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                                     is_active = Convert.ToBoolean(reader["is_active"])
                                 };
                             }
-                            
                         }
                     }
+
+                    if (authenticatedUser == null ||
+                        !PasswordHasher.VerifyPassword(password, storedPassword))
+                        return null;
+
+                    if (PasswordHasher.NeedsRehash(storedPassword))
+                        TryUpgradePasswordHash(conn, authenticatedUser.userID, password, storedPassword);
+
+                    return authenticatedUser;
                 }
             }
             catch (Exception ex)
@@ -59,6 +72,30 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             }
 
             return null;
+        }
+
+        private void TryUpgradePasswordHash(
+            MySqlConnection conn, int userID, string password, string oldStoredValue)
+        {
+            try
+            {
+                const string query = @"UPDATE `user`
+                                      SET password = @newPassword
+                                      WHERE userID = @userID
+                                      AND password = @oldPassword";
+
+                using (MySqlCommand cmd = new MySqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@newPassword", PasswordHasher.HashPassword(password));
+                    cmd.Parameters.AddWithValue("@userID", userID);
+                    cmd.Parameters.AddWithValue("@oldPassword", oldStoredValue);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowDbWarning("upgrading a stored password hash", ex);
+            }
         }
 
         public List<User> GetAllUsers()
@@ -122,7 +159,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     using (MySqlCommand cmd = new MySqlCommand(qry, conn))
                     {
                         cmd.Parameters.AddWithValue("@email", u.Email);
-                        cmd.Parameters.AddWithValue("@pass", u.Password);
+                        cmd.Parameters.AddWithValue("@pass", PasswordHasher.HashPassword(u.Password));
                         cmd.Parameters.AddWithValue("@fname", u.Fname);
                         cmd.Parameters.AddWithValue("@mname",
                             string.IsNullOrWhiteSpace(u.Mname)
@@ -196,7 +233,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         cmd.Parameters.AddWithValue("@userID", u.userID);
 
                         if (updatePassword)
-                            cmd.Parameters.AddWithValue("@password", u.Password);
+                            cmd.Parameters.AddWithValue("@password", PasswordHasher.HashPassword(u.Password));
 
                         cmd.ExecuteNonQuery();
                         return true;

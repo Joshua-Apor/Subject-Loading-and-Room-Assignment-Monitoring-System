@@ -54,7 +54,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             foreach (Subject subject in subjects)
             {
                 cmbSubject.Items.Add(
-                    subject.SubjectCode + " - " + subject.Title
+                    string.IsNullOrWhiteSpace(subject.Description)
+                        ? subject.Title
+                        : subject.Title + " - " + subject.Description
                 );
             }
 

@@ -104,18 +104,18 @@
             // 
             // colCode
             // 
-            this.colCode.HeaderText = "Subject Code";
+            this.colCode.HeaderText = "Title";
             this.colCode.MinimumWidth = 8;
             this.colCode.Name = "colCode";
             this.colCode.ReadOnly = true;
             // 
             // colTitle
             // 
-            this.colTitle.HeaderText = "Course Title";
+            this.colTitle.HeaderText = "Description";
             this.colTitle.MinimumWidth = 8;
             this.colTitle.Name = "colTitle";
             this.colTitle.ReadOnly = true;
-            // 
+            //
             // colUnits
             // 
             this.colUnits.HeaderText = "Total Units";
@@ -266,7 +266,7 @@
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.Size = new System.Drawing.Size(346, 29);
             this.txtSearch.TabIndex = 3;
-            this.txtSearch.Text = "Search code or title...";
+            this.txtSearch.Text = "Search title or description...";
             this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
             this.txtSearch.Enter += new System.EventHandler(this.txtSearch_Enter);
             this.txtSearch.Leave += new System.EventHandler(this.txtSearch_Leave);

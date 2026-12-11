@@ -61,8 +61,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             foreach (Subject subject in subjects)
             {
                 dgvSubjects.Rows.Add(
-                    subject.SubjectCode,
                     subject.Title,
+                    subject.Description ?? string.Empty,
                     subject.TotalUnits,
                     subject.Component,
                     subject.Program,
@@ -74,7 +74,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void ApplyFilters()
         {
-            string search = txtSearch.Text == "Search code or title..."
+            string search = txtSearch.Text == "Search title or description..."
                 ? ""
                 : txtSearch.Text.Trim().ToLower();
 
@@ -85,8 +85,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             List<Subject> filteredSubjects = subjectList
                 .Where(subject =>
                     (string.IsNullOrEmpty(search) ||
-                     (subject.SubjectCode ?? "").ToLower().Contains(search) ||
-                     (subject.Title ?? "").ToLower().Contains(search)) &&
+                     (subject.Title ?? "").ToLower().Contains(search) ||
+                     (subject.Description ?? "").ToLower().Contains(search)) &&
                     (selectedDepartment == "All Departments" ||
                      subject.DepartmentName == selectedDepartment))
                 .ToList();
@@ -96,7 +96,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void txtSearch_Enter(object sender, EventArgs e)
         {
-            if (txtSearch.Text == "Search code or title...")
+            if (txtSearch.Text == "Search title or description...")
             {
                 txtSearch.Text = "";
                 txtSearch.ForeColor = Theme.TextPrimary;
@@ -107,7 +107,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             if (string.IsNullOrWhiteSpace(txtSearch.Text))
             {
-                txtSearch.Text = "Search code or title...";
+                txtSearch.Text = "Search title or description...";
                 txtSearch.ForeColor = Theme.TextSecondary;
             }
 
@@ -141,48 +141,61 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             using (var dlg = new SampleEntryDialog("Add New Subject", new[]
             {
-                ("Subject Code", "", (string[])null),
-                ("Course Title", "", (string[])null),
+                ("Title", "", (string[])null),
+                ("Description", "", (string[])null),
                 ("Lecture Units", "2", new[] { "0", "1", "2", "3", "4", "5" }),
                 ("Laboratory Units", "1", new[] { "0", "1", "2", "3", "4", "5" }),
-                ("Program", "BSIT", new[] { "BSIT", "BSCS", "BSIS", "All" }),
-                ("Department", departmentNames[0], departmentNames)
+                ("Department", departmentNames[0], departmentNames),
+                ("Program", "BSIT", new[] { "BSIT", "BSCS", "BSIS", "All" })
             }))
             {
+                dlg.SetValidator(values =>
+                {
+                    if (string.IsNullOrWhiteSpace(values["Title"]))
+                        return "Title is required.";
+
+                    if (string.IsNullOrWhiteSpace(values["Description"]))
+                        return "Description is required.";
+
+                    if (!int.TryParse(values["Lecture Units"], out int validatedLectureUnits) ||
+                        !int.TryParse(values["Laboratory Units"], out int validatedLabUnits) ||
+                        validatedLectureUnits < 0 || validatedLabUnits < 0 ||
+                        validatedLectureUnits + validatedLabUnits < 1 || validatedLectureUnits + validatedLabUnits > 5)
+                    {
+                        return "Combined lecture and lab units must total between 1 and 5.";
+                    }
+
+                    return null;
+                });
+                dlg.SetPlaceholder("Title", "GE 1");
+                dlg.SetPlaceholder("Description", "Understanding The Self");
                 if (dlg.ShowDialog() != DialogResult.OK)
                     return;
 
-                string code = dlg.Values["Subject Code"].Trim();
-                string title = dlg.Values["Course Title"].Trim();
+                string title = dlg.Values["Title"].Trim();
+                string description = dlg.Values["Description"].Trim();
 
-                if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(title))
+                if (string.IsNullOrWhiteSpace(title))
                 {
-                    MessageBox.Show("Subject code and course title are required.");
+                    MessageBox.Show("Title is required.");
                     return;
                 }
 
                 if (!int.TryParse(dlg.Values["Lecture Units"], out int lectureUnits) ||
                     !int.TryParse(dlg.Values["Laboratory Units"], out int labUnits) ||
-                    lectureUnits < 0 || labUnits < 0 || lectureUnits + labUnits <= 0)
+                    lectureUnits < 0 || labUnits < 0 || lectureUnits + labUnits < 1 || lectureUnits + labUnits > 5)
                 {
-                    MessageBox.Show("Enter valid subject units. Total units must be greater than zero.");
+                    MessageBox.Show("Combined lecture and lab units must total between 1 and 5.");
                     return;
                 }
-
-                if (subjectContext.SubjectCodeExists(code))
-                {
-                    MessageBox.Show("This subject code already exists.");
-                    return;
-                }
-
                 int departmentID = departments
                     .First(pair => pair.Value == dlg.Values["Department"])
                     .Key;
 
                 Subject subject = new Subject
                 {
-                    SubjectCode = code,
                     Title = title,
+                    Description = description,
                     LectureUnit = lectureUnits,
                     LabUnit = labUnits,
                     Program = dlg.Values["Program"],
@@ -220,46 +233,39 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             using (var dlg = new SampleEntryDialog("Edit Subject", new[]
             {
-                ("Subject Code", selectedSubject.SubjectCode, (string[])null),
-                ("Course Title", selectedSubject.Title, (string[])null),
+                ("Title", selectedSubject.Title, (string[])null),
+                ("Description", selectedSubject.Description ?? string.Empty, (string[])null),
                 ("Lecture Units", selectedSubject.LectureUnit.ToString(), new[] { "0", "1", "2", "3", "4", "5" }),
                 ("Laboratory Units", selectedSubject.LabUnit.ToString(), new[] { "0", "1", "2", "3", "4", "5" }),
-                ("Program", selectedSubject.Program, new[] { "BSIT", "BSCS", "BSIS", "All" }),
-                ("Department", selectedSubject.DepartmentName, departmentNames)
+                ("Department", selectedSubject.DepartmentName, departmentNames),
+                ("Program", selectedSubject.Program, new[] { "BSIT", "BSCS", "BSIS", "All" })
             }))
             {
                 if (dlg.ShowDialog() != DialogResult.OK)
                     return;
 
-                string code = dlg.Values["Subject Code"].Trim();
-                string title = dlg.Values["Course Title"].Trim();
+                string title = dlg.Values["Title"].Trim();
+                string description = dlg.Values["Description"].Trim();
 
-                if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(title))
+                if (string.IsNullOrWhiteSpace(title))
                 {
-                    MessageBox.Show("Subject code and course title are required.");
+                    MessageBox.Show("Title is required.");
                     return;
                 }
 
                 if (!int.TryParse(dlg.Values["Lecture Units"], out int lectureUnits) ||
                     !int.TryParse(dlg.Values["Laboratory Units"], out int labUnits) ||
-                    lectureUnits < 0 || labUnits < 0 || lectureUnits + labUnits <= 0)
+                    lectureUnits < 0 || labUnits < 0 || lectureUnits + labUnits < 1 || lectureUnits + labUnits > 5)
                 {
-                    MessageBox.Show("Enter valid subject units. Total units must be greater than zero.");
+                    MessageBox.Show("Combined lecture and lab units must total between 1 and 5.");
                     return;
                 }
-
-                if (subjectContext.SubjectCodeExists(code, subjectID))
-                {
-                    MessageBox.Show("This subject code is already used by another subject.");
-                    return;
-                }
-
                 int departmentID = departments
                     .First(pair => pair.Value == dlg.Values["Department"])
                     .Key;
 
-                selectedSubject.SubjectCode = code;
                 selectedSubject.Title = title;
+                selectedSubject.Description = description;
                 selectedSubject.LectureUnit = lectureUnits;
                 selectedSubject.LabUnit = labUnits;
                 selectedSubject.Program = dlg.Values["Program"];
@@ -312,4 +318,3 @@ namespace IT13_Room_Assignment_Monitoring_System
         }
     }
 }
-

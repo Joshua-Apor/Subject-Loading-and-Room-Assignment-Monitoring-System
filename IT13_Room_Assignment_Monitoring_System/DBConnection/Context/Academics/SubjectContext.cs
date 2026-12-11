@@ -1,4 +1,4 @@
-﻿
+
 using IT13_Room_Assignment_Monitoring_System.Models.Subject;
 using MySql.Data.MySqlClient;
 using System;
@@ -18,8 +18,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     SELECT
                         s.subjectID,
                         s.departmentID,
-                        s.subject_code,
                         s.title,
+                        s.description,
                         s.lecture_unit,
                         s.lab_unit,
                         s.program,
@@ -27,7 +27,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     FROM subject s
                     INNER JOIN department d
                         ON s.departmentID = d.departmentID
-                    ORDER BY s.subject_code;";
+                    ORDER BY s.title;";
 
                 try
                 {
@@ -42,8 +42,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             {
                                 SubjectID = Convert.ToInt32(reader["subjectID"]),
                                 DepartmentID = Convert.ToInt32(reader["departmentID"]),
-                                SubjectCode = reader["subject_code"].ToString(),
                                 Title = reader["title"].ToString(),
+                                Description = reader["description"] == DBNull.Value ? string.Empty : reader["description"].ToString(),
                                 LectureUnit = Convert.ToInt32(reader["lecture_unit"]),
                                 LabUnit = Convert.ToInt32(reader["lab_unit"]),
                                 Program = reader["program"].ToString(),
@@ -61,48 +61,24 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return subjects;
         }
 
-        public bool SubjectCodeExists(string subjectCode, int excludeSubjectID = 0)
+        private static bool HasValidUnitTotal(Subject subject)
         {
-            using (MySqlConnection conn = GetConnection())
-            {
-                string query = @"
-                    SELECT COUNT(*)
-                    FROM subject
-                    WHERE subject_code = @subjectCode
-                    AND subjectID != @subjectID;";
-
-                try
-                {
-                    conn.Open();
-
-                    using (MySqlCommand cmd = new MySqlCommand(query, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@subjectCode", subjectCode.Trim());
-                        cmd.Parameters.AddWithValue("@subjectID", excludeSubjectID);
-
-                        return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    ShowDbWarning("checking subject code", ex);
-                    return true;
-                }
-            }
+            return subject != null && subject.LectureUnit >= 0 && subject.LabUnit >= 0 &&
+                subject.LectureUnit + subject.LabUnit >= 1 && subject.LectureUnit + subject.LabUnit <= 5;
         }
 
         public bool AddSubject(Subject subject)
         {
-            if (SubjectCodeExists(subject.SubjectCode))
+            if (!HasValidUnitTotal(subject))
                 return false;
 
             using (MySqlConnection conn = GetConnection())
             {
                 string query = @"
                     INSERT INTO subject
-                    (departmentID, title, subject_code, lecture_unit, lab_unit, program)
+                    (departmentID, title, description, lecture_unit, lab_unit, program)
                     VALUES
-                    (@departmentID, @title, @subjectCode, @lectureUnit, @labUnit, @program);";
+                    (@departmentID, @title, @description, @lectureUnit, @labUnit, @program);";
 
                 try
                 {
@@ -112,7 +88,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     {
                         cmd.Parameters.AddWithValue("@departmentID", subject.DepartmentID);
                         cmd.Parameters.AddWithValue("@title", subject.Title.Trim());
-                        cmd.Parameters.AddWithValue("@subjectCode", subject.SubjectCode.Trim());
+                        cmd.Parameters.AddWithValue("@description", subject.Description ?? string.Empty);
                         cmd.Parameters.AddWithValue("@lectureUnit", subject.LectureUnit);
                         cmd.Parameters.AddWithValue("@labUnit", subject.LabUnit);
                         cmd.Parameters.AddWithValue("@program", subject.Program.Trim());
@@ -130,7 +106,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
         public bool UpdateSubject(Subject subject)
         {
-            if (SubjectCodeExists(subject.SubjectCode, subject.SubjectID))
+            if (!HasValidUnitTotal(subject))
                 return false;
 
             using (MySqlConnection conn = GetConnection())
@@ -140,7 +116,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     SET
                         departmentID = @departmentID,
                         title = @title,
-                        subject_code = @subjectCode,
+                        description = @description,
                         lecture_unit = @lectureUnit,
                         lab_unit = @labUnit,
                         program = @program
@@ -154,7 +130,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     {
                         cmd.Parameters.AddWithValue("@departmentID", subject.DepartmentID);
                         cmd.Parameters.AddWithValue("@title", subject.Title.Trim());
-                        cmd.Parameters.AddWithValue("@subjectCode", subject.SubjectCode.Trim());
+                        cmd.Parameters.AddWithValue("@description", subject.Description ?? string.Empty);
                         cmd.Parameters.AddWithValue("@lectureUnit", subject.LectureUnit);
                         cmd.Parameters.AddWithValue("@labUnit", subject.LabUnit);
                         cmd.Parameters.AddWithValue("@program", subject.Program.Trim());

@@ -117,7 +117,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 SELECT
                     so.offerID,
                     s.subjectID,
-                    s.subject_code,
+                    so.subject_code,
                     s.title,
                     s.lecture_unit,
                     s.lab_unit
@@ -126,7 +126,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 INNER JOIN acad_term at ON so.termID = at.termID
                 WHERE so.termID = @termID
                 AND at.is_available = 1
-                ORDER BY s.subject_code;";
+                ORDER BY so.subject_code;";
 
             return QueryList(query, "loading available subject offerings",
                 cmd => cmd.Parameters.AddWithValue("@termID", termID), reader =>
@@ -220,8 +220,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     ), 0) AS teaching_hours,
                     (
                         SELECT GROUP_CONCAT(
-                            CONCAT(s.subject_code, ' (', fl.assigned_unit, ')')
-                            ORDER BY s.subject_code SEPARATOR ', '
+                            CONCAT(so.subject_code, ' (', fl.assigned_unit, ')')
+                            ORDER BY so.subject_code SEPARATOR ', '
                         )
                         FROM faculty_load fl
                         INNER JOIN subject_offer so ON fl.offerID = so.offerID

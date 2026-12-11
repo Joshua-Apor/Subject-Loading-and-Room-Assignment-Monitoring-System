@@ -104,6 +104,7 @@
     <Compile Include="DBConnection\Helpers\DBStatusConnection.cs" />
     <Compile Include="DBConnection\Helpers\MySQLConnection.cs" />
     <Compile Include="DBConnection\Helpers\PasswordToggle.cs" />
+    <Compile Include="DBConnection\Helpers\PasswordHasher.cs" />
     <Compile Include="DBConnection\Helpers\PlaceholderHelper.cs" />
     <Compile Include="DBConnection\Helpers\SessionManager.cs" />
     <Compile Include="Forms\Shared_AdminRegistrar\frmSubjectOfferings.cs">

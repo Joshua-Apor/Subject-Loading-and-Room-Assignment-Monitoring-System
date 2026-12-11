@@ -8,6 +8,7 @@
     {
         Dashboard,
         Subjects,
+        SubjectOfferings,
         FacultyLoading,
         Rooms,
         Schedules,

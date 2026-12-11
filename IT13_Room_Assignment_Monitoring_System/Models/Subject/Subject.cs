@@ -1,4 +1,4 @@
-﻿
+
 using System;
 
 namespace IT13_Room_Assignment_Monitoring_System.Models.Subject
@@ -7,8 +7,8 @@ namespace IT13_Room_Assignment_Monitoring_System.Models.Subject
     {
         public int SubjectID { get; set; }
         public int DepartmentID { get; set; }
-        public string SubjectCode { get; set; }
         public string Title { get; set; }
+        public string Description { get; set; }
         public int LectureUnit { get; set; }
         public int LabUnit { get; set; }
         public string Program { get; set; }

@@ -31,7 +31,6 @@
             this.lblAppTitle = new System.Windows.Forms.Label();
             this.lblBadge = new System.Windows.Forms.Label();
             this.pnlRightForm = new System.Windows.Forms.Panel();
-            this.lblStatusDB = new System.Windows.Forms.Label();
             this.picTogglePass = new System.Windows.Forms.PictureBox();
             this.lnkSignUp = new System.Windows.Forms.LinkLabel();
             this.lblNoAccount = new System.Windows.Forms.Label();
@@ -45,13 +44,14 @@
             this.lblSub = new System.Windows.Forms.Label();
             this.lblWelcome = new System.Windows.Forms.Label();
             this.pnlLeftBrand.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogo)).BeginInit();
             this.pnlRightForm.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picTogglePass)).BeginInit();
             this.SuspendLayout();
             // 
             // pnlLeftBrand
             // 
-            this.pnlLeftBrand.BackColor = System.Drawing.Color.FromArgb(16, 61, 44);
+            this.pnlLeftBrand.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
             this.pnlLeftBrand.Controls.Add(this.picLogo);
             this.pnlLeftBrand.Controls.Add(this.lblAppTitle);
             this.pnlLeftBrand.Controls.Add(this.lblBadge);
@@ -88,7 +88,7 @@
             // 
             this.lblBadge.AutoSize = true;
             this.lblBadge.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.lblBadge.ForeColor = System.Drawing.Color.FromArgb(16, 185, 129);
+            this.lblBadge.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
             this.lblBadge.Location = new System.Drawing.Point(48, 235);
             this.lblBadge.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblBadge.Name = "lblBadge";
@@ -99,7 +99,6 @@
             // pnlRightForm
             // 
             this.pnlRightForm.BackColor = System.Drawing.Color.White;
-            this.pnlRightForm.Controls.Add(this.lblStatusDB);
             this.pnlRightForm.Controls.Add(this.picTogglePass);
             this.pnlRightForm.Controls.Add(this.lnkSignUp);
             this.pnlRightForm.Controls.Add(this.lblNoAccount);
@@ -118,18 +117,6 @@
             this.pnlRightForm.Name = "pnlRightForm";
             this.pnlRightForm.Size = new System.Drawing.Size(654, 615);
             this.pnlRightForm.TabIndex = 0;
-            // 
-            // lblStatusDB
-            // 
-            this.lblStatusDB.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblStatusDB.AutoSize = true;
-            this.lblStatusDB.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStatusDB.ForeColor = System.Drawing.Color.Gray;
-            this.lblStatusDB.Location = new System.Drawing.Point(426, 20);
-            this.lblStatusDB.Name = "lblStatusDB";
-            this.lblStatusDB.Size = new System.Drawing.Size(109, 20);
-            this.lblStatusDB.TabIndex = 19;
-            this.lblStatusDB.Text = "Checking DB...";
             // 
             // picTogglePass
             // 
@@ -293,6 +280,7 @@
             this.Text = "Sign In - Subject Loading & Room Monitoring";
             this.pnlLeftBrand.ResumeLayout(false);
             this.pnlLeftBrand.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogo)).EndInit();
             this.pnlRightForm.ResumeLayout(false);
             this.pnlRightForm.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picTogglePass)).EndInit();
@@ -302,7 +290,6 @@
 
         private System.Windows.Forms.Label lblSub;
         private System.Windows.Forms.PictureBox picTogglePass;
-        private System.Windows.Forms.Label lblStatusDB;
         private System.Windows.Forms.PictureBox picLogo;
     }
 }
