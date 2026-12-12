@@ -1,4 +1,4 @@
-﻿
+
 namespace IT13_Room_Assignment_Monitoring_System
 {
     partial class ucSubjectOfferings
@@ -8,6 +8,9 @@ namespace IT13_Room_Assignment_Monitoring_System
         private System.Windows.Forms.Panel pnlToolbar;
         private System.Windows.Forms.Button btnAddOffering;
         private System.Windows.Forms.Button btnRemoveOffering;
+        private System.Windows.Forms.Button btnAssignFaculty;
+        private System.Windows.Forms.ComboBox cmbAssignmentStatus;
+        private System.Windows.Forms.Label lblAssignmentStatus;
         private System.Windows.Forms.DataGridView dgvOfferings;
         private System.Windows.Forms.DataGridViewTextBoxColumn colOfferID;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSubjectCode;
@@ -32,20 +35,24 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.subjectCode = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.subjectTitle = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.room = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.time = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.faculty = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlToolbar = new System.Windows.Forms.Panel();
             this.btnRemoveOffering = new System.Windows.Forms.Button();
             this.btnAddOffering = new System.Windows.Forms.Button();
             this.txtSearch = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
             this.btnEdit = new System.Windows.Forms.Button();
+            this.btnView = new System.Windows.Forms.Button();
+            this.btnAssignFaculty = new System.Windows.Forms.Button();
+            this.cmbAssignmentStatus = new System.Windows.Forms.ComboBox();
+            this.lblAssignmentStatus = new System.Windows.Forms.Label();
             this.cardMain.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvOfferings)).BeginInit();
             this.pnlToolbar.SuspendLayout();
             this.SuspendLayout();
-            // 
+            //
             // cardMain
-            // 
+            //
             this.cardMain.BackColor = System.Drawing.Color.White;
             this.cardMain.Controls.Add(this.dgvOfferings);
             this.cardMain.Controls.Add(this.pnlToolbar);
@@ -55,9 +62,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.cardMain.Padding = new System.Windows.Forms.Padding(20);
             this.cardMain.Size = new System.Drawing.Size(1222, 600);
             this.cardMain.TabIndex = 0;
-            // 
+            //
             // dgvOfferings
-            // 
+            //
             this.dgvOfferings.AllowUserToAddRows = false;
             this.dgvOfferings.AllowUserToDeleteRows = false;
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(250)))), ((int)(((byte)(247)))));
@@ -81,7 +88,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.subjectCode,
             this.subjectTitle,
             this.room,
-            this.time});
+            this.faculty});
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Window;
             dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -103,9 +110,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.dgvOfferings.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvOfferings.Size = new System.Drawing.Size(1182, 516);
             this.dgvOfferings.TabIndex = 0;
-            // 
+            //
             // offerID
-            // 
+            //
             this.offerID.HeaderText = "Offering ID";
             this.offerID.MinimumWidth = 8;
             this.offerID.Name = "offerID";
@@ -132,18 +139,22 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.room.MinimumWidth = 8;
             this.room.Name = "room";
             this.room.ReadOnly = true;
+            //
+            // faculty
             // 
-            // time
-            // 
-            this.time.HeaderText = "Time";
-            this.time.MinimumWidth = 8;
-            this.time.Name = "time";
-            this.time.ReadOnly = true;
+            this.faculty.HeaderText = "Faculty";
+            this.faculty.MinimumWidth = 8;
+            this.faculty.Name = "faculty";
+            this.faculty.ReadOnly = true;
             // 
             // pnlToolbar
             // 
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
+            this.pnlToolbar.Controls.Add(this.btnView);
             this.pnlToolbar.Controls.Add(this.btnEdit);
+            this.pnlToolbar.Controls.Add(this.btnAssignFaculty);
+            this.pnlToolbar.Controls.Add(this.cmbAssignmentStatus);
+            this.pnlToolbar.Controls.Add(this.lblAssignmentStatus);
             this.pnlToolbar.Controls.Add(this.label1);
             this.pnlToolbar.Controls.Add(this.txtSearch);
             this.pnlToolbar.Controls.Add(this.btnRemoveOffering);
@@ -161,7 +172,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnRemoveOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRemoveOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnRemoveOffering.ForeColor = System.Drawing.Color.White;
-            this.btnRemoveOffering.Location = new System.Drawing.Point(979, 5);
+            this.btnRemoveOffering.Location = new System.Drawing.Point(1065, 5);
             this.btnRemoveOffering.Name = "btnRemoveOffering";
             this.btnRemoveOffering.Size = new System.Drawing.Size(90, 34);
             this.btnRemoveOffering.TabIndex = 2;
@@ -176,15 +187,15 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnAddOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAddOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnAddOffering.ForeColor = System.Drawing.Color.White;
-            this.btnAddOffering.Location = new System.Drawing.Point(873, 5);
+            this.btnAddOffering.Location = new System.Drawing.Point(969, 5);
             this.btnAddOffering.Name = "btnAddOffering";
-            this.btnAddOffering.Size = new System.Drawing.Size(100, 34);
+            this.btnAddOffering.Size = new System.Drawing.Size(90, 34);
             this.btnAddOffering.TabIndex = 3;
             this.btnAddOffering.Text = "Add";
             this.btnAddOffering.UseVisualStyleBackColor = false;
-            // 
+            //
             // txtSearch
-            // 
+            //
             this.txtSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.txtSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
@@ -193,27 +204,74 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.Size = new System.Drawing.Size(346, 29);
             this.txtSearch.TabIndex = 4;
-            this.txtSearch.Text = "Search title or description...";
-            // 
+            this.txtSearch.Text = "Search title, faculty, or room...";
+            //
             // label1
-            // 
+            //
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(15, 14);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(56, 16);
             this.label1.TabIndex = 5;
             this.label1.Text = "Search: ";
+            //
+            // lblAssignmentStatus
+            //
+            this.lblAssignmentStatus.AutoSize = true;
+            this.lblAssignmentStatus.Location = new System.Drawing.Point(442, 14);
+            this.lblAssignmentStatus.Name = "lblAssignmentStatus";
+            this.lblAssignmentStatus.Size = new System.Drawing.Size(65, 16);
+            this.lblAssignmentStatus.TabIndex = 8;
+            this.lblAssignmentStatus.Text = "Faculty: ";
+            //
+            // cmbAssignmentStatus
+            //
+            this.cmbAssignmentStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbAssignmentStatus.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.cmbAssignmentStatus.FormattingEnabled = true;
+            this.cmbAssignmentStatus.Location = new System.Drawing.Point(507, 8);
+            this.cmbAssignmentStatus.Name = "cmbAssignmentStatus";
+            this.cmbAssignmentStatus.Size = new System.Drawing.Size(142, 28);
+            this.cmbAssignmentStatus.TabIndex = 9;
+            //
+            // btnAssignFaculty
+            //
+            this.btnAssignFaculty.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
+            this.btnAssignFaculty.Enabled = false;
+            this.btnAssignFaculty.FlatAppearance.BorderSize = 0;
+            this.btnAssignFaculty.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAssignFaculty.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnAssignFaculty.ForeColor = System.Drawing.Color.White;
+            this.btnAssignFaculty.Location = new System.Drawing.Point(833, 5);
+            this.btnAssignFaculty.Name = "btnAssignFaculty";
+            this.btnAssignFaculty.Size = new System.Drawing.Size(130, 34);
+            this.btnAssignFaculty.TabIndex = 10;
+            this.btnAssignFaculty.Text = "Assign Faculty";
+            this.btnAssignFaculty.UseVisualStyleBackColor = false;
             // 
+            // btnView
+            // 
+            this.btnView.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
+            this.btnView.FlatAppearance.BorderSize = 0;
+            this.btnView.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnView.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnView.ForeColor = System.Drawing.Color.White;
+            this.btnView.Location = new System.Drawing.Point(661, 5);
+            this.btnView.Name = "btnView";
+            this.btnView.Size = new System.Drawing.Size(80, 34);
+            this.btnView.TabIndex = 7;
+            this.btnView.Text = "View";
+            this.btnView.UseVisualStyleBackColor = false;
+            //
             // btnEdit
-            // 
             this.btnEdit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
             this.btnEdit.FlatAppearance.BorderSize = 0;
             this.btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnEdit.ForeColor = System.Drawing.Color.White;
-            this.btnEdit.Location = new System.Drawing.Point(767, 5);
+            this.btnEdit.Location = new System.Drawing.Point(747, 5);
             this.btnEdit.Name = "btnEdit";
-            this.btnEdit.Size = new System.Drawing.Size(100, 34);
+            this.btnEdit.Size = new System.Drawing.Size(80, 34);
             this.btnEdit.TabIndex = 6;
             this.btnEdit.Text = "Edit";
             this.btnEdit.UseVisualStyleBackColor = false;
@@ -236,9 +294,10 @@ namespace IT13_Room_Assignment_Monitoring_System
         private System.Windows.Forms.DataGridViewTextBoxColumn subjectCode;
         private System.Windows.Forms.DataGridViewTextBoxColumn subjectTitle;
         private System.Windows.Forms.DataGridViewTextBoxColumn room;
-        private System.Windows.Forms.DataGridViewTextBoxColumn time;
+        private System.Windows.Forms.DataGridViewTextBoxColumn faculty;
         private System.Windows.Forms.TextBox txtSearch;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button btnEdit;
+        private System.Windows.Forms.Button btnView;
     }
 }

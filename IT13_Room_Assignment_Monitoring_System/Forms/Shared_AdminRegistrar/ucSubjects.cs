@@ -1,4 +1,4 @@
-﻿
+
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using IT13_Room_Assignment_Monitoring_System.Models.Subject;
 using System;
@@ -11,6 +11,14 @@ namespace IT13_Room_Assignment_Monitoring_System
 {
     public partial class ucSubjects : UserControl
     {
+        private const string CommonCoursesDepartment = "Common Courses";
+        private const string PathfitDepartment = "PATHFit Department";
+        private const string NstpDepartment = "NSTP Department";
+        private static readonly string[] SubjectCategories =
+        {
+            "Program Subject", "General Education", "PATHFit", "NSTP", "Minor", "Other Common Course"
+        };
+
         private readonly SubjectContext subjectContext = new SubjectContext();
         private Dictionary<int, string> departments = new Dictionary<int, string>();
         private List<Subject> subjectList = new List<Subject>();
@@ -39,7 +47,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 cmbDept.Items.Add(department);
             }
 
-            cmbDept.Items.Add("Mix");
+            cmbDept.Items.Add(CommonCoursesDepartment);
 
             cmbDept.SelectedIndex = 0;
         }
@@ -71,6 +79,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     subject.Component,
                     subject.Program,
                     subject.DepartmentName,
+                    subject.Category,
                     subject.SubjectID
                 );
             }
@@ -143,7 +152,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            string[] departmentNames = departments.Values.Concat(new[] { "Mix" }).ToArray();
+            string[] departmentNames = departments.Values.Concat(new[] { CommonCoursesDepartment }).ToArray();
             Dictionary<int, List<SubjectContext.ProgramChoice>> programsByDepartment =
                 subjectContext.GetProgramsByDepartment();
             KeyValuePair<int, string> initialDepartment = departments.FirstOrDefault(pair =>
@@ -178,6 +187,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 ("Lecture Units", "2", new[] { "0", "1", "2", "3", "4", "5" }),
                 ("Laboratory Units", "1", new[] { "0", "1", "2", "3", "4", "5" }),
                 ("Department", initialDepartment.Value, departmentNames),
+                ("Category", "Program Subject", SubjectCategories),
                 ("Program", programPrompt, (string[])null)
             }))
             {
@@ -186,11 +196,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                     if (isOpeningProgramPicker)
                         return;
 
-                    if (isMixSelection && mixDepartmentID <= 0)
+                    if (isMixSelection && selectedDepartmentID <= 0)
                     {
                         MessageBox.Show(
                             dlg,
-                            "The Mix department is missing. Run the Mix department migration first.",
+                            "The selected shared department is missing. Run the department split migration first.",
                             "Subject Management",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning
@@ -255,10 +265,16 @@ namespace IT13_Room_Assignment_Monitoring_System
                     string selectedDepartment = dlg.GetInputValue("Department");
                     selectedProgramIDs.Clear();
                     selectedProgramTitle = string.Empty;
-                    isMixSelection = selectedDepartment == "Mix";
+                    bool isCommonCourses = selectedDepartment == CommonCoursesDepartment;
+                    isMixSelection = isCommonCourses || selectedDepartment == PathfitDepartment ||
+                        selectedDepartment == NstpDepartment;
                     dlg.SetInputText("Program", programPrompt);
+                    string defaultCategory = selectedDepartment == PathfitDepartment ? "PATHFit"
+                        : selectedDepartment == NstpDepartment ? "NSTP"
+                        : DefaultCategory(dlg.GetInputValue("Title"), isMixSelection);
+                    dlg.SetInputText("Category", defaultCategory);
 
-                    if (isMixSelection)
+                    if (isCommonCourses)
                     {
                         selectedDepartmentID = mixDepartmentID;
                     }
@@ -285,11 +301,14 @@ namespace IT13_Room_Assignment_Monitoring_System
                     if (string.IsNullOrWhiteSpace(values["Description"]))
                         return "Description is required.";
 
+                    if (string.IsNullOrWhiteSpace(values["Category"]))
+                        return "Choose a subject category.";
+
                     if (selectedProgramIDs.Count == 0)
                         return "Select at least one program from the checklist.";
 
-                    if (isMixSelection && mixDepartmentID <= 0)
-                        return "The Mix department is missing. Run the Mix department migration first.";
+                    if (selectedDepartmentID <= 0)
+                        return "The selected department is missing. Run the department split migration first.";
 
                     if (!int.TryParse(values["Lecture Units"], out int validatedLectureUnits) ||
                         !int.TryParse(values["Laboratory Units"], out int validatedLabUnits) ||
@@ -330,6 +349,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     LabUnit = labUnits,
                     Program = selectedProgramTitle,
                     DepartmentID = selectedDepartmentID,
+                    Category = dlg.Values["Category"],
                     IsMix = isMixSelection
                 };
 
@@ -542,7 +562,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             if (selectedSubject == null)
                 return;
 
-            string[] departmentNames = departments.Values.ToArray();
+            string[] departmentNames = departments.Values.Concat(new[] { CommonCoursesDepartment }).ToArray();
 
             using (var dlg = new SampleEntryDialog("Edit Subject", new[]
             {
@@ -551,6 +571,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 ("Lecture Units", selectedSubject.LectureUnit.ToString(), new[] { "0", "1", "2", "3", "4", "5" }),
                 ("Laboratory Units", selectedSubject.LabUnit.ToString(), new[] { "0", "1", "2", "3", "4", "5" }),
                 ("Department", selectedSubject.DepartmentName, departmentNames),
+                ("Category", selectedSubject.Category, SubjectCategories),
                 ("Program", selectedSubject.Program, new[] { "BSIT", "BSCS", "BSIS", "All" })
             }))
             {
@@ -573,9 +594,18 @@ namespace IT13_Room_Assignment_Monitoring_System
                     MessageBox.Show("Combined lecture and lab units must total between 1 and 5.");
                     return;
                 }
-                int departmentID = departments
-                    .First(pair => pair.Value == dlg.Values["Department"])
-                    .Key;
+                bool isCommonCourses = dlg.Values["Department"] == CommonCoursesDepartment;
+                bool isMix = isCommonCourses || dlg.Values["Department"] == PathfitDepartment ||
+                    dlg.Values["Department"] == NstpDepartment;
+                int departmentID = isCommonCourses
+                    ? mixDepartmentID
+                    : departments.First(pair => pair.Value == dlg.Values["Department"]).Key;
+                if (isMix && departmentID <= 0)
+                {
+                    MessageBox.Show("The selected department is missing. Run the department split migration first.",
+                        "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
                 selectedSubject.Title = title;
                 selectedSubject.Description = description;
@@ -583,6 +613,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                 selectedSubject.LabUnit = labUnits;
                 selectedSubject.Program = dlg.Values["Program"];
                 selectedSubject.DepartmentID = departmentID;
+                selectedSubject.IsMix = isMix;
+                selectedSubject.Category = dlg.Values["Category"];
 
                 if (subjectContext.UpdateSubject(selectedSubject))
                 {
@@ -590,6 +622,16 @@ namespace IT13_Room_Assignment_Monitoring_System
                     LoadSubjects();
                 }
             }
+        }
+
+        private static string DefaultCategory(string title, bool isMix)
+        {
+            if (!isMix) return "Program Subject";
+            string normalizedTitle = (title ?? string.Empty).Trim();
+            if (normalizedTitle.StartsWith("GE ", StringComparison.OrdinalIgnoreCase)) return "General Education";
+            if (normalizedTitle.StartsWith("PATHFit", StringComparison.OrdinalIgnoreCase)) return "PATHFit";
+            if (normalizedTitle.StartsWith("NSTP", StringComparison.OrdinalIgnoreCase)) return "NSTP";
+            return "Minor";
         }
 
         private void btnDelete_Click(object sender, EventArgs e)

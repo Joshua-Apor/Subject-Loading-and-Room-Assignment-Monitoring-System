@@ -1,4 +1,4 @@
-﻿using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 using IT13_Room_Assignment_Monitoring_System.Models.Facilities;
 using IT13_Room_Assignment_Monitoring_System.Models.Subject;
@@ -7,17 +7,19 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Text;
 using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System
 {
     public partial class ucSubjectOfferings : UserControl
     {
-        private const string SearchPlaceholder = "Search title or description...";
+        private const string SearchPlaceholder = "Search title, faculty, or room...";
 
         private readonly SubjectOfferingContext offeringContext = new SubjectOfferingContext();
         private readonly SubjectContext subjectContext = new SubjectContext();
         private readonly FacilityContext facilityContext = new FacilityContext();
+        private readonly FacultyLoadingContext facultyContext = new FacultyLoadingContext();
 
         private readonly List<OfferingRowItem> _allOfferings = new List<OfferingRowItem>();
 
@@ -30,6 +32,19 @@ namespace IT13_Room_Assignment_Monitoring_System
             public string SubjectTitle { get; set; }
             public string Room { get; set; }
             public string Time { get; set; }
+            public string LectureTime { get; set; }
+            public string LectureRoom { get; set; }
+            public string LectureDays { get; set; }
+            public string LaboratoryTime { get; set; }
+            public string LaboratoryRoom { get; set; }
+            public string LaboratoryDays { get; set; }
+            public string Faculty { get; set; }
+            public string Description { get; set; }
+            public string Department { get; set; }
+            public string Category { get; set; }
+            public string Program { get; set; }
+            public int LectureUnit { get; set; }
+            public int LabUnit { get; set; }
         }
 
         public ucSubjectOfferings()
@@ -37,7 +52,14 @@ namespace IT13_Room_Assignment_Monitoring_System
             InitializeComponent();
 
             btnAddOffering.Click += btnAddOffering_Click;
+            btnView.Click += btnView_Click;
             btnEdit.Click += btnEdit_Click;
+            btnAssignFaculty.Click += btnAssignFaculty_Click;
+            cmbAssignmentStatus.Items.AddRange(new object[] { "All Offerings", "Unassigned", "Assigned" });
+            cmbAssignmentStatus.SelectedIndex = 0;
+            cmbAssignmentStatus.SelectedIndexChanged += (s, e) => ApplySearchFilter();
+            dgvOfferings.SelectionChanged += (s, e) => UpdateAssignButtonState();
+            VisibleChanged += (s, e) => { if (Visible) LoadOfferings(); };
 
             SetupSearchBox();
             LoadOfferings();
@@ -91,7 +113,20 @@ namespace IT13_Room_Assignment_Monitoring_System
                         SubjectCode = offering.SubjectCode.ToString(),
                         SubjectTitle = offering.SubjectTitle ?? string.Empty,
                         Room = offering.Room ?? string.Empty,
-                        Time = offering.Time ?? string.Empty
+                        Time = offering.Time ?? string.Empty,
+                        LectureTime = offering.LectureTime ?? string.Empty,
+                        LectureRoom = offering.LectureRoom ?? string.Empty,
+                        LectureDays = offering.LectureDays ?? string.Empty,
+                        LaboratoryTime = offering.LaboratoryTime ?? string.Empty,
+                        LaboratoryRoom = offering.LaboratoryRoom ?? string.Empty,
+                        LaboratoryDays = offering.LaboratoryDays ?? string.Empty,
+                        Faculty = string.IsNullOrWhiteSpace(offering.Faculty) ? "Unassigned" : offering.Faculty,
+                        Description = offering.Description ?? string.Empty,
+                        Department = offering.Department ?? string.Empty,
+                        Category = offering.Category ?? string.Empty,
+                        Program = offering.Program ?? string.Empty,
+                        LectureUnit = offering.LectureUnit,
+                        LabUnit = offering.LabUnit
                     });
                 }
             }
@@ -107,14 +142,20 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             IEnumerable<OfferingRowItem> filtered = _allOfferings;
 
+            string assignmentStatus = cmbAssignmentStatus.SelectedItem as string;
+            if (assignmentStatus == "Unassigned")
+                filtered = filtered.Where(o => string.Equals(o.Faculty, "Unassigned", StringComparison.OrdinalIgnoreCase));
+            else if (assignmentStatus == "Assigned")
+                filtered = filtered.Where(o => !string.Equals(o.Faculty, "Unassigned", StringComparison.OrdinalIgnoreCase));
+
             if (hasFilter)
             {
                 string term = query.ToLowerInvariant();
-                filtered = _allOfferings.Where(o =>
+                filtered = filtered.Where(o =>
                     (o.SubjectCode != null && o.SubjectCode.ToLowerInvariant().Contains(term)) ||
                     (o.SubjectTitle != null && o.SubjectTitle.ToLowerInvariant().Contains(term)) ||
                     (o.Room != null && o.Room.ToLowerInvariant().Contains(term)) ||
-                    (o.Time != null && o.Time.ToLowerInvariant().Contains(term)));
+                    (o.Faculty != null && o.Faculty.ToLowerInvariant().Contains(term)));
             }
 
             dgvOfferings.Rows.Clear();
@@ -125,8 +166,70 @@ namespace IT13_Room_Assignment_Monitoring_System
                     item.SubjectCode,
                     item.SubjectTitle,
                     item.Room,
-                    item.Time
+                    item.Faculty
                 );
+            }
+            UpdateAssignButtonState();
+        }
+
+        private void UpdateAssignButtonState()
+        {
+            if (btnAssignFaculty == null) return;
+            if (dgvOfferings.SelectedRows.Count == 0)
+            {
+                btnAssignFaculty.Enabled = false;
+                return;
+            }
+
+            int offerID = Convert.ToInt32(dgvOfferings.SelectedRows[0].Cells["offerID"].Value);
+            OfferingRowItem item = _allOfferings.FirstOrDefault(x => x.OfferID == offerID);
+            btnAssignFaculty.Enabled = item != null &&
+                string.Equals(item.Faculty, "Unassigned", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void btnAssignFaculty_Click(object sender, EventArgs e)
+        {
+            if (dgvOfferings.SelectedRows.Count == 0) return;
+
+            int offerID = Convert.ToInt32(dgvOfferings.SelectedRows[0].Cells["offerID"].Value);
+            OfferingRowItem offering = _allOfferings.FirstOrDefault(x => x.OfferID == offerID);
+            if (offering == null || !string.Equals(offering.Faculty, "Unassigned", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            List<FacultyLoadingContext.FacultyOption> faculty = facultyContext.GetFacultyMembers();
+            if (faculty.Count == 0)
+            {
+                MessageBox.Show("Add an active faculty member before assigning an offering.",
+                    "No Faculty Available", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            FacultyLoadingContext.FacultyOption selectedFaculty;
+            using (var picker = new ucFacultyLoading.SearchableOptionDialog<FacultyLoadingContext.FacultyOption>(
+                "Select Faculty Member", faculty, x => x.DisplayName, x => x.DepartmentName,
+                facultyContext.GetDepartmentNames(),
+                "Subject: " + offering.SubjectTitle + " (" + offering.SubjectCode + ")\r\nDepartment: " +
+                (string.IsNullOrWhiteSpace(offering.Department) ? "Not specified" : offering.Department) +
+                " | Category: " + (string.IsNullOrWhiteSpace(offering.Category) ? "Not specified" : offering.Category)))
+            {
+                if (picker.ShowDialog(this) != DialogResult.OK) return;
+                selectedFaculty = picker.SelectedOption;
+            }
+
+            DialogResult confirmation = MessageBox.Show(this,
+                "Assign " + offering.SubjectCode + " - " + offering.SubjectTitle + " to " +
+                selectedFaculty.FacultyName + " for " + (offering.LectureUnit + offering.LabUnit) + " units?" +
+                "\nDepartment: " + (string.IsNullOrWhiteSpace(offering.Department) ? "Not specified" : offering.Department) +
+                "\nCategory: " + (string.IsNullOrWhiteSpace(offering.Category) ? "Not specified" : offering.Category) +
+                "\n\nThe faculty member will be assigned to all required offering meetings.",
+                "Confirm Faculty Assignment", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirmation != DialogResult.Yes) return;
+
+            if (facultyContext.AssignFacultyToOffering(selectedFaculty.UserProfileID, offerID))
+            {
+                LoadOfferings();
+                MessageBox.Show(this, "Faculty assigned to the subject offering.",
+                    "Assignment Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -142,8 +245,6 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             SubjectOfferingContext.AcademicSemester semester = semesters[0];
             List<Subject> subjects = subjectContext.GetAllSubjects();
-            List<int> offeredSubjectIDs = offeringContext.GetOfferedSubjectIDs(semester.SemID);
-            subjects.RemoveAll(x => offeredSubjectIDs.Contains(x.SubjectID));
 
             List<Room> rooms = facilityContext.GetRooms();
             rooms.RemoveAll(x => !x.is_available);
@@ -151,7 +252,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             if (subjects.Count == 0 || rooms.Count == 0)
             {
                 MessageBox.Show(subjects.Count == 0
-                    ? "There are no subjects left to offer in this semester."
+                    ? "There are no subjects available to add."
                     : "Add operational rooms before creating an offering.",
                     "Missing Offering Details", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
@@ -186,7 +287,55 @@ namespace IT13_Room_Assignment_Monitoring_System
                 }
             }
         }
+        private void btnView_Click(object sender, EventArgs e)
+        {
+            if (dgvOfferings.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Please select an offering to view.", "View Offering",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
+            int offerID = Convert.ToInt32(dgvOfferings.SelectedRows[0].Cells["offerID"].Value);
+            OfferingRowItem item = _allOfferings.FirstOrDefault(x => x.OfferID == offerID);
+            if (item == null) return;
+
+            StringBuilder details = new StringBuilder();
+            details.AppendLine("Subject: " + item.SubjectCode + " - " + item.SubjectTitle);
+            details.AppendLine("Semester: " + item.SemesterDisplay);
+            details.AppendLine("Department: " + (string.IsNullOrWhiteSpace(item.Department) ? "Not specified" : item.Department));
+            details.AppendLine("Category: " + (string.IsNullOrWhiteSpace(item.Category) ? "Not specified" : item.Category));
+            details.AppendLine("Program: " + (string.IsNullOrWhiteSpace(item.Program) ? "Not specified" : item.Program));
+            details.AppendLine("Units: " + item.LectureUnit + " Lecture / " + item.LabUnit + " Laboratory");
+            details.AppendLine();
+
+            if (item.LectureUnit > 0)
+            {
+                details.AppendLine("Time: " + (string.IsNullOrWhiteSpace(item.LectureTime) ? "Not scheduled" : item.LectureTime));
+                details.AppendLine("Lecture Room: " + (string.IsNullOrWhiteSpace(item.LectureRoom) ? "Not scheduled" : item.LectureRoom));
+                details.AppendLine("Day: " + (string.IsNullOrWhiteSpace(item.LectureDays) ? "Not scheduled" : item.LectureDays));
+                details.AppendLine();
+            }
+
+            if (item.LabUnit > 0)
+            {
+                details.AppendLine("Time: " + (string.IsNullOrWhiteSpace(item.LaboratoryTime) ? "Not scheduled" : item.LaboratoryTime));
+                details.AppendLine("Laboratory Room: " + (string.IsNullOrWhiteSpace(item.LaboratoryRoom) ? "Not scheduled" : item.LaboratoryRoom));
+                details.AppendLine("Day: " + (string.IsNullOrWhiteSpace(item.LaboratoryDays) ? "Not scheduled" : item.LaboratoryDays));
+                details.AppendLine();
+            }
+
+            details.AppendLine("Faculty: " + item.Faculty);
+            if (!string.IsNullOrWhiteSpace(item.Description))
+            {
+                details.AppendLine();
+                details.AppendLine("Description:");
+                details.AppendLine(item.Description);
+            }
+
+            MessageBox.Show(this, details.ToString(), "Subject Offering Details",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
         private void btnEdit_Click(object sender, EventArgs e)
         {
             if (dgvOfferings.SelectedRows.Count == 0)

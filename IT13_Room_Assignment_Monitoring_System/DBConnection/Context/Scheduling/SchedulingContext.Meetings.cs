@@ -114,18 +114,16 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 using (MySqlConnection conn = GetConnection())
                 {
                     conn.Open(); transaction = conn.BeginTransaction();
-                    int offerID; string assignedComponent;
-                    using (MySqlCommand cmd = new MySqlCommand("SELECT offerID,component_type FROM faculty_load WHERE loadID=@id FOR UPDATE", conn, transaction))
+                    int offerID;
+                    using (MySqlCommand cmd = new MySqlCommand("SELECT offerID FROM faculty_load WHERE loadID=@id FOR UPDATE", conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@id", loadID);
                         using (MySqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (!reader.Read()) throw new Exception("The faculty assignment was not found.");
                             offerID = Convert.ToInt32(reader["offerID"]);
-                            assignedComponent = reader["component_type"].ToString();
                         }
                     }
-                    if (assignedComponent != componentType) throw new Exception("The selected component does not match this faculty assignment.");
                     foreach (int meetingID in meetingIDs)
                     {
                         using (MySqlCommand cmd = new MySqlCommand(@"INSERT IGNORE INTO schedule(loadID,meetingID)

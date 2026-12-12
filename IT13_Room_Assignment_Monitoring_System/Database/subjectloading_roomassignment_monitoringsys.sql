@@ -1,4 +1,4 @@
-﻿CREATE DATABASE IF NOT EXISTS db_subject_loading;
+CREATE DATABASE IF NOT EXISTS db_subject_loading;
 USE db_subject_loading;
 
 -- 1. User 
@@ -36,7 +36,9 @@ INSERT INTO `department` (`department_code`, `department_name`) VALUES
 ('CLE', 'College of Legal Education'),
 ('PS', 'Professional Schools'),
 ('BED', 'Basic Education Department'),
-('MIX', 'Mix');
+('PATHFIT', 'PATHFit Department'),
+('NSTP', 'NSTP Department'),
+('MIX', 'Common Courses');
 
 -- 3. Program
 CREATE TABLE `program` (
@@ -78,6 +80,7 @@ CREATE TABLE `subject` (
     `lab_unit` INT NOT NULL DEFAULT 0,
     `program` VARCHAR(100) NOT NULL,
     `is_mix` TINYINT(1) NOT NULL DEFAULT 0,
+    `subject_category` VARCHAR(50) NOT NULL DEFAULT 'Program Subject',
     CONSTRAINT `fk_subject_dept` FOREIGN KEY (`departmentID`) REFERENCES `department`(`departmentID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -122,9 +125,9 @@ CREATE TABLE `offering_meeting` (
     `start_time` TIME NOT NULL,
     `end_time` TIME NOT NULL,
     `roomID` INT NOT NULL,
-    UNIQUE KEY `uq_meeting_pattern` (`offerID`, `component_type`, `day_of_week`, `start_time`, `end_time`, `roomID`),
+    KEY `idx_meeting_pattern` (`offerID`, `day_of_week`, `start_time`, `end_time`, `roomID`),
     KEY `idx_meeting_room_day_time` (`roomID`, `day_of_week`, `start_time`, `end_time`),
-    KEY `idx_meeting_offer_component` (`offerID`, `component_type`),
+    KEY `idx_meeting_offer` (`offerID`),
     CONSTRAINT `chk_meeting_time_range` CHECK (`end_time` > `start_time`),
     CONSTRAINT `fk_meeting_offer` FOREIGN KEY (`offerID`) REFERENCES `subject_offer`(`offerID`) ON DELETE CASCADE,
     CONSTRAINT `fk_meeting_room` FOREIGN KEY (`roomID`) REFERENCES `room`(`roomID`) ON DELETE RESTRICT
@@ -135,7 +138,6 @@ CREATE TABLE `faculty_load` (
     `loadID` INT AUTO_INCREMENT PRIMARY KEY,
     `userProfileID` INT NOT NULL,
     `offerID` INT NOT NULL,
-    `component_type` ENUM('Lecture', 'Laboratory') NOT NULL,
     `assigned_unit` INT NOT NULL,
     `is_overload` TINYINT(1) NOT NULL DEFAULT 0,
     `approval_status` VARCHAR(30) NOT NULL DEFAULT 'Pending',
