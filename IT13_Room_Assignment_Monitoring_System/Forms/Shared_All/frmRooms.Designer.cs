@@ -11,6 +11,8 @@
         private System.Windows.Forms.Button btnEditRoom;
         private System.Windows.Forms.Button btnDeleteRoom;
         private System.Windows.Forms.Button btnViewSchedule;
+        private System.Windows.Forms.Label lblRoomSearch;
+        private System.Windows.Forms.TextBox txtRoomSearch;
         private System.Windows.Forms.DataGridView dgvInventory;
         private System.Windows.Forms.DataGridViewTextBoxColumn colRoomNum;
         private System.Windows.Forms.DataGridViewTextBoxColumn colBuilding;
@@ -41,6 +43,8 @@
             this.btnDeleteRoom = new System.Windows.Forms.Button();
             this.btnViewSchedule = new System.Windows.Forms.Button();
             this.lblInvTitle = new System.Windows.Forms.Label();
+            this.lblRoomSearch = new System.Windows.Forms.Label();
+            this.txtRoomSearch = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.dgvInventory)).BeginInit();
             this.tlpSplit.SuspendLayout();
             this.cardInventory.SuspendLayout();
@@ -156,6 +160,8 @@
             this.pnlInvHeader.Controls.Add(this.btnEditRoom);
             this.pnlInvHeader.Controls.Add(this.btnDeleteRoom);
             this.pnlInvHeader.Controls.Add(this.btnViewSchedule);
+            this.pnlInvHeader.Controls.Add(this.txtRoomSearch);
+            this.pnlInvHeader.Controls.Add(this.lblRoomSearch);
             this.pnlInvHeader.Controls.Add(this.lblInvTitle);
             this.pnlInvHeader.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlInvHeader.Location = new System.Drawing.Point(21, 20);
@@ -238,6 +244,25 @@
             this.lblInvTitle.Size = new System.Drawing.Size(165, 28);
             this.lblInvTitle.TabIndex = 3;
             this.lblInvTitle.Text = "Room Inventory";
+            //
+            // lblRoomSearch
+            //
+            this.lblRoomSearch.AutoSize = true;
+            this.lblRoomSearch.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblRoomSearch.ForeColor = System.Drawing.Color.FromArgb(95, 118, 107);
+            this.lblRoomSearch.Location = new System.Drawing.Point(185, 12);
+            this.lblRoomSearch.Name = "lblRoomSearch";
+            this.lblRoomSearch.Size = new System.Drawing.Size(45, 20);
+            this.lblRoomSearch.TabIndex = 4;
+            this.lblRoomSearch.Text = "Search";
+            //
+            // txtRoomSearch
+            //
+            this.txtRoomSearch.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.txtRoomSearch.Location = new System.Drawing.Point(237, 7);
+            this.txtRoomSearch.Name = "txtRoomSearch";
+            this.txtRoomSearch.Size = new System.Drawing.Size(280, 29);
+            this.txtRoomSearch.TabIndex = 5;
             // 
             // frmRooms
             // 

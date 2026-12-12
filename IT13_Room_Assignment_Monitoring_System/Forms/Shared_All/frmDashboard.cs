@@ -314,7 +314,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                                 " (Today - " + DateTime.Now.DayOfWeek + ")";
 
             string signature = snap.SemID + "#" + string.Join("|", snap.TodayClasses.Select(c =>
-                c.Time + ";" + c.Subject + ";" + c.Section + ";" + c.Faculty + ";" + c.Room + ";" + c.Status));
+                c.Time + ";" + c.Subject + ";" + c.SubjectCode + ";" + c.Faculty + ";" + c.Room + ";" + c.Status));
 
             // Skip the rebuild when nothing changed so the grid keeps its scroll position and selection.
             if (signature == _liveSignature) return;
@@ -334,7 +334,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             foreach (DashboardContext.LiveClassRow row in snap.TodayClasses)
             {
                 int index = dgvLiveSchedule.Rows.Add(
-                    row.Time, row.Subject, row.Section, row.Faculty, row.Room, row.Status);
+                    row.Time, row.Subject, row.SubjectCode, row.Faculty, row.Room, row.Status);
 
                 DataGridViewCell statusCell = dgvLiveSchedule.Rows[index].Cells[colStatus.Index];
                 statusCell.Style.Font = StatusFont;

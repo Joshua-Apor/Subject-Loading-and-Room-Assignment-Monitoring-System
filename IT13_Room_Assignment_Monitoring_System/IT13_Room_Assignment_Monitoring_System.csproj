@@ -98,7 +98,7 @@
     <Compile Include="DBConnection\Context\Report\ReportContext.cs" />
     <Compile Include="DBConnection\Context\Scheduling\FacilitiesContext.cs" />
     <Compile Include="DBConnection\Context\Academics\FacultyLoadingContext.cs" />
-    <Compile Include="DBConnection\Context\Scheduling\SchedulingContext.cs" />
+    <Compile Include="DBConnection\Context\Scheduling\SchedulingContext.Meetings.cs" />
     <Compile Include="DBConnection\Context\Academics\SubjectContext.cs" />
     <Compile Include="DBConnection\Context\Academics\SubjectOfferingContext.cs" />
     <Compile Include="DBConnection\Context\User\UserContext.cs" />
@@ -123,16 +123,18 @@
     <Compile Include="Forms\Shared_AdminRegistrar\frmSubjectOfferings.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Forms\Shared_AdminRegistrar\SubjectOfferingMeetingDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\Shared_AdminRegistrar\frmSubjectOfferings.Designer.cs">
       <DependentUpon>frmSubjectOfferings.cs</DependentUpon>
     </Compile>
     <Compile Include="Models\Academics\AcadSem.cs" />
     <Compile Include="Models\Academics\Department.cs" />
-    <Compile Include="Models\Academics\Section.cs" />
     <Compile Include="Models\Academics\SubjectOffer.cs" />
     <Compile Include="Models\Facilities\Room.cs" />
-    <Compile Include="Models\Facilities\TimeSlot.cs" />
     <Compile Include="Models\Scheduling\Faculty_load.cs" />
+    <Compile Include="Models\Scheduling\MeetingOption.cs" />
     <Compile Include="Models\Scheduling\Schedule.cs" />
     <Compile Include="Models\Subject\Subject.cs" />
     <Compile Include="Models\Users\Admin.cs" />

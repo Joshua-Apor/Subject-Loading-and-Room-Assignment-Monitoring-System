@@ -12,8 +12,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         private System.Windows.Forms.DataGridViewTextBoxColumn colOfferID;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSubjectCode;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSubjectTitle;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colSchoolYear;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colSemester;
 
         protected override void Dispose(bool disposing)
         {
@@ -33,8 +31,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.offerID = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.subjectCode = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.subjectTitle = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.schoolYear = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.semester = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.room = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.time = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlToolbar = new System.Windows.Forms.Panel();
             this.btnRemoveOffering = new System.Windows.Forms.Button();
             this.btnAddOffering = new System.Windows.Forms.Button();
@@ -52,7 +50,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.cardMain.Location = new System.Drawing.Point(0, 0);
             this.cardMain.Name = "cardMain";
             this.cardMain.Padding = new System.Windows.Forms.Padding(20);
-            this.cardMain.Size = new System.Drawing.Size(900, 600);
+            this.cardMain.Size = new System.Drawing.Size(1222, 600);
             this.cardMain.TabIndex = 0;
             // 
             // dgvOfferings
@@ -79,8 +77,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.offerID,
             this.subjectCode,
             this.subjectTitle,
-            this.schoolYear,
-            this.semester});
+            this.room,
+            this.time});
             dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle6.BackColor = System.Drawing.SystemColors.Window;
             dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -100,7 +98,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.dgvOfferings.RowHeadersWidth = 62;
             this.dgvOfferings.RowTemplate.Height = 38;
             this.dgvOfferings.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvOfferings.Size = new System.Drawing.Size(860, 485);
+            this.dgvOfferings.Size = new System.Drawing.Size(1182, 516);
             this.dgvOfferings.TabIndex = 0;
             // 
             // offerID
@@ -125,20 +123,20 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.subjectTitle.Name = "subjectTitle";
             this.subjectTitle.ReadOnly = true;
             // 
-            // schoolYear
-            // 
-            this.schoolYear.HeaderText = "School Year";
-            this.schoolYear.MinimumWidth = 8;
-            this.schoolYear.Name = "schoolYear";
-            this.schoolYear.ReadOnly = true;
-            // 
-            // semester
-            // 
-            this.semester.HeaderText = "Semester";
-            this.semester.MinimumWidth = 8;
-            this.semester.Name = "semester";
-            this.semester.ReadOnly = true;
-            // 
+            //
+            // room
+            //
+            this.room.HeaderText = "Room";
+            this.room.MinimumWidth = 8;
+            this.room.Name = "room";
+            this.room.ReadOnly = true;
+            //
+            // time
+            //
+            this.time.HeaderText = "Time";
+            this.time.MinimumWidth = 8;
+            this.time.Name = "time";
+            this.time.ReadOnly = true;
             // 
             // pnlToolbar
             // 
@@ -148,7 +146,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlToolbar.Location = new System.Drawing.Point(20, 20);
             this.pnlToolbar.Name = "pnlToolbar";
-            this.pnlToolbar.Size = new System.Drawing.Size(860, 44);
+            this.pnlToolbar.Size = new System.Drawing.Size(1182, 44);
             this.pnlToolbar.TabIndex = 2;
             // 
             // btnRemoveOffering
@@ -158,7 +156,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnRemoveOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRemoveOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnRemoveOffering.ForeColor = System.Drawing.Color.White;
-            this.btnRemoveOffering.Location = new System.Drawing.Point(756, 5);
+            this.btnRemoveOffering.Location = new System.Drawing.Point(979, 4);
             this.btnRemoveOffering.Name = "btnRemoveOffering";
             this.btnRemoveOffering.Size = new System.Drawing.Size(90, 34);
             this.btnRemoveOffering.TabIndex = 2;
@@ -173,7 +171,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnAddOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAddOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnAddOffering.ForeColor = System.Drawing.Color.White;
-            this.btnAddOffering.Location = new System.Drawing.Point(650, 5);
+            this.btnAddOffering.Location = new System.Drawing.Point(873, 4);
             this.btnAddOffering.Name = "btnAddOffering";
             this.btnAddOffering.Size = new System.Drawing.Size(100, 34);
             this.btnAddOffering.TabIndex = 3;
@@ -185,11 +183,10 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.BackColor = System.Drawing.Color.White;
             this.Controls.Add(this.cardMain);
             this.Name = "frmSubjectOfferings";
-            this.Size = new System.Drawing.Size(900, 600);
+            this.Size = new System.Drawing.Size(1222, 600);
             this.cardMain.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvOfferings)).EndInit();
             this.pnlToolbar.ResumeLayout(false);
-            this.pnlToolbar.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -197,7 +194,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         private System.Windows.Forms.DataGridViewTextBoxColumn offerID;
         private System.Windows.Forms.DataGridViewTextBoxColumn subjectCode;
         private System.Windows.Forms.DataGridViewTextBoxColumn subjectTitle;
-        private System.Windows.Forms.DataGridViewTextBoxColumn schoolYear;
-        private System.Windows.Forms.DataGridViewTextBoxColumn semester;
+        private System.Windows.Forms.DataGridViewTextBoxColumn room;
+        private System.Windows.Forms.DataGridViewTextBoxColumn time;
     }
 }

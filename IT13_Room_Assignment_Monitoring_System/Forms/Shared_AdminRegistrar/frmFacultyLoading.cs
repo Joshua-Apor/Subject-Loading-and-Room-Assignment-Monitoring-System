@@ -146,23 +146,11 @@ namespace IT13_Room_Assignment_Monitoring_System
             List<FacultyLoadingContext.OfferingOption> offerings =
                 _facultyContext.GetAvailableOfferings(_currentSemID);
 
-            List<FacultyLoadingContext.SectionOption> sections =
-                _facultyContext.GetSections();
-
-            List<FacultyLoadingContext.RoomOption> rooms =
-                _facultyContext.GetAvailableRooms();
-
-            List<FacultyLoadingContext.TimeSlotOption> slots =
-                _facultyContext.GetTimeSlots();
-
             if (faculty.Count == 0 ||
-                offerings.Count == 0 ||
-                sections.Count == 0 ||
-                rooms.Count == 0 ||
-                slots.Count == 0)
+                offerings.Count == 0)
             {
                 MessageBox.Show(
-                    "Cannot create an assignment. Please make sure that faculty members, subject offerings, sections, available rooms, and time slots are configured.",
+                    "Cannot create an assignment. Please make sure faculty members and subject offerings are configured.",
                     "Missing Records",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning
@@ -177,24 +165,12 @@ namespace IT13_Room_Assignment_Monitoring_System
             string[] subjectOptions =
                 offerings.ConvertAll(x => x.DisplayName).ToArray();
 
-            string[] sectionOptions =
-                sections.ConvertAll(x => x.DisplayName).ToArray();
-
-            string[] roomOptions =
-                rooms.ConvertAll(x => x.DisplayName).ToArray();
-
-            string[] slotOptions =
-                slots.ConvertAll(x => x.DisplayName).ToArray();
-
             using (SampleEntryDialog dlg = new SampleEntryDialog(
                 "Assign Subject to Faculty",
                 new (string Label, string DefaultValue, string[] Options)[]
                 {
                     ("Faculty Name", facultyOptions[0], facultyOptions),
                     ("Subject", subjectOptions[0], subjectOptions),
-                    ("Section", sectionOptions[0], sectionOptions),
-                    ("Room", roomOptions[0], roomOptions),
-                    ("Time Slot", slotOptions[0], slotOptions),
                     ("Component Type", "Lecture",
                         new string[] { "Lecture", "Laboratory" })
                 }))
@@ -210,26 +186,19 @@ namespace IT13_Room_Assignment_Monitoring_System
                     offerings.Find(x =>
                         x.DisplayName == dlg.Values["Subject"]);
 
-                FacultyLoadingContext.SectionOption selectedSection =
-                    sections.Find(x =>
-                        x.DisplayName == dlg.Values["Section"]);
-
-                FacultyLoadingContext.RoomOption selectedRoom =
-                    rooms.Find(x =>
-                        x.DisplayName == dlg.Values["Room"]);
-
-                FacultyLoadingContext.TimeSlotOption selectedSlot =
-                    slots.Find(x =>
-                        x.DisplayName == dlg.Values["Time Slot"]);
-
                 string componentType =
                     dlg.Values["Component Type"];
 
-                if (selectedFaculty == null ||
-                    selectedOffering == null ||
-                    selectedSection == null ||
-                    selectedRoom == null ||
-                    selectedSlot == null)
+                if (selectedOffering != null &&
+                    ((componentType == "Lecture" && selectedOffering.LectureUnit <= 0) ||
+                     (componentType == "Laboratory" && selectedOffering.LabUnit <= 0)))
+                {
+                    MessageBox.Show("The selected offering does not have units for this component.",
+                        "Invalid Component", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (selectedFaculty == null || selectedOffering == null)
                 {
                     MessageBox.Show(
                         "Please select valid assignment details.",
@@ -245,9 +214,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     "Assign " + selectedOffering.SubjectCode +
                     " to " + selectedFaculty.FacultyName +
                     "?\n\nComponent: " + componentType +
-                    "\nSection: " + selectedSection.DisplayName +
-                    "\nRoom: " + selectedRoom.DisplayName +
-                    "\nSchedule: " + selectedSlot.DisplayName,
+                    "\nRoom and meeting time: " + "assigned to this offering",
                     "Confirm Faculty Assignment",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question
@@ -259,9 +226,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                 bool success = _facultyContext.AssignFaculty(
                     selectedFaculty.UserProfileID,
                     selectedOffering.OfferID,
-                    selectedSection.SectionID,
-                    selectedRoom.RoomID,
-                    selectedSlot.SlotID,
                     componentType
                 );
 

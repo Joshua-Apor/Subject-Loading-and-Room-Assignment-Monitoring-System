@@ -24,7 +24,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         {
             public string Time { get; set; }
             public string Subject { get; set; }
-            public string Section { get; set; }
+            public string SubjectCode { get; set; }
             public string Faculty { get; set; }
             public string Room { get; set; }
             public string Status { get; set; }
@@ -211,22 +211,20 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             int semID, int profileID, string flFilter)
         {
             string query =
-                "SELECT ts.start_time, ts.end_time, " +
-                "       CONCAT(so.subject_code, ' - ', s.title) AS subject_name, " +
-                "       CONCAT(sec.program, ' - Year ', sec.year_level, ' - ', sec.section_name) AS section_name, " +
-                "       CONCAT(u.first_name, ' ', u.last_name) AS faculty_name, " +
+                "SELECT m.start_time, m.end_time, " +
+                "       s.title AS subject_name, so.subject_code AS subject_code, " +
+                "       COALESCE(CONCAT(u.first_name, ' ', u.last_name), 'Faculty not assigned') AS faculty_name, " +
                 "       r.room_number " +
-                "FROM schedule sc " +
-                "INNER JOIN time_slot ts ON ts.slotID = sc.slotID " +
-                "INNER JOIN section sec ON sec.sectionID = sc.sectionID " +
-                "INNER JOIN room r ON r.roomID = sc.roomID " +
-                "INNER JOIN faculty_load fl ON fl.loadID = sc.loadID " +
-                "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
+                "FROM offering_meeting m " +
+                "INNER JOIN subject_offer so ON so.offerID = m.offerID " +
                 "INNER JOIN subject s ON s.subjectID = so.subjectID " +
-                "INNER JOIN user_profile up ON up.userProfileID = fl.userProfileID " +
-                "INNER JOIN `user` u ON u.userID = up.userID " +
-                "WHERE so.semID = @t AND ts.day_of_week = @day" + flFilter + " " +
-                "ORDER BY ts.start_time, r.room_number;";
+                "INNER JOIN room r ON r.roomID = m.roomID " +
+                "LEFT JOIN schedule sc ON sc.meetingID = m.meetingID " +
+                "LEFT JOIN faculty_load fl ON fl.loadID = sc.loadID " +
+                "LEFT JOIN user_profile up ON up.userProfileID = fl.userProfileID " +
+                "LEFT JOIN `user` u ON u.userID = up.userID " +
+                "WHERE so.semID = @t AND m.day_of_week = @day" + flFilter + " " +
+                "ORDER BY m.start_time, r.room_number;";
 
             string today = DateTime.Now.DayOfWeek.ToString();
             TimeSpan now = DateTime.Now.TimeOfDay;
@@ -249,7 +247,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     {
                         Time = FormatTime(start) + " - " + FormatTime(end),
                         Subject = r["subject_name"].ToString(),
-                        Section = r["section_name"].ToString(),
+                        SubjectCode = r["subject_code"].ToString(),
                         Faculty = r["faculty_name"].ToString(),
                         Room = r["room_number"].ToString()
                     });
