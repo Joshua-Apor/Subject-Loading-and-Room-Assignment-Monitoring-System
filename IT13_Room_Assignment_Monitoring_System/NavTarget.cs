@@ -12,7 +12,8 @@
         FacultyLoading,
         Rooms,
         Schedules,
+        SemHistory,
         Reports,
-        Users
+        Users,
     }
 }

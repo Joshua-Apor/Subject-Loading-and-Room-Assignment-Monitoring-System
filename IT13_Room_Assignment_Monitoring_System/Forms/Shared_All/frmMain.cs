@@ -74,6 +74,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 case NavTarget.Rooms: return btnNavRooms;
                 case NavTarget.Schedules: return btnNavSchedules;
                 case NavTarget.Reports: return btnNavReports;
+                case NavTarget.SemHistory: return btnNavSemesterHistory;
                 default: return btnNavUsers;
             }
         }
@@ -172,6 +173,12 @@ namespace IT13_Room_Assignment_Monitoring_System
                     view = new frmUsers();
                     break;
 
+                case NavTarget.SemHistory:
+                    title = "User Management";
+                    subtitle = "Manage Admin, Registrar, and Faculty system accounts";
+                    view = new frmSemHistory();
+                    break;
+
                 default:
                     title = "Dashboard";
                     subtitle = SessionManager.IsFaculty()
@@ -232,13 +239,17 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void btnNavFaculty_Click(object sender, EventArgs e) { NavigateTo(NavTarget.FacultyLoading); }
         private void btnNavRooms_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Rooms); }
         private void btnNavSchedules_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Schedules); }
+        private void btnNavSemesterHistory_Click(object sender, EventArgs e) { NavigateTo(NavTarget.SemHistory); }
         private void btnNavReports_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Reports); }
         private void btnNavUsers_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Users); }
+
 
         private void lnkSignOut_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             SessionManager.Logout();
             Application.Restart();
         }
+
+        
     }
 }

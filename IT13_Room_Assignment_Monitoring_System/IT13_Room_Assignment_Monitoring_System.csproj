@@ -107,6 +107,18 @@
     <Compile Include="DBConnection\Helpers\PasswordHasher.cs" />
     <Compile Include="DBConnection\Helpers\PlaceholderHelper.cs" />
     <Compile Include="DBConnection\Helpers\SessionManager.cs" />
+    <Compile Include="Forms\Shared_All\frmSemHistory.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Shared_All\frmSemHistory.Designer.cs">
+      <DependentUpon>frmSemHistory.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Shared_All\ucSemester_year.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Shared_All\ucSemester_year.Designer.cs">
+      <DependentUpon>ucSemester_year.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\Shared_AdminRegistrar\frmSubjectOfferings.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -197,6 +209,12 @@
       <DependentUpon>frmUsers.cs</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="Forms\Shared_All\frmSemHistory.resx">
+      <DependentUpon>frmSemHistory.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Shared_All\ucSemester_year.resx">
+      <DependentUpon>ucSemester_year.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\Shared_All\frmLogin.resx">
       <DependentUpon>frmLogin.cs</DependentUpon>
     </EmbeddedResource>
