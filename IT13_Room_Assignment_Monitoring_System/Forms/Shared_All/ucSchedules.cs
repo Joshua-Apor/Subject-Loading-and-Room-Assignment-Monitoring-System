@@ -125,7 +125,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
                 lblScheduleSemester.Text = label;
                 lblScheduleSemester.ForeColor = Color.FromArgb(180, 83, 9);
-                lblArchiveBanner.Text = $"Viewing Old Semester ({label}) — Displaying historical class schedules.";
+                lblArchiveBanner.Text = $"Viewing Old Semester ({label}) - Displaying historical class schedules.";
                 pnlArchiveBannerHost.Visible = true;
                 LoadScheduleRows();
                 return;
@@ -242,77 +242,56 @@ namespace IT13_Room_Assignment_Monitoring_System
                 }
             }
         }
-
         private void btnNewSched_Click(object sender, EventArgs e)
         {
             if (SessionManager.IsViewingHistoricalSemester)
             {
-                MessageBox.Show("You are viewing an archived semester. Switch back to the current semester to create schedules.",
+                MessageBox.Show("You are viewing an archived semester. Switch back to the current semester to assign faculty.",
                     "Archived Semester", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-
             if (_semID <= 0)
             {
-                using (var semesterDialog = new SampleEntryDialog("Create Academic Semester", new[]
-                {
-                    ("School Year", "", (string[])null),
-                    ("Semester", "1st Semester", new[] { "1st Semester", "2nd Semester", "Summer" })
-                }))
-                {
-                    if (semesterDialog.ShowDialog(this) != DialogResult.OK) return;
-                    if (_offerings.AddAcademicSemester(semesterDialog.Values["School Year"], semesterDialog.Values["Semester"]))
-                    {
-                        LoadActiveSemester();
-                        ResetFiltersAndReload();
-                    }
-                }
+                MessageBox.Show("Configure an available academic semester first.",
+                    "No Academic Semester", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             var faculty = _faculty.GetFacultyMembers();
             var offerings = _faculty.GetAvailableOfferings(_semID);
-            var rooms = _faculty.GetAvailableRooms();
-            var slots = _faculty.GetOfferingMeetings();
-            if (faculty.Count == 0 || offerings.Count == 0 || rooms.Count == 0 || slots.Count == 0)
+            if (faculty.Count == 0 || offerings.Count == 0)
             {
-                MessageBox.Show("Configure faculty, subject offerings, available rooms, and time slots first.",
+                MessageBox.Show("Configure faculty and unassigned subject offerings first.",
                     "Missing Records", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             string[] facultyOptions = faculty.ConvertAll(x => x.DisplayName).ToArray();
             string[] offeringOptions = offerings.ConvertAll(x => x.DisplayName).ToArray();
-            string[] roomOptions = rooms.ConvertAll(x => x.DisplayName).ToArray();
-            string[] slotOptions = slots.ConvertAll(x => x.DisplayName).ToArray();
-
-            using (var dlg = new SampleEntryDialog("Create Schedule for a Subject Offering", new[]
+            using (var dlg = new SampleEntryDialog("Assign Faculty to Subject Offering", new[]
             {
                 ("Faculty", facultyOptions[0], facultyOptions),
-                ("Subject", offeringOptions[0], offeringOptions),
-                ("Room", roomOptions[0], roomOptions),
-                ("Day / Time", slotOptions[0], slotOptions),
-                ("Component", "Lecture", new[] { "Lecture", "Laboratory" })
+                ("Subject Offering", offeringOptions[0], offeringOptions)
             }))
             {
                 if (dlg.ShowDialog() != DialogResult.OK) return;
-                var f = faculty.Find(x => x.DisplayName == dlg.Values["Faculty"]);
-                var o = offerings.Find(x => x.DisplayName == dlg.Values["Subject"]);
-                var room = rooms.Find(x => x.DisplayName == dlg.Values["Room"]);
-                var slot = slots.Find(x => x.DisplayName == dlg.Values["Day / Time"]);
-                if (f == null || o == null || room == null || slot == null)
+                var selectedFaculty = faculty.Find(x => x.DisplayName == dlg.Values["Faculty"]);
+                var selectedOffering = offerings.Find(x => x.DisplayName == dlg.Values["Subject Offering"]);
+                if (selectedFaculty == null || selectedOffering == null)
                 {
-                    MessageBox.Show("Select valid schedule details.", "Invalid Schedule", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Select a valid faculty member and subject offering.",
+                        "Invalid Assignment", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                if (_faculty.AssignFaculty(f.UserProfileID, o.OfferID, room.RoomID, slot.MeetingID, dlg.Values["Component"]))
+
+                if (_faculty.AssignFacultyToOffering(selectedFaculty.UserProfileID, selectedOffering.OfferID))
                 {
                     ResetFiltersAndReload();
-                    MessageBox.Show("Schedule created successfully.", "Schedule Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Faculty assigned to all meetings for this offering.",
+                        "Assignment Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }
-
         private void ResetFiltersAndReload()
         {
             if (cmbSubjectCodeFilter.Items.Count > 0) cmbSubjectCodeFilter.SelectedIndex = 0;

@@ -45,6 +45,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         s.description,
                         s.lecture_unit,
                         s.lab_unit,
+                        s.subject_category,
                         COALESCE((
                             SELECT CASE
                                 WHEN COUNT(*) > 5 THEN CONCAT(COUNT(*), ' programs selected')
@@ -54,7 +55,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             INNER JOIN program p ON p.programID = sp.programID
                             WHERE sp.subjectID = s.subjectID
                         ), s.program) AS program,
-                        CASE WHEN s.is_mix = 1 THEN 'Mix' ELSE d.department_name END AS department_name,
+                        d.department_name,
                         s.is_mix
                     FROM subject s
                     INNER JOIN department d
@@ -78,6 +79,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                                 Description = reader["description"] == DBNull.Value ? string.Empty : reader["description"].ToString(),
                                 LectureUnit = Convert.ToInt32(reader["lecture_unit"]),
                                 LabUnit = Convert.ToInt32(reader["lab_unit"]),
+                                Category = reader["subject_category"].ToString(),
                                 Program = reader["program"].ToString(),
                                 DepartmentName = reader["department_name"].ToString(),
                                 IsMix = Convert.ToBoolean(reader["is_mix"])
@@ -136,7 +138,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             const string query = @"
                 SELECT COUNT(*)
                 FROM department
-                WHERE departmentID = @departmentID AND department_code = 'MIX';";
+                WHERE departmentID = @departmentID
+                  AND department_code IN ('MIX', 'PATHFIT', 'NSTP');";
 
             using (MySqlCommand cmd = new MySqlCommand(query, conn, transaction))
             {
@@ -147,16 +150,17 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
         public bool AddSubject(Subject subject, List<int> programIDs)
         {
-            if (!HasValidUnitTotal(subject) || programIDs == null || programIDs.Count == 0)
+            if (!HasValidUnitTotal(subject) || programIDs == null || programIDs.Count == 0 ||
+                string.IsNullOrWhiteSpace(subject.Category))
                 return false;
 
             using (MySqlConnection conn = GetConnection())
             {
                 string query = @"
                     INSERT INTO subject
-                    (departmentID, title, description, lecture_unit, lab_unit, program, is_mix)
+                    (departmentID, title, description, lecture_unit, lab_unit, program, is_mix, subject_category)
                     VALUES
-                    (@departmentID, @title, @description, @lectureUnit, @labUnit, @program, @isMix);";
+                    (@departmentID, @title, @description, @lectureUnit, @labUnit, @program, @isMix, @category);";
 
                 try
                 {
@@ -185,6 +189,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             cmd.Parameters.AddWithValue("@labUnit", subject.LabUnit);
                             cmd.Parameters.AddWithValue("@program", subject.Program.Trim());
                             cmd.Parameters.AddWithValue("@isMix", subject.IsMix);
+                            cmd.Parameters.AddWithValue("@category", subject.Category.Trim());
 
                             if (cmd.ExecuteNonQuery() <= 0)
                                 return false;
@@ -228,7 +233,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
         public bool UpdateSubject(Subject subject)
         {
-            if (!HasValidUnitTotal(subject))
+            if (!HasValidUnitTotal(subject) || string.IsNullOrWhiteSpace(subject.Category))
                 return false;
 
             using (MySqlConnection conn = GetConnection())
@@ -241,7 +246,9 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         description = @description,
                         lecture_unit = @lectureUnit,
                         lab_unit = @labUnit,
-                        program = @program
+                        program = @program,
+                        is_mix = @isMix,
+                        subject_category = @category
                     WHERE subjectID = @subjectID;";
 
                 try
@@ -256,6 +263,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         cmd.Parameters.AddWithValue("@lectureUnit", subject.LectureUnit);
                         cmd.Parameters.AddWithValue("@labUnit", subject.LabUnit);
                         cmd.Parameters.AddWithValue("@program", subject.Program.Trim());
+                        cmd.Parameters.AddWithValue("@isMix", subject.IsMix);
+                        cmd.Parameters.AddWithValue("@category", subject.Category.Trim());
                         cmd.Parameters.AddWithValue("@subjectID", subject.SubjectID);
 
                         return cmd.ExecuteNonQuery() > 0;
@@ -366,7 +375,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 }
                 catch (Exception ex)
                 {
-                    ShowDbWarning("loading the Mix department", ex);
+                    ShowDbWarning("loading the Common Courses department", ex);
                     return 0;
                 }
             }

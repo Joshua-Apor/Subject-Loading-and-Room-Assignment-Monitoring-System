@@ -31,6 +31,19 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             public string Semester { get; set; }
             public string Room { get; set; }
             public string Time { get; set; }
+            public string LectureTime { get; set; }
+            public string LectureRoom { get; set; }
+            public string LectureDays { get; set; }
+            public string LaboratoryTime { get; set; }
+            public string LaboratoryRoom { get; set; }
+            public string LaboratoryDays { get; set; }
+            public string Faculty { get; set; }
+            public string Description { get; set; }
+            public string Department { get; set; }
+            public string Category { get; set; }
+            public string Program { get; set; }
+            public int LectureUnit { get; set; }
+            public int LabUnit { get; set; }
         }
 
         public List<AcademicSemester> GetAvailableSemesters()
@@ -166,23 +179,55 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         so.semID,
                         so.subject_code,
                         s.title,
+                        s.description,
+                        s.lecture_unit,
+                        s.lab_unit,
+                        d.department_name,
+                        s.subject_category,
+                        s.program,
                         at.school_year,
                         at.semester,
                         GROUP_CONCAT(DISTINCT CONCAT(m.component_type, ': ', r.room_number, ' - ', r.room_type)
                             ORDER BY m.component_type SEPARATOR ' / ') AS room_name,
+                        GROUP_CONCAT(DISTINCT CONCAT(u.first_name, ' ', u.last_name)
+                            ORDER BY u.last_name, u.first_name SEPARATOR ', ') AS faculty_names,
                         GROUP_CONCAT(DISTINCT CONCAT(m.day_of_week, ' ',
                             TIME_FORMAT(m.start_time, '%h:%i %p'), ' - ',
                             TIME_FORMAT(m.end_time, '%h:%i %p'))
                             ORDER BY FIELD(m.day_of_week, 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'),
-                            m.start_time SEPARATOR ', ') AS meeting_times
+                            m.start_time SEPARATOR ', ') AS meeting_times,
+                        GROUP_CONCAT(DISTINCT CASE WHEN m.component_type = 'Lecture'
+                            THEN CONCAT(TIME_FORMAT(m.start_time, '%h:%i %p'), ' - ', TIME_FORMAT(m.end_time, '%h:%i %p')) END
+                            ORDER BY m.start_time SEPARATOR ', ') AS lecture_times,
+                        GROUP_CONCAT(DISTINCT CASE WHEN m.component_type = 'Lecture'
+                            THEN CONCAT(r.room_number, ' - ', r.room_type) END
+                            ORDER BY r.room_number SEPARATOR ', ') AS lecture_rooms,
+                        GROUP_CONCAT(DISTINCT CASE WHEN m.component_type = 'Lecture' THEN m.day_of_week END
+                            ORDER BY FIELD(m.day_of_week, 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')
+                            SEPARATOR ', ') AS lecture_days,
+                        GROUP_CONCAT(DISTINCT CASE WHEN m.component_type = 'Laboratory'
+                            THEN CONCAT(TIME_FORMAT(m.start_time, '%h:%i %p'), ' - ', TIME_FORMAT(m.end_time, '%h:%i %p')) END
+                            ORDER BY m.start_time SEPARATOR ', ') AS laboratory_times,
+                        GROUP_CONCAT(DISTINCT CASE WHEN m.component_type = 'Laboratory'
+                            THEN CONCAT(r.room_number, ' - ', r.room_type) END
+                            ORDER BY r.room_number SEPARATOR ', ') AS laboratory_rooms,
+                        GROUP_CONCAT(DISTINCT CASE WHEN m.component_type = 'Laboratory' THEN m.day_of_week END
+                            ORDER BY FIELD(m.day_of_week, 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')
+                            SEPARATOR ', ') AS laboratory_days
                     FROM subject_offer so
                     INNER JOIN subject s ON so.subjectID = s.subjectID
                     INNER JOIN acad_sem at ON so.semID = at.semID
+                    INNER JOIN department d ON d.departmentID = s.departmentID
                     LEFT JOIN offering_meeting m ON m.offerID = so.offerID
                     LEFT JOIN room r ON r.roomID = m.roomID
+                    LEFT JOIN faculty_load fl ON fl.offerID = so.offerID
+                    LEFT JOIN user_profile up ON up.userProfileID = fl.userProfileID
+                    LEFT JOIN `user` u ON u.userID = up.userID
                     WHERE so.semID = @semID
                     GROUP BY so.offerID, so.subjectID, so.semID, so.subject_code,
-                        s.title, at.school_year, at.semester
+                        s.title, s.description, s.lecture_unit, s.lab_unit, d.department_name,
+                        s.subject_category, s.is_mix,
+                        s.program, at.school_year, at.semester
                     ORDER BY so.subject_code;";
 
                 try
@@ -204,10 +249,23 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                                     SemID = Convert.ToInt32(reader["semID"]),
                                     SubjectCode = reader["subject_code"].ToString(),
                                     SubjectTitle = reader["title"].ToString(),
+                                    Description = reader["description"] == DBNull.Value ? "" : reader["description"].ToString(),
+                                    LectureUnit = Convert.ToInt32(reader["lecture_unit"]),
+                                    LabUnit = Convert.ToInt32(reader["lab_unit"]),
+                                    Department = reader["department_name"].ToString(),
+                                    Category = reader["subject_category"].ToString(),
+                                    Program = reader["program"].ToString(),
+                                    Faculty = reader["faculty_names"] == DBNull.Value ? "" : reader["faculty_names"].ToString(),
                                     SchoolYear = reader["school_year"].ToString(),
                                     Semester = reader["semester"].ToString(),
                                     Room = reader["room_name"] == DBNull.Value ? "" : reader["room_name"].ToString(),
-                                    Time = reader["meeting_times"] == DBNull.Value ? "" : reader["meeting_times"].ToString()
+                                    Time = reader["meeting_times"] == DBNull.Value ? "" : reader["meeting_times"].ToString(),
+                                    LectureTime = reader["lecture_times"] == DBNull.Value ? "" : reader["lecture_times"].ToString(),
+                                    LectureRoom = reader["lecture_rooms"] == DBNull.Value ? "" : reader["lecture_rooms"].ToString(),
+                                    LectureDays = reader["lecture_days"] == DBNull.Value ? "" : reader["lecture_days"].ToString(),
+                                    LaboratoryTime = reader["laboratory_times"] == DBNull.Value ? "" : reader["laboratory_times"].ToString(),
+                                    LaboratoryRoom = reader["laboratory_rooms"] == DBNull.Value ? "" : reader["laboratory_rooms"].ToString(),
+                                    LaboratoryDays = reader["laboratory_days"] == DBNull.Value ? "" : reader["laboratory_days"].ToString()
                                 });
                             }
                         }
@@ -329,20 +387,6 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         if ((request.HasLecture && string.IsNullOrWhiteSpace(request.LectureRoomType)) ||
                             (request.HasLaboratory && string.IsNullOrWhiteSpace(request.LaboratoryRoomType)))
                             throw new Exception("Choose a room type for each subject component.");
-                        using (MySqlCommand checkCmd = new MySqlCommand(@"SELECT COUNT(*)
-                            FROM subject_offer WHERE subjectID=@subjectID AND semID=@semID", conn, transaction))
-                        {
-                            checkCmd.Parameters.AddWithValue("@subjectID", request.SubjectID);
-                            checkCmd.Parameters.AddWithValue("@semID", semID);
-                            if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
-                            {
-                                MessageBox.Show("One or more selected subjects are already offered for this semester.",
-                                    "Duplicate Offering", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                                transaction.Rollback();
-                                return false;
-                            }
-                        }
-
                         int nextCode;
                         using (MySqlCommand codeCmd = new MySqlCommand(@"SELECT COALESCE(MAX(subject_code), 0) + 1
                             FROM subject_offer WHERE semID=@semID", conn, transaction))

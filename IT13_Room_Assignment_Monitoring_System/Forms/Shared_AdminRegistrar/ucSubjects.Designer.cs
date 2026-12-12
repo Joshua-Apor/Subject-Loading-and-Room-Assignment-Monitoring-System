@@ -18,6 +18,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colComp;
         private System.Windows.Forms.DataGridViewTextBoxColumn colProg;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDept;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCategory;
 
         protected override void Dispose(bool disposing)
         {
@@ -38,6 +39,7 @@
             this.colComp = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colProg = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDept = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCategory = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.cardMain = new System.Windows.Forms.Panel();
             this.pnlToolbar = new System.Windows.Forms.Panel();
             this.flowButtons = new System.Windows.Forms.FlowLayoutPanel();
@@ -79,7 +81,8 @@
             this.colUnits,
             this.colComp,
             this.colProg,
-            this.colDept});
+            this.colDept,
+            this.colCategory});
             dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle8.BackColor = System.Drawing.Color.White;
             dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 9.5F);
@@ -147,6 +150,13 @@
             this.colDept.MinimumWidth = 8;
             this.colDept.Name = "colDept";
             this.colDept.ReadOnly = true;
+            //
+            // colCategory
+            //
+            this.colCategory.HeaderText = "Category";
+            this.colCategory.MinimumWidth = 8;
+            this.colCategory.Name = "colCategory";
+            this.colCategory.ReadOnly = true;
             // 
             // cardMain
             // 

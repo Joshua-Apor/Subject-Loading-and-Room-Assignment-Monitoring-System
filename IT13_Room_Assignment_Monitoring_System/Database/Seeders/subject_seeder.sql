@@ -1,10 +1,10 @@
 USE db_subject_loading;
 
--- Requires the program seeder, subject_program migration, and create_mix_department.sql on existing databases.
+-- Requires the program seeder, subject_program migration, and subject categories migration on existing databases.
 -- Units in the source list are preserved. Unspecified courses default to 3 Lec / 0 Lab;
 -- practical and lab-oriented course names use 2 Lec / 1 Lab.
 -- This curated seed set contains 100 distinct subjects across shared, college, and basic education courses.
--- Mix subjects use the dedicated MIX department row; subject_program stores their selected programs.
+-- Common Courses use the dedicated MIX department row; subject_program stores selected programs.
 -- Re-running this seeder does not duplicate subjects or subject-program links.
 
 DROP TEMPORARY TABLE IF EXISTS tmp_subject_seed;
@@ -30,12 +30,12 @@ VALUES
 ('GE 7', 'Science, Technology, and Society', 3, 0, 'MIX', NULL, 1),
 ('GE 8', 'Ethics', 3, 0, 'MIX', NULL, 1),
 ('GE 9', 'The Life and Works of Rizal', 3, 0, 'MIX', NULL, 1),
-('PATHFit 1', 'Movement Competency Training', 2, 0, 'MIX', NULL, 1),
-('PATHFit 2', 'Exercise-Based Fitness Activities', 2, 0, 'MIX', NULL, 1),
-('PATHFit 3', 'Dance, Sports, Martial Arts, Group Exercise', 2, 0, 'MIX', NULL, 1),
-('PATHFit 4', 'Outdoor and Adventure Activities', 2, 0, 'MIX', NULL, 1),
-('NSTP 1', 'National Service Training Program 1', 3, 0, 'MIX', NULL, 1),
-('NSTP 2', 'National Service Training Program 2', 3, 0, 'MIX', NULL, 1),
+('PATHFit 1', 'Movement Competency Training', 2, 0, 'PATHFIT', NULL, 1),
+('PATHFit 2', 'Exercise-Based Fitness Activities', 2, 0, 'PATHFIT', NULL, 1),
+('PATHFit 3', 'Dance, Sports, Martial Arts, Group Exercise', 2, 0, 'PATHFIT', NULL, 1),
+('PATHFit 4', 'Outdoor and Adventure Activities', 2, 0, 'PATHFIT', NULL, 1),
+('NSTP 1', 'National Service Training Program 1', 3, 0, 'NSTP', NULL, 1),
+('NSTP 2', 'National Service Training Program 2', 3, 0, 'NSTP', NULL, 1),
 ('ACC 101', 'Financial Accounting and Reporting', 3, 0, 'CAE', 'BSA', 0),
 ('ACC 101', 'Financial Accounting and Reporting', 3, 0, 'CAE', 'BSAIS', 0),
 ('ACC 101', 'Financial Accounting and Reporting', 3, 0, 'CAE', 'BSMA', 0),
@@ -189,14 +189,28 @@ DROP TEMPORARY TABLE IF EXISTS tmp_subject_records;
 CREATE TEMPORARY TABLE tmp_subject_records AS
 SELECT d.departmentID, s.subject_title, s.description, s.lecture_unit, s.lab_unit,
     COALESCE(MIN(s.program_title), 'All College Programs') AS legacy_program,
-    s.is_mix
+    s.is_mix,
+    CASE
+        WHEN s.is_mix = 0 THEN 'Program Subject'
+        WHEN s.subject_title LIKE 'GE %' THEN 'General Education'
+        WHEN s.subject_title LIKE 'PATHFit%' THEN 'PATHFit'
+        WHEN s.subject_title LIKE 'NSTP%' THEN 'NSTP'
+        ELSE 'Minor'
+    END AS subject_category
 FROM tmp_subject_seed s
 INNER JOIN department d ON d.department_code = s.department_code
 GROUP BY d.departmentID, s.subject_title, s.description, s.lecture_unit, s.lab_unit, s.is_mix;
 
-INSERT INTO subject (departmentID, title, description, lecture_unit, lab_unit, program, is_mix)
+UPDATE subject existing
+INNER JOIN tmp_subject_records s ON existing.departmentID = s.departmentID
+    AND existing.title = s.subject_title AND existing.description = s.description
+    AND existing.lecture_unit = s.lecture_unit AND existing.lab_unit = s.lab_unit
+    AND existing.is_mix = s.is_mix
+SET existing.subject_category = s.subject_category;
+
+INSERT INTO subject (departmentID, title, description, lecture_unit, lab_unit, program, is_mix, subject_category)
 SELECT s.departmentID, s.subject_title, s.description, s.lecture_unit, s.lab_unit,
-    s.legacy_program, s.is_mix
+    s.legacy_program, s.is_mix, s.subject_category
 FROM tmp_subject_records s
 WHERE NOT EXISTS (
     SELECT 1 FROM subject existing

@@ -12,6 +12,7 @@ namespace IT13_Room_Assignment_Monitoring_System.Models.Subject
         public int LectureUnit { get; set; }
         public int LabUnit { get; set; }
         public string Program { get; set; }
+        public string Category { get; set; }
         public string DepartmentName { get; set; }
         public bool IsMix { get; set; }
 

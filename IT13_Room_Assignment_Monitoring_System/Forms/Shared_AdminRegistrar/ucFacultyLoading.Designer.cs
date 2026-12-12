@@ -6,7 +6,7 @@
             private System.Windows.Forms.Panel cardMain;
             private System.Windows.Forms.Panel pnlToolbar;
             private System.Windows.Forms.Label lblInfo;
-            private System.Windows.Forms.Button btnAssign;
+            private System.Windows.Forms.Button btnAssignSubject;
             private System.Windows.Forms.DataGridView dgvFacultyLoad;
             private System.Windows.Forms.DataGridViewTextBoxColumn colFaculty;
             private System.Windows.Forms.DataGridViewTextBoxColumn colDept;
@@ -36,7 +36,7 @@
                 this.cardMain = new System.Windows.Forms.Panel();
                 this.pnlToolbar = new System.Windows.Forms.Panel();
                 this.lblInfo = new System.Windows.Forms.Label();
-                this.btnAssign = new System.Windows.Forms.Button();
+                this.btnAssignSubject = new System.Windows.Forms.Button();
                 ((System.ComponentModel.ISupportInitialize)(this.dgvFacultyLoad)).BeginInit();
                 this.cardMain.SuspendLayout();
                 this.pnlToolbar.SuspendLayout();
@@ -58,21 +58,21 @@
                 this.lblInfo.Location = new System.Drawing.Point(0, 8);
                 this.lblInfo.Text = "Faculty Teaching Load Summary (Standard Regular Load: 18 Units)";
 
-                this.btnAssign.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-                this.btnAssign.BackColor = System.Drawing.Color.FromArgb(22, 101, 69);
-                this.btnAssign.Cursor = System.Windows.Forms.Cursors.Hand;
-                this.btnAssign.FlatAppearance.BorderSize = 0;
-                this.btnAssign.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-                this.btnAssign.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-                this.btnAssign.ForeColor = System.Drawing.Color.White;
-                this.btnAssign.Location = new System.Drawing.Point(840, 4);
-                this.btnAssign.Name = "btnAssign";
-                this.btnAssign.Size = new System.Drawing.Size(145, 34);
-                this.btnAssign.Text = "+ Assign Load";
-                this.btnAssign.UseVisualStyleBackColor = false;
-                this.btnAssign.Click += new System.EventHandler(this.btnAssign_Click);
+                this.btnAssignSubject.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+                this.btnAssignSubject.BackColor = System.Drawing.Color.FromArgb(22, 101, 69);
+                this.btnAssignSubject.Cursor = System.Windows.Forms.Cursors.Hand;
+                this.btnAssignSubject.FlatAppearance.BorderSize = 0;
+                this.btnAssignSubject.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+                this.btnAssignSubject.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+                this.btnAssignSubject.ForeColor = System.Drawing.Color.White;
+                this.btnAssignSubject.Location = new System.Drawing.Point(840, 4);
+                this.btnAssignSubject.Name = "btnAssignSubject";
+                this.btnAssignSubject.Size = new System.Drawing.Size(145, 34);
+                this.btnAssignSubject.Text = "Assign Subject";
+                this.btnAssignSubject.UseVisualStyleBackColor = false;
+                this.btnAssignSubject.Click += new System.EventHandler(this.btnAssignSubject_Click);
 
-                this.pnlToolbar.Controls.Add(this.btnAssign);
+                this.pnlToolbar.Controls.Add(this.btnAssignSubject);
                 this.pnlToolbar.Controls.Add(this.lblInfo);
 
                 this.dgvFacultyLoad.AllowUserToAddRows = false;
