@@ -11,13 +11,16 @@
         private System.Windows.Forms.Panel pnlSidebarFooter;
         private System.Windows.Forms.Label lblUserInfo;
         private System.Windows.Forms.LinkLabel lnkSignOut;
+        private System.Windows.Forms.LinkLabel lnkProfile;
         private System.Windows.Forms.Button btnNavDashboard;
         private System.Windows.Forms.Button btnNavSubjects;
+        private System.Windows.Forms.Button btnNavSubjectOfferings;
         private System.Windows.Forms.Button btnNavFaculty;
         private System.Windows.Forms.Button btnNavRooms;
         private System.Windows.Forms.Button btnNavSchedules;
         private System.Windows.Forms.Button btnNavReports;
         private System.Windows.Forms.Button btnNavUsers;
+        private System.Windows.Forms.Button btnNavSemesterHistory;
         private System.Windows.Forms.Panel pnlTopBar;
         private System.Windows.Forms.Label lblPageTitle;
         private System.Windows.Forms.Label lblPageSub;
@@ -33,6 +36,7 @@
         private void InitializeComponent()
         {
             this.pnlSidebar = new System.Windows.Forms.Panel();
+            this.btnNavSemesterHistory = new System.Windows.Forms.Button();
             this.btnNavSubjectOfferings = new System.Windows.Forms.Button();
             this.btnNavUsers = new System.Windows.Forms.Button();
             this.btnNavReports = new System.Windows.Forms.Button();
@@ -42,6 +46,7 @@
             this.btnNavSubjects = new System.Windows.Forms.Button();
             this.btnNavDashboard = new System.Windows.Forms.Button();
             this.pnlSidebarFooter = new System.Windows.Forms.Panel();
+            this.lnkProfile = new System.Windows.Forms.LinkLabel();
             this.lnkSignOut = new System.Windows.Forms.LinkLabel();
             this.lblUserInfo = new System.Windows.Forms.Label();
             this.pnlBrandBox = new System.Windows.Forms.Panel();
@@ -53,7 +58,6 @@
             this.lblPageSub = new System.Windows.Forms.Label();
             this.lblPageTitle = new System.Windows.Forms.Label();
             this.pnlContentHost = new System.Windows.Forms.Panel();
-            this.btnNavSemesterHistory = new System.Windows.Forms.Button();
             this.pnlSidebar.SuspendLayout();
             this.pnlSidebarFooter.SuspendLayout();
             this.pnlBrandBox.SuspendLayout();
@@ -82,6 +86,26 @@
             this.pnlSidebar.Size = new System.Drawing.Size(327, 953);
             this.pnlSidebar.TabIndex = 2;
             // 
+            // btnNavSemesterHistory
+            // 
+            this.btnNavSemesterHistory.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
+            this.btnNavSemesterHistory.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavSemesterHistory.FlatAppearance.BorderSize = 0;
+            this.btnNavSemesterHistory.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(126)))), ((int)(((byte)(87)))));
+            this.btnNavSemesterHistory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavSemesterHistory.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnNavSemesterHistory.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
+            this.btnNavSemesterHistory.Location = new System.Drawing.Point(19, 615);
+            this.btnNavSemesterHistory.Margin = new System.Windows.Forms.Padding(4);
+            this.btnNavSemesterHistory.Name = "btnNavSemesterHistory";
+            this.btnNavSemesterHistory.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
+            this.btnNavSemesterHistory.Size = new System.Drawing.Size(293, 54);
+            this.btnNavSemesterHistory.TabIndex = 10;
+            this.btnNavSemesterHistory.Text = "  Semester History";
+            this.btnNavSemesterHistory.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnNavSemesterHistory.UseVisualStyleBackColor = false;
+            this.btnNavSemesterHistory.Click += new System.EventHandler(this.btnNavSemesterHistory_Click);
+            // 
             // btnNavSubjectOfferings
             // 
             this.btnNavSubjectOfferings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
@@ -97,7 +121,7 @@
             this.btnNavSubjectOfferings.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
             this.btnNavSubjectOfferings.Size = new System.Drawing.Size(293, 54);
             this.btnNavSubjectOfferings.TabIndex = 9;
-            this.btnNavSubjectOfferings.Text = " Subject Offerings";
+            this.btnNavSubjectOfferings.Text = "  Subject Offerings";
             this.btnNavSubjectOfferings.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavSubjectOfferings.UseVisualStyleBackColor = false;
             this.btnNavSubjectOfferings.Click += new System.EventHandler(this.btnNavSubjectOfferings_Click);
@@ -245,6 +269,7 @@
             // pnlSidebarFooter
             // 
             this.pnlSidebarFooter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(12)))), ((int)(((byte)(48)))), ((int)(((byte)(35)))));
+            this.pnlSidebarFooter.Controls.Add(this.lnkProfile);
             this.pnlSidebarFooter.Controls.Add(this.lnkSignOut);
             this.pnlSidebarFooter.Controls.Add(this.lblUserInfo);
             this.pnlSidebarFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -254,11 +279,29 @@
             this.pnlSidebarFooter.Size = new System.Drawing.Size(327, 101);
             this.pnlSidebarFooter.TabIndex = 7;
             // 
+            // lnkProfile
+            // 
+            this.lnkProfile.ActiveLinkColor = System.Drawing.Color.White;
+            this.lnkProfile.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lnkProfile.AutoSize = true;
+            this.lnkProfile.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lnkProfile.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.lnkProfile.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
+            this.lnkProfile.Location = new System.Drawing.Point(210, 64);
+            this.lnkProfile.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lnkProfile.Name = "lnkProfile";
+            this.lnkProfile.Size = new System.Drawing.Size(103, 21);
+            this.lnkProfile.TabIndex = 2;
+            this.lnkProfile.TabStop = true;
+            this.lnkProfile.Text = "View Profile";
+            this.lnkProfile.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkProfile_LinkClicked);
+            // 
             // lnkSignOut
             // 
             this.lnkSignOut.ActiveLinkColor = System.Drawing.Color.White;
             this.lnkSignOut.AutoSize = true;
             this.lnkSignOut.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lnkSignOut.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
             this.lnkSignOut.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
             this.lnkSignOut.Location = new System.Drawing.Point(21, 64);
             this.lnkSignOut.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -392,26 +435,6 @@
             this.pnlContentHost.Size = new System.Drawing.Size(1597, 859);
             this.pnlContentHost.TabIndex = 0;
             // 
-            // btnNavSemesterHistory
-            // 
-            this.btnNavSemesterHistory.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
-            this.btnNavSemesterHistory.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnNavSemesterHistory.FlatAppearance.BorderSize = 0;
-            this.btnNavSemesterHistory.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(126)))), ((int)(((byte)(87)))));
-            this.btnNavSemesterHistory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnNavSemesterHistory.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnNavSemesterHistory.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
-            this.btnNavSemesterHistory.Location = new System.Drawing.Point(25, 663);
-            this.btnNavSemesterHistory.Margin = new System.Windows.Forms.Padding(4);
-            this.btnNavSemesterHistory.Name = "btnNavSemesterHistory";
-            this.btnNavSemesterHistory.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
-            this.btnNavSemesterHistory.Size = new System.Drawing.Size(293, 54);
-            this.btnNavSemesterHistory.TabIndex = 10;
-            this.btnNavSemesterHistory.Text = "Semester History";
-            this.btnNavSemesterHistory.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnNavSemesterHistory.UseVisualStyleBackColor = false;
-            this.btnNavSemesterHistory.Click += new System.EventHandler(this.btnNavSemesterHistory_Click);
-            // 
             // frmMain
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -435,10 +458,6 @@
             this.pnlTopBar.ResumeLayout(false);
             this.pnlTopBar.PerformLayout();
             this.ResumeLayout(false);
-
         }
-
-        private System.Windows.Forms.Button btnNavSubjectOfferings;
-        private System.Windows.Forms.Button btnNavSemesterHistory;
     }
 }

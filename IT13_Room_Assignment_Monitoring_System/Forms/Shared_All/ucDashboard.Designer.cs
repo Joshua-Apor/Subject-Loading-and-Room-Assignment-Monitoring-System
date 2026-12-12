@@ -1,6 +1,6 @@
 ﻿namespace IT13_Room_Assignment_Monitoring_System
 {
-    partial class frmDashboard
+    partial class ucDashboard
     {
         private System.ComponentModel.IContainer components = null;
 

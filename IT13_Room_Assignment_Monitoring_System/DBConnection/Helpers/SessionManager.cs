@@ -60,13 +60,14 @@ namespace IT13_Room_Assignment_Monitoring_System
                 case NavTarget.Dashboard:
                 case NavTarget.Rooms:
                 case NavTarget.Schedules:
+                case NavTarget.Profile:
                     return true;
 
                 case NavTarget.Subjects:
                 case NavTarget.SubjectOfferings:
                 case NavTarget.FacultyLoading:
                 case NavTarget.Reports:
-                case NavTarget.SemHistory: 
+                case NavTarget.SemHistory:
                     return IsAdmin() || IsRegistrar();
 
                 case NavTarget.Users:

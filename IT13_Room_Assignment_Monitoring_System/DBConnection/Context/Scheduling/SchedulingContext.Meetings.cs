@@ -204,5 +204,36 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             }
             catch (Exception ex) { ShowDbWarning("checking room availability", ex); return true; }
         }
+
+        public SubjectOfferingContext.AcademicSemester GetCurrentActiveSemester()
+        {
+            const string sql = @"SELECT semID, school_year, semester
+                                 FROM acad_sem
+                                 WHERE is_available = 1
+                                 ORDER BY semID DESC
+                                 LIMIT 1;";
+            try
+            {
+                using (MySqlConnection conn = GetConnection())
+                using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                {
+                    conn.Open();
+                    using (MySqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new SubjectOfferingContext.AcademicSemester
+                            {
+                                SemID = Convert.ToInt32(reader["semID"]),
+                                SchoolYear = reader["school_year"].ToString(),
+                                Semester = reader["semester"].ToString()
+                            };
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) { ShowDbWarning("loading current active semester", ex); }
+            return null;
+        }
     }
 }

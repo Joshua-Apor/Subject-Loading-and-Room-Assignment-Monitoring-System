@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System
 {
-    public partial class frmDashboard : UserControl
+    public partial class ucDashboard : UserControl
     {
         private const int RefreshIntervalMs = 15000;
         private const int MaxNoticesShown = 15;
@@ -26,7 +26,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         /// <summary>Raised when the user clicks a card, notice or class row. frmMain performs the actual navigation.</summary>
         public event Action<NavTarget> NavigationRequested;
 
-        public frmDashboard()
+        public ucDashboard()
         {
             InitializeComponent();
 

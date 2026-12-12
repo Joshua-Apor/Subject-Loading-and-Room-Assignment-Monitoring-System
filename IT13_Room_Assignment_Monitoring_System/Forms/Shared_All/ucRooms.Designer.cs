@@ -1,6 +1,6 @@
 ﻿namespace IT13_Room_Assignment_Monitoring_System
 {
-    partial class frmRooms
+    partial class ucRooms
     {
         private System.ComponentModel.IContainer components = null;
         private System.Windows.Forms.TableLayoutPanel tlpSplit;

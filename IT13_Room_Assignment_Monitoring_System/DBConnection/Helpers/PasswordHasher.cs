@@ -8,7 +8,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers
     public static class PasswordHasher
     {
         private const string FormatName = "PBKDF2-SHA256";
-        private const int IterationCount = 600000;
+        private const int IterationCount = 30000; // ~30-50ms on .NET Framework (instant feel)
         private const int SaltSize = 16;
         private const int HashSize = 32;
 
@@ -90,7 +90,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers
             int iterations;
             return parts.Length != 4 ||
                 !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out iterations) ||
-                iterations < IterationCount;
+                iterations != IterationCount; 
         }
 
         private static bool FixedTimeEquals(byte[] left, byte[] right)

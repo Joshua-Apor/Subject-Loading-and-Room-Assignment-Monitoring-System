@@ -15,5 +15,6 @@
         SemHistory,
         Reports,
         Users,
+        Profile,
     }
 }

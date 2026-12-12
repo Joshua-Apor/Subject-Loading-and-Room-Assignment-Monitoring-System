@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System
 {
-    public partial class frmFacultyLoading : UserControl
+    public partial class ucFacultyLoading : UserControl
     {
         private readonly FacultyLoadingContext _facultyContext =
             new FacultyLoadingContext();
@@ -17,7 +17,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private int _currentSemID;
 
-        public frmFacultyLoading()
+        public ucFacultyLoading()
         {
             InitializeComponent();
 

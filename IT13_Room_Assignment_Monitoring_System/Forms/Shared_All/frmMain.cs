@@ -1,5 +1,5 @@
-
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.Forms.Shared_All;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -26,7 +26,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             NavTarget.Rooms,
             NavTarget.Schedules,
             NavTarget.Reports,
-            NavTarget.Users
+            NavTarget.SemHistory,
+            NavTarget.Users,
         };
 
         public frmMain()
@@ -65,6 +66,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             FormClosed += (s, e) => SessionManager.AcademicSemesterChanged -= AcademicSemesterChanged;
 
             lblUserInfo.Text = _username + "\nRole: " + _role;
+            lnkProfile.Visible = true;
+            lnkProfile.BringToFront();
 
             ApplyRoleNavigation();
 
@@ -91,7 +94,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                 case NavTarget.Schedules: return btnNavSchedules;
                 case NavTarget.Reports: return btnNavReports;
                 case NavTarget.SemHistory: return btnNavSemesterHistory;
-                default: return btnNavUsers;
+                case NavTarget.Users: return btnNavUsers;
+                default: return null;
             }
         }
 
@@ -104,6 +108,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             foreach (NavTarget target in NavOrder)
             {
                 Button button = GetNavButton(target);
+                if (button == null)
+                    continue;
+
                 bool allowed = SessionManager.CanAccess(target);
 
                 button.Visible = allowed;
@@ -120,11 +127,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         //  Navigation
         // ---------------------------------------------------------------
 
-        /// <summary>
-        /// Single entry point used by the sidebar and by the dashboard.
-        /// Always builds a fresh view, so whatever was saved in the database
-        /// by another module is what the user sees.
-        /// </summary>
         public void NavigateTo(NavTarget target)
         {
             if (!SessionManager.IsLoggedIn)
@@ -152,49 +154,61 @@ namespace IT13_Room_Assignment_Monitoring_System
                 case NavTarget.Subjects:
                     title = "Subject Management";
                     subtitle = "Manage course catalog, units, and lec/lab components";
-                    view = new frmSubjects();
+                    view = new ucSubjects();
                     break;
 
                 case NavTarget.SubjectOfferings:
                     title = "Subject Offerings";
                     subtitle = "Manage subjects offered for each academic term";
-                    view = new frmSubjectOfferings();
+                    view = new ucSubjectOfferings();
                     break;
 
                 case NavTarget.FacultyLoading:
                     title = "Faculty Loading";
                     subtitle = "Assign teaching loads, monitor units, and overload status";
-                    view = new frmFacultyLoading();
+                    view = new ucFacultyLoading();
                     break;
 
                 case NavTarget.Rooms:
                     title = "Room Assignment";
                     subtitle = "Room inventory, capacity, and visual availability grid";
-                    view = new frmRooms();
+                    view = new ucRooms();
                     break;
 
                 case NavTarget.Schedules:
                     title = "Schedule Management";
                     subtitle = "Master schedule builder and conflict check preview";
-                    view = new frmSchedules();
+                    view = new ucSchedules();
                     break;
 
                 case NavTarget.Reports:
                     title = "Reports & Export";
                     subtitle = "Generate faculty load, room utilization, and master schedules";
-                    view = new frmReports();
+                    view = new ucReports();
                     break;
 
                 case NavTarget.Users:
                     title = "User Management";
                     subtitle = "Manage Admin, Registrar, and Faculty system accounts";
-                    view = new frmUsers();
+                    view = new ucUsers();
                     break;
 
                 case NavTarget.SemHistory:
                     title = "Academic Semester History";
                     subtitle = "Browse current and archived academic semesters";
-                    view = new frmSemHistory();
+                    view = new ucSemHistory();
+                    break;
+
+                case NavTarget.Profile:
+                    title = "Account Profile";
+                    subtitle = "View and manage your academic profile and credentials";
+                    ucAccountProfile profileView = new ucAccountProfile();
+                    profileView.ProfileUpdated += (s, args) =>
+                    {
+                        if (SessionManager.CurrentUser != null)
+                            lblUserInfo.Text = SessionManager.CurrentUser.Email + "\nRole: " + SessionManager.CurrentUser.Role;
+                    };
+                    view = profileView;
                     break;
 
                 default:
@@ -203,7 +217,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                         ? "Your teaching load, classes today, and notifications"
                         : "Live overview of active classes, room occupancy, and faculty load";
 
-                    frmDashboard dashboard = new frmDashboard();
+                    ucDashboard dashboard = new ucDashboard();
                     dashboard.NavigationRequested += NavigateTo;
                     view = dashboard;
                     break;
@@ -217,12 +231,18 @@ namespace IT13_Room_Assignment_Monitoring_System
             foreach (NavTarget target in NavOrder)
             {
                 Button button = GetNavButton(target);
-                button.BackColor = Theme.PrimaryDark;
-                button.ForeColor = Theme.AccentSoft;
+                if (button != null)
+                {
+                    button.BackColor = Theme.PrimaryDark;
+                    button.ForeColor = Theme.AccentSoft;
+                }
             }
 
-            activeBtn.BackColor = Theme.Primary;
-            activeBtn.ForeColor = Color.White;
+            if (activeBtn != null)
+            {
+                activeBtn.BackColor = Theme.Primary;
+                activeBtn.ForeColor = Color.White;
+            }
 
             lblPageTitle.Text = title;
             lblPageSub.Text = subtitle;
@@ -275,13 +295,15 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void btnNavReports_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Reports); }
         private void btnNavUsers_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Users); }
 
+        private void lnkProfile_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            NavigateTo(NavTarget.Profile);
+        }
 
         private void lnkSignOut_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             SessionManager.Logout();
             Application.Restart();
         }
-
-        
     }
 }
