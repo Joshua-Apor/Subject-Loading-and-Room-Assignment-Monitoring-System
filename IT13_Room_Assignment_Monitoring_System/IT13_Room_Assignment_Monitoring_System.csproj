@@ -95,6 +95,7 @@
     <Compile Include="DBConnection\Context\Academics\AcademicContext.cs" />
     <Compile Include="DBConnection\Context\BaseMySQLContext.cs" />
     <Compile Include="DBConnection\Context\Dashboard\DashboardContext.cs" />
+    <Compile Include="DBConnection\Context\Report\ReportContext.cs" />
     <Compile Include="DBConnection\Context\Scheduling\FacilitiesContext.cs" />
     <Compile Include="DBConnection\Context\Academics\FacultyLoadingContext.cs" />
     <Compile Include="DBConnection\Context\Scheduling\SchedulingContext.cs" />
