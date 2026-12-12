@@ -9,14 +9,14 @@ using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System
 {
-    public partial class frmSubjects : UserControl
+    public partial class ucSubjects : UserControl
     {
         private readonly SubjectContext subjectContext = new SubjectContext();
         private Dictionary<int, string> departments = new Dictionary<int, string>();
         private List<Subject> subjectList = new List<Subject>();
         private int mixDepartmentID;
 
-        public frmSubjects()
+        public ucSubjects()
         {
             InitializeComponent();
 

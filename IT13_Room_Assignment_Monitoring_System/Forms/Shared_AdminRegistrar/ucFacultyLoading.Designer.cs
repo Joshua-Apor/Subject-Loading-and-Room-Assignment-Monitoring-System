@@ -1,6 +1,6 @@
 ﻿    namespace IT13_Room_Assignment_Monitoring_System
     {
-        partial class frmFacultyLoading
+        partial class ucFacultyLoading
         {
             private System.ComponentModel.IContainer components = null;
             private System.Windows.Forms.Panel cardMain;

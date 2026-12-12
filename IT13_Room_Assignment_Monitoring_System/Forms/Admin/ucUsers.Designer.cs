@@ -1,12 +1,11 @@
 ﻿
 namespace IT13_Room_Assignment_Monitoring_System
 {
-    partial class frmUsers
+    partial class ucUsers
     {
         private System.ComponentModel.IContainer components = null;
         private System.Windows.Forms.Panel cardMain;
         private System.Windows.Forms.Panel pnlToolbar;
-        private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Button btnAddUser;
         private System.Windows.Forms.Button btnEditUser;
         private System.Windows.Forms.Button btnDeleteUser;
@@ -46,7 +45,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnDeleteUser = new System.Windows.Forms.Button();
             this.btnEditUser = new System.Windows.Forms.Button();
             this.btnAddUser = new System.Windows.Forms.Button();
-            this.lblTitle = new System.Windows.Forms.Label();
             this.cardMain.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvUsers)).BeginInit();
             this.pnlFilters.SuspendLayout();
@@ -206,7 +204,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.pnlToolbar.Controls.Add(this.btnDeleteUser);
             this.pnlToolbar.Controls.Add(this.btnEditUser);
             this.pnlToolbar.Controls.Add(this.btnAddUser);
-            this.pnlToolbar.Controls.Add(this.lblTitle);
             this.pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlToolbar.Location = new System.Drawing.Point(20, 20);
             this.pnlToolbar.Name = "pnlToolbar";
@@ -277,29 +274,17 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnAddUser.UseVisualStyleBackColor = false;
             this.btnAddUser.Click += new System.EventHandler(this.btnAddUser_Click);
             // 
-            // lblTitle
-            // 
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(75)))), ((int)(((byte)(55)))));
-            this.lblTitle.Location = new System.Drawing.Point(0, 8);
-            this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(253, 37);
-            this.lblTitle.TabIndex = 4;
-            this.lblTitle.Text = "User Management";
-            // 
-            // frmUsers
+            // ucUsers
             // 
             this.BackColor = System.Drawing.Color.White;
             this.Controls.Add(this.cardMain);
-            this.Name = "frmUsers";
+            this.Name = "ucUsers";
             this.Size = new System.Drawing.Size(900, 600);
             this.cardMain.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvUsers)).EndInit();
             this.pnlFilters.ResumeLayout(false);
             this.pnlFilters.PerformLayout();
             this.pnlToolbar.ResumeLayout(false);
-            this.pnlToolbar.PerformLayout();
             this.ResumeLayout(false);
 
         }

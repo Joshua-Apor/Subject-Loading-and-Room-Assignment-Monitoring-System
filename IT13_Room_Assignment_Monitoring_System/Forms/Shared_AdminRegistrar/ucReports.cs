@@ -10,13 +10,13 @@ using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System
 {
-    public partial class frmReports : UserControl
+    public partial class ucReports : UserControl
     {
         private readonly ReportContext _context = new ReportContext();
         private string _activeTermLabel = "Current Term";
         private int _printRowIndex = 0;
 
-        public frmReports()
+        public ucReports()
         {
             InitializeComponent();
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;

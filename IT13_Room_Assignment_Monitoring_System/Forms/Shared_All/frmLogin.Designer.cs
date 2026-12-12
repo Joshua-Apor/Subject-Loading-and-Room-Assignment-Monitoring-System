@@ -15,8 +15,9 @@
         private System.Windows.Forms.Label lblPass;
         private System.Windows.Forms.TextBox txtPass;
         private System.Windows.Forms.Button btnLogin;
-        private System.Windows.Forms.Label lblNoAccount;
-        private System.Windows.Forms.LinkLabel lnkSignUp;
+        private System.Windows.Forms.Label lblSub;
+        private System.Windows.Forms.PictureBox picTogglePass;
+        private System.Windows.Forms.PictureBox picLogo;
 
         protected override void Dispose(bool disposing)
         {
@@ -32,8 +33,6 @@
             this.lblBadge = new System.Windows.Forms.Label();
             this.pnlRightForm = new System.Windows.Forms.Panel();
             this.picTogglePass = new System.Windows.Forms.PictureBox();
-            this.lnkSignUp = new System.Windows.Forms.LinkLabel();
-            this.lblNoAccount = new System.Windows.Forms.Label();
             this.btnLogin = new System.Windows.Forms.Button();
             this.txtPass = new System.Windows.Forms.TextBox();
             this.lblPass = new System.Windows.Forms.Label();
@@ -100,8 +99,6 @@
             // 
             this.pnlRightForm.BackColor = System.Drawing.Color.White;
             this.pnlRightForm.Controls.Add(this.picTogglePass);
-            this.pnlRightForm.Controls.Add(this.lnkSignUp);
-            this.pnlRightForm.Controls.Add(this.lblNoAccount);
             this.pnlRightForm.Controls.Add(this.btnLogin);
             this.pnlRightForm.Controls.Add(this.txtPass);
             this.pnlRightForm.Controls.Add(this.lblPass);
@@ -127,34 +124,6 @@
             this.picTogglePass.TabIndex = 18;
             this.picTogglePass.TabStop = false;
             // 
-            // lnkSignUp
-            // 
-            this.lnkSignUp.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
-            this.lnkSignUp.AutoSize = true;
-            this.lnkSignUp.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.lnkSignUp.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.lnkSignUp.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(69)))));
-            this.lnkSignUp.Location = new System.Drawing.Point(349, 480);
-            this.lnkSignUp.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lnkSignUp.Name = "lnkSignUp";
-            this.lnkSignUp.Size = new System.Drawing.Size(110, 21);
-            this.lnkSignUp.TabIndex = 4;
-            this.lnkSignUp.TabStop = true;
-            this.lnkSignUp.Text = "Sign Up Here";
-            this.lnkSignUp.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkSignUp_LinkClicked);
-            // 
-            // lblNoAccount
-            // 
-            this.lblNoAccount.AutoSize = true;
-            this.lblNoAccount.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.lblNoAccount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
-            this.lblNoAccount.Location = new System.Drawing.Point(147, 480);
-            this.lblNoAccount.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblNoAccount.Name = "lblNoAccount";
-            this.lblNoAccount.Size = new System.Drawing.Size(171, 21);
-            this.lblNoAccount.TabIndex = 1;
-            this.lblNoAccount.Text = "Don\'t have an account?";
-            // 
             // btnLogin
             // 
             this.btnLogin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(69)))));
@@ -164,7 +133,7 @@
             this.btnLogin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLogin.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnLogin.ForeColor = System.Drawing.Color.White;
-            this.btnLogin.Location = new System.Drawing.Point(76, 401);
+            this.btnLogin.Location = new System.Drawing.Point(76, 415);
             this.btnLogin.Margin = new System.Windows.Forms.Padding(4);
             this.btnLogin.Name = "btnLogin";
             this.btnLogin.Size = new System.Drawing.Size(467, 52);
@@ -285,11 +254,6 @@
             this.pnlRightForm.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picTogglePass)).EndInit();
             this.ResumeLayout(false);
-
         }
-
-        private System.Windows.Forms.Label lblSub;
-        private System.Windows.Forms.PictureBox picTogglePass;
-        private System.Windows.Forms.PictureBox picLogo;
     }
 }

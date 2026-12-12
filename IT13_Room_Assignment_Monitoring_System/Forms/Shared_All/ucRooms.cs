@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System
 {
-    public partial class frmRooms : UserControl
+    public partial class ucRooms : UserControl
     {
         private readonly FacilityContext _context = new FacilityContext();
         private readonly Button _edit;
@@ -28,7 +28,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             "Physical Education / Sports Facility"
         };
 
-        public frmRooms()
+        public ucRooms()
         {
             InitializeComponent();
             _edit = btnEditRoom;

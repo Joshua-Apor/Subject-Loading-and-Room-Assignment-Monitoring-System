@@ -1,5 +1,5 @@
-﻿
-using System;
+﻿using System;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
@@ -23,16 +23,17 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             if (cmbRole.Items.Count == 0)
             {
-                cmbRole.Items.AddRange(new object[] {"Admin", "Registrar", "Faculty" });
+                cmbRole.Items.AddRange(new object[] { "Admin", "Registrar", "Faculty" });
             }
 
             cmbRole.SelectedIndex = 0;
         }
 
-        private void btnLogin_Click(object sender, EventArgs e)
+        private async void btnLogin_Click(object sender, EventArgs e)
         {
             string emailInput = txtEmail.Text.Trim();
             string passwordInput = txtPass.Text;
+            string selectedRole = cmbRole.Text;
 
             if (string.IsNullOrWhiteSpace(emailInput) || string.IsNullOrWhiteSpace(passwordInput))
             {
@@ -40,23 +41,32 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            User user = _userContext.Authenticate(emailInput, passwordInput);
-
-            if (user == null)
-            {
-                MessageBox.Show( "Invalid credentials or inactive account.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            if (!string.Equals(user.Role, cmbRole.Text, StringComparison.OrdinalIgnoreCase))
-            {
-                MessageBox.Show("This account is registered under the '" + user.Role +"' role, not '" + cmbRole.Text + "'.", "Role Mismatch", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-
-                return;
-            }
             if (passwordInput.Length < 8)
             {
                 MessageBox.Show("Password should be 8 characters or more.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            SetLoadingState(true);
+            User user;
+            try
+            {
+                user = await Task.Run(() => _userContext.Authenticate(emailInput, passwordInput));
+            }
+            finally
+            {
+                SetLoadingState(false);
+            }
+
+            if (user == null)
+            {
+                MessageBox.Show("Invalid credentials or inactive account.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (!string.Equals(user.Role, selectedRole, StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("This account is registered under the '" + user.Role + "' role, not '" + selectedRole + "'.", "Role Mismatch", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -76,30 +86,14 @@ namespace IT13_Room_Assignment_Monitoring_System
             Close();
         }
 
-
-        // Save the data from the signup to the login form
-        private void lnkSignUp_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void SetLoadingState(bool isLoading)
         {
-            Hide();
-
-            try
-            {
-                using (var signUp = new frmSignup())
-                {
-                    signUp.StartPosition = FormStartPosition.CenterScreen;
-
-                    if (signUp.ShowDialog() == DialogResult.OK)
-                    {
-                        cmbRole.SelectedItem = signUp.CreatedUser.Role;
-                    }
-                }
-            }
-            finally
-            {
-                Show();
-                Activate();
-            }
+            btnLogin.Enabled = !isLoading;
+            btnLogin.Text = isLoading ? "Signing In..." : "Sign In";
+            txtEmail.Enabled = !isLoading;
+            txtPass.Enabled = !isLoading;
+            cmbRole.Enabled = !isLoading;
+            Cursor = isLoading ? Cursors.WaitCursor : Cursors.Default;
         }
     }
 }
-

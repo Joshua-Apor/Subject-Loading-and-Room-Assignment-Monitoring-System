@@ -1,7 +1,7 @@
 ﻿
 namespace IT13_Room_Assignment_Monitoring_System
 {
-    partial class frmSubjectOfferings
+    partial class ucSubjectOfferings
     {
         private System.ComponentModel.IContainer components = null;
         private System.Windows.Forms.Panel cardMain;
@@ -23,9 +23,9 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             this.cardMain = new System.Windows.Forms.Panel();
             this.dgvOfferings = new System.Windows.Forms.DataGridView();
             this.offerID = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -36,6 +36,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.pnlToolbar = new System.Windows.Forms.Panel();
             this.btnRemoveOffering = new System.Windows.Forms.Button();
             this.btnAddOffering = new System.Windows.Forms.Button();
+            this.txtSearch = new System.Windows.Forms.TextBox();
+            this.label1 = new System.Windows.Forms.Label();
+            this.btnEdit = new System.Windows.Forms.Button();
             this.cardMain.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvOfferings)).BeginInit();
             this.pnlToolbar.SuspendLayout();
@@ -57,21 +60,21 @@ namespace IT13_Room_Assignment_Monitoring_System
             // 
             this.dgvOfferings.AllowUserToAddRows = false;
             this.dgvOfferings.AllowUserToDeleteRows = false;
-            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(250)))), ((int)(((byte)(247)))));
-            this.dgvOfferings.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(250)))), ((int)(((byte)(247)))));
+            this.dgvOfferings.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
             this.dgvOfferings.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvOfferings.BackgroundColor = System.Drawing.Color.White;
             this.dgvOfferings.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvOfferings.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             this.dgvOfferings.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(105)))), ((int)(((byte)(65)))));
-            dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(105)))), ((int)(((byte)(65)))));
-            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvOfferings.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(105)))), ((int)(((byte)(65)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(105)))), ((int)(((byte)(65)))));
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvOfferings.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.dgvOfferings.ColumnHeadersHeight = 40;
             this.dgvOfferings.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.offerID,
@@ -79,14 +82,14 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.subjectTitle,
             this.room,
             this.time});
-            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle6.BackColor = System.Drawing.SystemColors.Window;
-            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 9F);
-            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(55)))), ((int)(((byte)(45)))));
-            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(240)))), ((int)(((byte)(225)))));
-            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(75)))), ((int)(((byte)(55)))));
-            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvOfferings.DefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Window;
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9F);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(55)))), ((int)(((byte)(45)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(240)))), ((int)(((byte)(225)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(75)))), ((int)(((byte)(55)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvOfferings.DefaultCellStyle = dataGridViewCellStyle3;
             this.dgvOfferings.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvOfferings.EnableHeadersVisualStyles = false;
             this.dgvOfferings.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(235)))), ((int)(((byte)(230)))));
@@ -123,16 +126,15 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.subjectTitle.Name = "subjectTitle";
             this.subjectTitle.ReadOnly = true;
             // 
-            //
             // room
-            //
+            // 
             this.room.HeaderText = "Room";
             this.room.MinimumWidth = 8;
             this.room.Name = "room";
             this.room.ReadOnly = true;
-            //
+            // 
             // time
-            //
+            // 
             this.time.HeaderText = "Time";
             this.time.MinimumWidth = 8;
             this.time.Name = "time";
@@ -141,6 +143,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             // pnlToolbar
             // 
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
+            this.pnlToolbar.Controls.Add(this.btnEdit);
+            this.pnlToolbar.Controls.Add(this.label1);
+            this.pnlToolbar.Controls.Add(this.txtSearch);
             this.pnlToolbar.Controls.Add(this.btnRemoveOffering);
             this.pnlToolbar.Controls.Add(this.btnAddOffering);
             this.pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
@@ -156,7 +161,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnRemoveOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRemoveOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnRemoveOffering.ForeColor = System.Drawing.Color.White;
-            this.btnRemoveOffering.Location = new System.Drawing.Point(979, 4);
+            this.btnRemoveOffering.Location = new System.Drawing.Point(979, 5);
             this.btnRemoveOffering.Name = "btnRemoveOffering";
             this.btnRemoveOffering.Size = new System.Drawing.Size(90, 34);
             this.btnRemoveOffering.TabIndex = 2;
@@ -171,12 +176,47 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnAddOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAddOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnAddOffering.ForeColor = System.Drawing.Color.White;
-            this.btnAddOffering.Location = new System.Drawing.Point(873, 4);
+            this.btnAddOffering.Location = new System.Drawing.Point(873, 5);
             this.btnAddOffering.Name = "btnAddOffering";
             this.btnAddOffering.Size = new System.Drawing.Size(100, 34);
             this.btnAddOffering.TabIndex = 3;
             this.btnAddOffering.Text = "Add";
             this.btnAddOffering.UseVisualStyleBackColor = false;
+            // 
+            // txtSearch
+            // 
+            this.txtSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.txtSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
+            this.txtSearch.Location = new System.Drawing.Point(78, 8);
+            this.txtSearch.Margin = new System.Windows.Forms.Padding(4);
+            this.txtSearch.Name = "txtSearch";
+            this.txtSearch.Size = new System.Drawing.Size(346, 29);
+            this.txtSearch.TabIndex = 4;
+            this.txtSearch.Text = "Search title or description...";
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(15, 14);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(56, 16);
+            this.label1.TabIndex = 5;
+            this.label1.Text = "Search: ";
+            // 
+            // btnEdit
+            // 
+            this.btnEdit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
+            this.btnEdit.FlatAppearance.BorderSize = 0;
+            this.btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnEdit.ForeColor = System.Drawing.Color.White;
+            this.btnEdit.Location = new System.Drawing.Point(767, 5);
+            this.btnEdit.Name = "btnEdit";
+            this.btnEdit.Size = new System.Drawing.Size(100, 34);
+            this.btnEdit.TabIndex = 6;
+            this.btnEdit.Text = "Edit";
+            this.btnEdit.UseVisualStyleBackColor = false;
             // 
             // frmSubjectOfferings
             // 
@@ -187,6 +227,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.cardMain.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvOfferings)).EndInit();
             this.pnlToolbar.ResumeLayout(false);
+            this.pnlToolbar.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -196,5 +237,8 @@ namespace IT13_Room_Assignment_Monitoring_System
         private System.Windows.Forms.DataGridViewTextBoxColumn subjectTitle;
         private System.Windows.Forms.DataGridViewTextBoxColumn room;
         private System.Windows.Forms.DataGridViewTextBoxColumn time;
+        private System.Windows.Forms.TextBox txtSearch;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Button btnEdit;
     }
 }

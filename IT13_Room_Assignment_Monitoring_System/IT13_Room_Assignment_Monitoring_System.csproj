@@ -108,11 +108,17 @@
     <Compile Include="DBConnection\Helpers\PasswordHasher.cs" />
     <Compile Include="DBConnection\Helpers\PlaceholderHelper.cs" />
     <Compile Include="DBConnection\Helpers\SessionManager.cs" />
-    <Compile Include="Forms\Shared_All\frmSemHistory.cs">
+    <Compile Include="Forms\Shared_All\ucAccountProfile.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Forms\Shared_All\frmSemHistory.Designer.cs">
-      <DependentUpon>frmSemHistory.cs</DependentUpon>
+    <Compile Include="Forms\Shared_All\ucAccountProfile.Designer.cs">
+      <DependentUpon>ucAccountProfile.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Shared_All\ucSemHistory.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Shared_All\ucSemHistory.Designer.cs">
+      <DependentUpon>ucSemHistory.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\Shared_All\ucSemester_year.cs">
       <SubType>UserControl</SubType>
@@ -120,14 +126,14 @@
     <Compile Include="Forms\Shared_All\ucSemester_year.Designer.cs">
       <DependentUpon>ucSemester_year.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\Shared_AdminRegistrar\frmSubjectOfferings.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\ucSubjectOfferings.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Forms\Shared_AdminRegistrar\SubjectOfferingMeetingDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Forms\Shared_AdminRegistrar\frmSubjectOfferings.Designer.cs">
-      <DependentUpon>frmSubjectOfferings.cs</DependentUpon>
+    <Compile Include="Forms\Shared_AdminRegistrar\ucSubjectOfferings.Designer.cs">
+      <DependentUpon>ucSubjectOfferings.cs</DependentUpon>
     </Compile>
     <Compile Include="Models\Academics\AcadSem.cs" />
     <Compile Include="Models\Academics\Department.cs" />
@@ -169,51 +175,54 @@
     <Compile Include="Forms\Shared_All\SampleEntryDialog.Designer.cs">
       <DependentUpon>SampleEntryDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\Shared_All\frmDashboard.cs">
+    <Compile Include="Forms\Shared_All\ucDashboard.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Forms\Shared_All\frmDashboard.Designer.cs">
-      <DependentUpon>frmDashboard.cs</DependentUpon>
+    <Compile Include="Forms\Shared_All\ucDashboard.Designer.cs">
+      <DependentUpon>ucDashboard.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\Shared_AdminRegistrar\frmSubjects.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\ucSubjects.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Forms\Shared_AdminRegistrar\frmSubjects.Designer.cs">
-      <DependentUpon>frmSubjects.cs</DependentUpon>
+    <Compile Include="Forms\Shared_AdminRegistrar\ucSubjects.Designer.cs">
+      <DependentUpon>ucSubjects.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\Shared_AdminRegistrar\frmFacultyLoading.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\ucFacultyLoading.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Forms\Shared_AdminRegistrar\frmFacultyLoading.Designer.cs">
-      <DependentUpon>frmFacultyLoading.cs</DependentUpon>
+    <Compile Include="Forms\Shared_AdminRegistrar\ucFacultyLoading.Designer.cs">
+      <DependentUpon>ucFacultyLoading.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\Shared_All\frmRooms.cs">
+    <Compile Include="Forms\Shared_All\ucRooms.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Forms\Shared_All\frmRooms.Designer.cs">
-      <DependentUpon>frmRooms.cs</DependentUpon>
+    <Compile Include="Forms\Shared_All\ucRooms.Designer.cs">
+      <DependentUpon>ucRooms.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\Shared_All\frmSchedules.cs">
+    <Compile Include="Forms\Shared_All\ucSchedules.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Forms\Shared_All\frmSchedules.Designer.cs">
-      <DependentUpon>frmSchedules.cs</DependentUpon>
+    <Compile Include="Forms\Shared_All\ucSchedules.Designer.cs">
+      <DependentUpon>ucSchedules.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\Shared_AdminRegistrar\frmReports.cs">
+    <Compile Include="Forms\Shared_AdminRegistrar\ucReports.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Forms\Shared_AdminRegistrar\frmReports.Designer.cs">
-      <DependentUpon>frmReports.cs</DependentUpon>
+    <Compile Include="Forms\Shared_AdminRegistrar\ucReports.Designer.cs">
+      <DependentUpon>ucReports.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\Admin\frmUsers.cs">
+    <Compile Include="Forms\Admin\ucUsers.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Forms\Admin\frmUsers.Designer.cs">
-      <DependentUpon>frmUsers.cs</DependentUpon>
+    <Compile Include="Forms\Admin\ucUsers.Designer.cs">
+      <DependentUpon>ucUsers.cs</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="Forms\Shared_All\frmSemHistory.resx">
-      <DependentUpon>frmSemHistory.cs</DependentUpon>
+    <EmbeddedResource Include="Forms\Shared_All\ucAccountProfile.resx">
+      <DependentUpon>ucAccountProfile.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Shared_All\ucSemHistory.resx">
+      <DependentUpon>ucSemHistory.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Shared_All\ucSemester_year.resx">
       <DependentUpon>ucSemester_year.cs</DependentUpon>
@@ -224,23 +233,23 @@
     <EmbeddedResource Include="Forms\Shared_All\frmMain.resx">
       <DependentUpon>frmMain.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Forms\Shared_All\frmRooms.resx">
-      <DependentUpon>frmRooms.cs</DependentUpon>
+    <EmbeddedResource Include="Forms\Shared_All\ucRooms.resx">
+      <DependentUpon>ucRooms.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Forms\Shared_All\frmSchedules.resx">
-      <DependentUpon>frmSchedules.cs</DependentUpon>
+    <EmbeddedResource Include="Forms\Shared_All\ucSchedules.resx">
+      <DependentUpon>ucSchedules.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Shared_All\frmSignup.resx">
       <DependentUpon>frmSignup.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Forms\Shared_AdminRegistrar\frmSubjectOfferings.resx">
-      <DependentUpon>frmSubjectOfferings.cs</DependentUpon>
+    <EmbeddedResource Include="Forms\Shared_AdminRegistrar\ucSubjectOfferings.resx">
+      <DependentUpon>ucSubjectOfferings.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Forms\Shared_AdminRegistrar\frmSubjects.resx">
-      <DependentUpon>frmSubjects.cs</DependentUpon>
+    <EmbeddedResource Include="Forms\Shared_AdminRegistrar\ucSubjects.resx">
+      <DependentUpon>ucSubjects.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Forms\Admin\frmUsers.resx">
-      <DependentUpon>frmUsers.cs</DependentUpon>
+    <EmbeddedResource Include="Forms\Admin\ucUsers.resx">
+      <DependentUpon>ucUsers.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Shared_All\SampleEntryDialog.resx">
       <DependentUpon>SampleEntryDialog.cs</DependentUpon>
