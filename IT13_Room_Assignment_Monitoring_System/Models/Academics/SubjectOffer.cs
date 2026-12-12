@@ -9,7 +9,7 @@ namespace IT13_Room_Assignment_Monitoring_System.Models.Academics
     public class SubjectOffer
     {
         public int offerID;
-        public int termID;
+        public int semID;
         public int subjectID;
     }
 }

@@ -73,10 +73,10 @@ namespace IT13_Room_Assignment_Monitoring_System
             if (cmbTerm.SelectedIndex < 0)
                 return;
 
-            int termID = terms[cmbTerm.SelectedIndex].TermID;
+            int semID = terms[cmbTerm.SelectedIndex].SemID;
 
             List<SubjectOfferingContext.SubjectOffering> offerings =
-                offeringContext.GetAllOfferings(termID);
+                offeringContext.GetAllOfferings(semID);
 
             foreach (SubjectOfferingContext.SubjectOffering offering in offerings)
             {
@@ -109,10 +109,10 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            int termID = terms[cmbTerm.SelectedIndex].TermID;
+            int semID = terms[cmbTerm.SelectedIndex].SemID;
             int subjectID = subjects[cmbSubject.SelectedIndex].SubjectID;
 
-            if (offeringContext.AddOffering(subjectID, termID))
+            if (offeringContext.AddOffering(subjectID, semID))
             {
                 MessageBox.Show(
                     "Subject offering added successfully.",

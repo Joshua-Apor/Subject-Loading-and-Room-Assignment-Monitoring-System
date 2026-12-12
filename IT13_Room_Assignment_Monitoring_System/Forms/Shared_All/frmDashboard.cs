@@ -1,4 +1,4 @@
-﻿using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -242,7 +242,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             BindNotifications(snap);
 
             lblUpdated.Text = "Updated " + DateTime.Now.ToString("hh:mm:ss tt",
-                System.Globalization.CultureInfo.InvariantCulture) + "  \u2022  " + snap.TermLabel;
+                System.Globalization.CultureInfo.InvariantCulture) + "  \u2022  " + snap.SemesterLabel;
         }
 
         private void ShowOffline(string error, bool manual)
@@ -281,7 +281,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             if (_facultyView)
             {
-                lblStat1Sub.Text = "assigned this term";
+                lblStat1Sub.Text = "assigned this semester";
                 lblStat2Val.Text = snap.MyAssignedUnits + " / " + snap.MyMaxUnits;
 
                 if (snap.MyMaxUnits <= 0)
@@ -293,7 +293,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
             else
             {
-                lblStat1Sub.Text = snap.SubjectsOffered + " offered this term";
+                lblStat1Sub.Text = snap.SubjectsOffered + " offered this semester";
                 lblStat2Val.Text = snap.TotalFaculty.ToString();
                 lblStat2Sub.Text = snap.FacultyWithLoad + " with teaching load";
             }
@@ -313,7 +313,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             lblLiveTitle.Text = (_facultyView ? "My Classes" : "Live Class Schedule") +
                                 " (Today - " + DateTime.Now.DayOfWeek + ")";
 
-            string signature = snap.TermID + "#" + string.Join("|", snap.TodayClasses.Select(c =>
+            string signature = snap.SemID + "#" + string.Join("|", snap.TodayClasses.Select(c =>
                 c.Time + ";" + c.Subject + ";" + c.Section + ";" + c.Faculty + ";" + c.Room + ";" + c.Status));
 
             // Skip the rebuild when nothing changed so the grid keeps its scroll position and selection.
@@ -326,7 +326,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             {
                 dgvLiveSchedule.Rows.Add(
                     "\u2014",
-                    snap.TermID > 0 ? "No classes scheduled today" : "No available academic term",
+                    snap.SemID > 0 ? "No classes scheduled today" : "No available academic semester",
                     "", "", "", "");
                 return;
             }

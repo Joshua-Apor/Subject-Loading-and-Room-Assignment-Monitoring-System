@@ -31,7 +31,7 @@
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.cmbSems = new System.Windows.Forms.ComboBox();
             this.txtSearch = new System.Windows.Forms.TextBox();
-            this.btnAddAcadTerm = new System.Windows.Forms.Button();
+            this.btnAddAcadSem = new System.Windows.Forms.Button();
             this.label2 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.cardStat1 = new System.Windows.Forms.Panel();
@@ -49,7 +49,7 @@
             this.groupBox1.Anchor = System.Windows.Forms.AnchorStyles.Top;
             this.groupBox1.Controls.Add(this.cmbSems);
             this.groupBox1.Controls.Add(this.txtSearch);
-            this.groupBox1.Controls.Add(this.btnAddAcadTerm);
+            this.groupBox1.Controls.Add(this.btnAddAcadSem);
             this.groupBox1.Controls.Add(this.label2);
             this.groupBox1.Controls.Add(this.label1);
             this.groupBox1.Location = new System.Drawing.Point(3, 4);
@@ -78,23 +78,23 @@
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.Size = new System.Drawing.Size(300, 27);
             this.txtSearch.TabIndex = 13;
-            // 
-            // btnAddAcadTerm
-            // 
-            this.btnAddAcadTerm.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnAddAcadTerm.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(69)))));
-            this.btnAddAcadTerm.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnAddAcadTerm.FlatAppearance.BorderSize = 0;
-            this.btnAddAcadTerm.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAddAcadTerm.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnAddAcadTerm.ForeColor = System.Drawing.Color.White;
-            this.btnAddAcadTerm.Location = new System.Drawing.Point(905, 27);
-            this.btnAddAcadTerm.Margin = new System.Windows.Forms.Padding(4);
-            this.btnAddAcadTerm.Name = "btnAddAcadTerm";
-            this.btnAddAcadTerm.Size = new System.Drawing.Size(228, 42);
-            this.btnAddAcadTerm.TabIndex = 4;
-            this.btnAddAcadTerm.Text = "+ Add Academic Term";
-            this.btnAddAcadTerm.UseVisualStyleBackColor = false;
+            //
+            // btnAddAcadSem
+            //
+            this.btnAddAcadSem.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAddAcadSem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(69)))));
+            this.btnAddAcadSem.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnAddAcadSem.FlatAppearance.BorderSize = 0;
+            this.btnAddAcadSem.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAddAcadSem.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnAddAcadSem.ForeColor = System.Drawing.Color.White;
+            this.btnAddAcadSem.Location = new System.Drawing.Point(905, 27);
+            this.btnAddAcadSem.Margin = new System.Windows.Forms.Padding(4);
+            this.btnAddAcadSem.Name = "btnAddAcadSem";
+            this.btnAddAcadSem.Size = new System.Drawing.Size(228, 42);
+            this.btnAddAcadSem.TabIndex = 4;
+            this.btnAddAcadSem.Text = "+ Add Academic Semester";
+            this.btnAddAcadSem.UseVisualStyleBackColor = false;
             // 
             // label2
             // 
@@ -217,7 +217,7 @@
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Button btnAddAcadTerm;
+        private System.Windows.Forms.Button btnAddAcadSem;
         private System.Windows.Forms.TextBox txtSearch;
         private System.Windows.Forms.ComboBox cmbSems;
         private System.Windows.Forms.Panel cardStat1;

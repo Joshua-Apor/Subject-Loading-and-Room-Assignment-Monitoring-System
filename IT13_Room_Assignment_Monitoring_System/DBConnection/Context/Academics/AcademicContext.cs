@@ -1,4 +1,4 @@
-﻿using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using IT13_Room_Assignment_Monitoring_System.Models.Academics;
 using MySql.Data.MySqlClient;
 using IT13_Room_Assignment_Monitoring_System.Models;
@@ -37,22 +37,22 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return list;
         }
 
-        public List<AcadTerm> GetTerms()
+        public List<AcadSem> GetTerms()
         {
-            List<AcadTerm> list = new List<AcadTerm>();
+            List<AcadSem> list = new List<AcadSem>();
             try
             {
                 using (MySqlConnection conn = GetConnection())
                 {
                     conn.Open();
-                    using (MySqlCommand cmd = new MySqlCommand("SELECT * FROM acad_term ORDER BY termID DESC", conn))
+                    using (MySqlCommand cmd = new MySqlCommand("SELECT * FROM acad_sem ORDER BY semID DESC", conn))
                     using (MySqlDataReader r = cmd.ExecuteReader())
                     {
                         while (r.Read())
                         {
-                            list.Add(new AcadTerm
+                            list.Add(new AcadSem
                             {
-                                termID = Convert.ToInt32(r["termID"]),
+                                semID = Convert.ToInt32(r["semID"]),
                                 school_year = r["school_year"].ToString(),
                                 semester = r["semester"].ToString(),
                                 is_available = Convert.ToBoolean(r["is_available"])
@@ -65,18 +65,18 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return list;
         }
 
-        public bool OfferSubject(int subjectId, int termId)
+        public bool OfferSubject(int subjectId, int semID)
         {
             try
             {
                 using (MySqlConnection conn = GetConnection())
                 {
                     conn.Open();
-                    string qry = "INSERT INTO subject_offer (subjectID, termID) VALUES (@sid, @tid)";
+                    string qry = "INSERT INTO subject_offer (subjectID, semID) VALUES (@sid, @semID)";
                     using (MySqlCommand cmd = new MySqlCommand(qry, conn))
                     {
                         cmd.Parameters.AddWithValue("@sid", subjectId);
-                        cmd.Parameters.AddWithValue("@tid", termId);
+                        cmd.Parameters.AddWithValue("@semID", semID);
                         return cmd.ExecuteNonQuery() > 0;
                     }
                 }

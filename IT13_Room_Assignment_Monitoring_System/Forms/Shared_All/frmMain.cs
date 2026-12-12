@@ -1,4 +1,4 @@
-﻿
+
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using System;
 using System.Collections.Generic;
@@ -13,6 +13,8 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly string _role;
         private readonly string _username;
         private readonly DashboardContext _dashboardContext = new DashboardContext();
+        private readonly Label _historicalSemesterMessage;
+        private NavTarget _currentTarget = NavTarget.Dashboard;
 
         // Sidebar order. Visible buttons are stacked in this order.
         private static readonly NavTarget[] NavOrder =
@@ -31,6 +33,18 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             InitializeComponent();
 
+            _historicalSemesterMessage = new Label
+            {
+                AutoSize = true,
+                Text = "You're viewing old semester",
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(180, 83, 9),
+                BackColor = Color.FromArgb(255, 247, 237),
+                Padding = new Padding(10, 6, 10, 6),
+                Visible = false
+            };
+            pnlTopBar.Controls.Add(_historicalSemesterMessage);
+
             picLogo.Image = Properties.Resources.Classify_Logo;
 
             if (!SessionManager.IsLoggedIn)
@@ -47,6 +61,8 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             _role = SessionManager.CurrentUser.Role;
             _username = SessionManager.CurrentUser.Email;
+            SessionManager.AcademicSemesterChanged += AcademicSemesterChanged;
+            FormClosed += (s, e) => SessionManager.AcademicSemesterChanged -= AcademicSemesterChanged;
 
             lblUserInfo.Text = _username + "\nRole: " + _role;
 
@@ -125,6 +141,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
+            _currentTarget = target;
+
             string title;
             string subtitle;
             UserControl view;
@@ -174,8 +192,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                     break;
 
                 case NavTarget.SemHistory:
-                    title = "User Management";
-                    subtitle = "Manage Admin, Registrar, and Faculty system accounts";
+                    title = "Academic Semester History";
+                    subtitle = "Browse current and archived academic semesters";
                     view = new frmSemHistory();
                     break;
 
@@ -223,14 +241,28 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void UpdateTermBadge()
         {
-            string label = _dashboardContext.GetActiveTermLabel();
+            string label = _dashboardContext.GetActiveSemesterLabel();
             if (string.IsNullOrEmpty(label))
-                label = "No active academic term";
+                label = "No active academic semester";
 
             // The badge is auto-sized and right-anchored; keep its right edge in place.
             int rightGap = lblTermBadge.Parent.ClientSize.Width - lblTermBadge.Right;
             lblTermBadge.Text = label;
             lblTermBadge.Left = lblTermBadge.Parent.ClientSize.Width - lblTermBadge.Width - rightGap;
+            _historicalSemesterMessage.Visible = SessionManager.IsViewingHistoricalSemester;
+            _historicalSemesterMessage.Left = lblTermBadge.Left - _historicalSemesterMessage.Width - 12;
+            _historicalSemesterMessage.Top = lblTermBadge.Top;
+        }
+
+        private void AcademicSemesterChanged(object sender, EventArgs e)
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            BeginInvoke(new Action(() =>
+            {
+                if (IsDisposed) return;
+                UpdateTermBadge();
+                NavigateTo(_currentTarget);
+            }));
         }
 
         private void btnNavDashboard_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Dashboard); }

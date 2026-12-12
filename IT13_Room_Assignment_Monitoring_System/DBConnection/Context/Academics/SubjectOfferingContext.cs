@@ -10,7 +10,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
     {
         public class AcademicTerm
         {
-            public int TermID { get; set; }
+            public int SemID { get; set; }
             public string SchoolYear { get; set; }
             public string Semester { get; set; }
             public string DisplayName
@@ -23,7 +23,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         {
             public int OfferID { get; set; }
             public int SubjectID { get; set; }
-            public int TermID { get; set; }
+            public int SemID { get; set; }
             public string SubjectCode { get; set; }
             public string SubjectTitle { get; set; }
             public string SchoolYear { get; set; }
@@ -36,27 +36,37 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
             using (MySqlConnection conn = GetConnection())
             {
-                string query = @"
-                    SELECT termID, school_year, semester
-                    FROM acad_term
+                string query = SessionManager.SelectedSemID > 0 ? @"
+                    SELECT semID, school_year, semester
+                    FROM acad_sem
+                    WHERE semID = @selectedSemID
+                    ORDER BY semID DESC;" : @"
+                    SELECT semID, school_year, semester
+                    FROM acad_sem
                     WHERE is_available = 1
-                    ORDER BY termID DESC;";
+                    ORDER BY semID DESC;";
 
                 try
                 {
                     conn.Open();
 
-                    using (MySqlCommand cmd = new MySqlCommand(query, conn))
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
                     {
-                        while (reader.Read())
+                        using (MySqlCommand cmd = new MySqlCommand(query, conn))
                         {
-                            terms.Add(new AcademicTerm
+                            if (SessionManager.SelectedSemID > 0)
+                                cmd.Parameters.AddWithValue("@selectedSemID", SessionManager.SelectedSemID);
+                            using (MySqlDataReader reader = cmd.ExecuteReader())
                             {
-                                TermID = Convert.ToInt32(reader["termID"]),
-                                SchoolYear = reader["school_year"].ToString(),
-                                Semester = reader["semester"].ToString()
-                            });
+                                while (reader.Read())
+                                {
+                                    terms.Add(new AcademicTerm
+                                    {
+                                        SemID = Convert.ToInt32(reader["semID"]),
+                                        SchoolYear = reader["school_year"].ToString(),
+                                        Semester = reader["semester"].ToString()
+                                    });
+                                }
+                            }
                         }
                     }
                 }
@@ -85,8 +95,9 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 using (MySqlConnection conn = GetConnection())
                 {
                     conn.Open();
-                    using (MySqlCommand check = new MySqlCommand(@"SELECT COUNT(*) FROM acad_term
-                        WHERE school_year=@year AND semester=@semester", conn))
+                    using (MySqlCommand check = new MySqlCommand(@"SELECT COUNT(*) FROM acad_sem
+                        WHERE LOWER(TRIM(school_year)) = LOWER(@year)
+                        AND LOWER(TRIM(semester)) = LOWER(@semester)", conn))
                     {
                         check.Parameters.AddWithValue("@year", schoolYear);
                         check.Parameters.AddWithValue("@semester", semester);
@@ -97,7 +108,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             return false;
                         }
                     }
-                    using (MySqlCommand insert = new MySqlCommand(@"INSERT INTO acad_term
+                    using (MySqlCommand insert = new MySqlCommand(@"INSERT INTO acad_sem
                         (school_year,semester,is_available) VALUES (@year,@semester,1)", conn))
                     {
                         insert.Parameters.AddWithValue("@year", schoolYear);
@@ -112,7 +123,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 return false;
             }
         }
-        public List<SubjectOffering> GetAllOfferings(int termID)
+        public List<SubjectOffering> GetAllOfferings(int semID)
         {
             List<SubjectOffering> offerings = new List<SubjectOffering>();
 
@@ -122,15 +133,15 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     SELECT
                         so.offerID,
                         so.subjectID,
-                        so.termID,
+                        so.semID,
                         so.subject_code,
                         s.title,
                         at.school_year,
                         at.semester
                     FROM subject_offer so
                     INNER JOIN subject s ON so.subjectID = s.subjectID
-                    INNER JOIN acad_term at ON so.termID = at.termID
-                    WHERE so.termID = @termID
+                    INNER JOIN acad_sem at ON so.semID = at.semID
+                    WHERE so.semID = @semID
                     ORDER BY so.subject_code;";
 
                 try
@@ -139,7 +150,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
                     using (MySqlCommand cmd = new MySqlCommand(query, conn))
                     {
-                        cmd.Parameters.AddWithValue("@termID", termID);
+                        cmd.Parameters.AddWithValue("@semID", semID);
 
                         using (MySqlDataReader reader = cmd.ExecuteReader())
                         {
@@ -149,7 +160,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                                 {
                                     OfferID = Convert.ToInt32(reader["offerID"]),
                                     SubjectID = Convert.ToInt32(reader["subjectID"]),
-                                    TermID = Convert.ToInt32(reader["termID"]),
+                                    SemID = Convert.ToInt32(reader["semID"]),
                                     SubjectCode = reader["subject_code"].ToString(),
                                     SubjectTitle = reader["title"].ToString(),
                                     SchoolYear = reader["school_year"].ToString(),
@@ -168,7 +179,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return offerings;
         }
 
-        public bool AddOffering(int subjectID, int termID)
+        public bool AddOffering(int subjectID, int semID)
         {
             using (MySqlConnection conn = GetConnection())
             {
@@ -196,12 +207,12 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         SELECT COUNT(*)
                         FROM subject_offer
                         WHERE subjectID = @subjectID
-                        AND termID = @termID;";
+                        AND semID = @semID;";
 
                     using (MySqlCommand checkCmd = new MySqlCommand(checkQuery, conn))
                     {
                         checkCmd.Parameters.AddWithValue("@subjectID", subjectID);
-                        checkCmd.Parameters.AddWithValue("@termID", termID);
+                        checkCmd.Parameters.AddWithValue("@semID", semID);
 
                         if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
                         {
@@ -217,13 +228,13 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     }
 
                     string insertQuery = @"
-                        INSERT INTO subject_offer (subjectID, termID, subject_code)
-                        VALUES (@subjectID, @termID, @subjectCode);";
+                        INSERT INTO subject_offer (subjectID, semID, subject_code)
+                        VALUES (@subjectID, @semID, @subjectCode);";
 
                     using (MySqlCommand cmd = new MySqlCommand(insertQuery, conn))
                     {
                         cmd.Parameters.AddWithValue("@subjectID", subjectID);
-                        cmd.Parameters.AddWithValue("@termID", termID);
+                        cmd.Parameters.AddWithValue("@semID", semID);
                         cmd.Parameters.AddWithValue("@subjectCode", subjectCode);
 
                         return cmd.ExecuteNonQuery() > 0;

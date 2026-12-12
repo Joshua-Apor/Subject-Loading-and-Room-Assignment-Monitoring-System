@@ -9,6 +9,10 @@ namespace IT13_Room_Assignment_Monitoring_System
     {
         public static User CurrentUser { get; private set; }
         public static UserProfile CurrentProfile { get; private set; }
+        public static int SelectedSemID { get; private set; }
+        public static string SelectedSemesterLabel { get; private set; }
+        public static bool IsViewingHistoricalSemester { get; private set; }
+        public static event EventHandler AcademicSemesterChanged;
 
         public static bool IsLoggedIn => CurrentUser != null;
 
@@ -22,6 +26,18 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             CurrentUser = null;
             CurrentProfile = null;
+            SelectedSemID = 0;
+            SelectedSemesterLabel = null;
+            IsViewingHistoricalSemester = false;
+            AcademicSemesterChanged?.Invoke(null, EventArgs.Empty);
+        }
+
+        public static void ViewAcademicSemester(int semID, string label, bool isCurrent)
+        {
+            SelectedSemID = semID;
+            SelectedSemesterLabel = label;
+            IsViewingHistoricalSemester = !isCurrent;
+            AcademicSemesterChanged?.Invoke(null, EventArgs.Empty);
         }
 
         public static bool IsAdmin() =>

@@ -7,7 +7,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 {
     public partial class ucSemester_year : UserControl
     {
-        private int _termId;
+        private int _semID;
         private bool _isCurrent;
         private int _cornerRadius = 18;
 
@@ -106,7 +106,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 Cursor = Cursors.Hand
             };
             btnView.FlatAppearance.BorderSize = 0;
-            btnView.Click += (s, e) => ViewClicked?.Invoke(this, _termId);
+            btnView.Click += (s, e) => ViewClicked?.Invoke(this, _semID);
 
             this.Controls.AddRange(new Control[]
             {
@@ -116,9 +116,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             ApplyCardTheme(false);
         }
 
-        public void SetData(int termId, string year, string semester, string term, string status, bool isCurrent)
+        public void SetData(int semID, string year, string semester, string term, string status, bool isCurrent)
         {
-            _termId = termId;
+            _semID = semID;
             _isCurrent = isCurrent;
 
             lblYear.Text = year;

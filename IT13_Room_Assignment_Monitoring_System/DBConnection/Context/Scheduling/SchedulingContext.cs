@@ -52,7 +52,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             catch (Exception ex) { ShowDbWarning("assigning faculty load", ex); return false; }
         }
 
-        public bool HasScheduleConflict(int roomID, int sectionID, int slotID, int termID = 0)
+        public bool HasScheduleConflict(int roomID, int sectionID, int slotID, int semID = 0)
         {
             try
             {
@@ -70,14 +70,14 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         AND booked.start_time < requested.end_time
                         AND booked.end_time > requested.start_time
                         AND (sc.roomID=@roomID OR sc.sectionID=@sectionID)
-                        AND (@termID=0 OR so.termID=@termID)
+                        AND (@semID=0 OR so.semID=@semID)
                         LIMIT 1";
                     using (MySqlCommand cmd = new MySqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@slotID", slotID);
                         cmd.Parameters.AddWithValue("@roomID", roomID);
                         cmd.Parameters.AddWithValue("@sectionID", sectionID);
-                        cmd.Parameters.AddWithValue("@termID", termID);
+                        cmd.Parameters.AddWithValue("@semID", semID);
                         return cmd.ExecuteScalar() != null;
                     }
                 }
@@ -94,8 +94,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 {
                     conn.Open();
                     transaction = conn.BeginTransaction();
-                    int termID, profileID;
-                    const string loadQuery = @"SELECT so.termID, fl.userProfileID
+                    int semID, profileID;
+                    const string loadQuery = @"SELECT so.semID, fl.userProfileID
                         FROM faculty_load fl JOIN subject_offer so ON so.offerID=fl.offerID
                         WHERE fl.loadID=@loadID";
                     using (MySqlCommand cmd = new MySqlCommand(loadQuery, conn, transaction))
@@ -104,7 +104,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         using (MySqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (!reader.Read()) throw new Exception("The selected faculty load does not exist.");
-                            termID = Convert.ToInt32(reader["termID"]);
+                            semID = Convert.ToInt32(reader["semID"]);
                             profileID = Convert.ToInt32(reader["userProfileID"]);
                         }
                     }
@@ -130,7 +130,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     }
 
                     if (HasConflictInTransaction(conn, transaction, sched.scheduleID,
-                        termID, profileID, sched.roomID, sched.sectionID, sched.slotID))
+                        semID, profileID, sched.roomID, sched.sectionID, sched.slotID))
                         throw new Exception("The room, section, or faculty member already has an overlapping class.");
 
                     const string insertQuery = @"INSERT INTO schedule
@@ -166,8 +166,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 {
                     conn.Open();
                     transaction = conn.BeginTransaction();
-                    int termID, profileID;
-                    const string loadQuery = @"SELECT so.termID, fl.userProfileID
+                    int semID, profileID;
+                    const string loadQuery = @"SELECT so.semID, fl.userProfileID
                         FROM faculty_load fl JOIN subject_offer so ON so.offerID=fl.offerID
                         WHERE fl.loadID=@loadID";
                     using (MySqlCommand cmd = new MySqlCommand(loadQuery, conn, transaction))
@@ -176,7 +176,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         using (MySqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (!reader.Read()) throw new Exception("The selected faculty load does not exist.");
-                            termID = Convert.ToInt32(reader["termID"]);
+                            semID = Convert.ToInt32(reader["semID"]);
                             profileID = Convert.ToInt32(reader["userProfileID"]);
                         }
                     }
@@ -237,7 +237,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             if (string.Equals(day, other.Item2, StringComparison.OrdinalIgnoreCase) &&
                                 start < other.Item4 && end > other.Item3)
                                 throw new Exception("Selected block time slots overlap each other.");
-                        if (HasConflictInTransaction(conn, transaction, 0, termID,
+                        if (HasConflictInTransaction(conn, transaction, 0, semID,
                             profileID, roomID, sectionID, slotID))
                             throw new Exception("The room, block, or faculty member already has an overlapping class.");
                         pending.Add(Tuple.Create(slotID, day, start, end));
@@ -277,7 +277,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 {
                     conn.Open();
                     transaction = conn.BeginTransaction();
-                    int loadID, oldTermID;
+                    int loadID, oldSemID;
                     const string currentQuery = @"SELECT loadID FROM schedule WHERE scheduleID=@id FOR UPDATE";
                     using (MySqlCommand cmd = new MySqlCommand(currentQuery, conn, transaction))
                     {
@@ -287,13 +287,13 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         loadID = Convert.ToInt32(value);
                     }
 
-                    int targetTermID, maxUnits, newUnits;
+                    int targetSemID, maxUnits, newUnits;
                     const string detailsQuery = @"
-                        SELECT up.max_unit, so.termID, s.lecture_unit, s.lab_unit
+                        SELECT up.max_unit, so.semID, s.lecture_unit, s.lab_unit
                         FROM user_profile up
                         JOIN `user` u ON u.userID=up.userID
                         JOIN subject_offer so ON so.offerID=@offerID
-                        JOIN acad_term at ON at.termID=so.termID
+                        JOIN acad_sem at ON at.semID=so.semID
                         JOIN subject s ON s.subjectID=so.subjectID
                         WHERE up.userProfileID=@profileID AND u.role='Faculty'
                           AND u.is_active=1 AND at.is_available=1
@@ -306,7 +306,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         {
                             if (!reader.Read()) throw new Exception("The selected faculty or subject offering is unavailable.");
                             maxUnits = Convert.ToInt32(reader["max_unit"]);
-                            targetTermID = Convert.ToInt32(reader["termID"]);
+                            targetSemID = Convert.ToInt32(reader["semID"]);
                             newUnits = componentType == "Lecture"
                                 ? Convert.ToInt32(reader["lecture_unit"])
                                 : Convert.ToInt32(reader["lab_unit"]);
@@ -314,7 +314,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     }
                     if (newUnits <= 0) throw new Exception("The subject has no units for the selected component.");
 
-                    const string oldLoadQuery = @"SELECT fl.assigned_unit, so.termID
+                    const string oldLoadQuery = @"SELECT fl.assigned_unit, so.semID
                         FROM faculty_load fl JOIN subject_offer so ON so.offerID=fl.offerID
                         WHERE fl.loadID=@loadID";
                     using (MySqlCommand cmd = new MySqlCommand(oldLoadQuery, conn, transaction))
@@ -323,10 +323,10 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         using (MySqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (!reader.Read()) throw new Exception("The existing faculty load no longer exists.");
-                            oldTermID = Convert.ToInt32(reader["termID"]);
+                            oldSemID = Convert.ToInt32(reader["semID"]);
                         }
                     }
-                    if (oldTermID != targetTermID)
+                    if (oldSemID != targetSemID)
                         throw new Exception("A schedule can only be edited within its academic term.");
 
                     LockResource(conn, transaction, "SELECT roomID FROM room WHERE roomID=@id FOR UPDATE", roomID);
@@ -351,11 +351,11 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
                     const string maxLoadQuery = @"SELECT COALESCE(SUM(assigned_unit),0)
                         FROM faculty_load fl JOIN subject_offer so ON so.offerID=fl.offerID
-                        WHERE fl.userProfileID=@profileID AND so.termID=@termID AND fl.loadID<>@loadID";
+                        WHERE fl.userProfileID=@profileID AND so.semID=@semID AND fl.loadID<>@loadID";
                     using (MySqlCommand cmd = new MySqlCommand(maxLoadQuery, conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", profileID);
-                        cmd.Parameters.AddWithValue("@termID", targetTermID);
+                        cmd.Parameters.AddWithValue("@semID", targetSemID);
                         cmd.Parameters.AddWithValue("@loadID", loadID);
                         if (Convert.ToInt32(cmd.ExecuteScalar()) + newUnits > maxUnits)
                             throw new Exception("This change would exceed the faculty member's maximum teaching load.");
@@ -365,13 +365,13 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         JOIN subject_offer so ON so.offerID=fl.offerID
                         JOIN schedule sc ON sc.loadID=fl.loadID
                         WHERE fl.userProfileID=@profileID AND fl.offerID=@offerID
-                          AND so.termID=@termID AND sc.component_type=@component
+                          AND so.semID=@semID AND sc.component_type=@component
                           AND fl.loadID<>@loadID";
                     using (MySqlCommand cmd = new MySqlCommand(duplicateQuery, conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", profileID);
                         cmd.Parameters.AddWithValue("@offerID", offerID);
-                        cmd.Parameters.AddWithValue("@termID", targetTermID);
+                        cmd.Parameters.AddWithValue("@semID", targetSemID);
                         cmd.Parameters.AddWithValue("@component", componentType);
                         cmd.Parameters.AddWithValue("@loadID", loadID);
                         if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
@@ -379,7 +379,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     }
 
                     if (HasConflictInTransaction(conn, transaction, scheduleID,
-                        targetTermID, profileID, roomID, sectionID, slotID))
+                        targetSemID, profileID, roomID, sectionID, slotID))
                         throw new Exception("The room, block, or faculty member already has an overlapping class.");
 
                     const string updateLoad = @"UPDATE faculty_load
@@ -460,7 +460,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         }
 
         private bool HasConflictInTransaction(MySqlConnection conn, MySqlTransaction transaction,
-            int excludeScheduleID, int termID, int profileID, int roomID, int sectionID, int slotID)
+            int excludeScheduleID, int semID, int profileID, int roomID, int sectionID, int slotID)
         {
             const string query = @"
                 SELECT sc.scheduleID
@@ -469,7 +469,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 JOIN time_slot requested ON requested.slotID=@slotID
                 JOIN faculty_load fl ON fl.loadID=sc.loadID
                 JOIN subject_offer so ON so.offerID=fl.offerID
-                WHERE so.termID=@termID AND sc.scheduleID<>@excludeID
+                WHERE so.semID=@semID AND sc.scheduleID<>@excludeID
                 AND booked.day_of_week=requested.day_of_week
                 AND booked.start_time<requested.end_time
                 AND booked.end_time>requested.start_time
@@ -478,7 +478,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             using (MySqlCommand cmd = new MySqlCommand(query, conn, transaction))
             {
                 cmd.Parameters.AddWithValue("@slotID", slotID);
-                cmd.Parameters.AddWithValue("@termID", termID);
+                cmd.Parameters.AddWithValue("@semID", semID);
                 cmd.Parameters.AddWithValue("@excludeID", excludeScheduleID);
                 cmd.Parameters.AddWithValue("@roomID", roomID);
                 cmd.Parameters.AddWithValue("@sectionID", sectionID);
@@ -496,7 +496,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             }
         }
 
-        public List<ScheduleViewRow> GetScheduleRows(int termID)
+        public List<ScheduleViewRow> GetScheduleRows(int semID)
         {
             List<ScheduleViewRow> rows = new List<ScheduleViewRow>();
             const string query = @"
@@ -517,7 +517,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 JOIN subject s ON s.subjectID=so.subjectID
                 JOIN user_profile up ON up.userProfileID=fl.userProfileID
                 JOIN `user` u ON u.userID=up.userID
-                WHERE so.termID=@termID
+                WHERE so.semID=@semID
                 ORDER BY FIELD(ts.day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'),
                     ts.start_time, sec.program, sec.year_level, sec.section_name, r.room_number;";
             try
@@ -525,7 +525,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 using (MySqlConnection conn = GetConnection())
                 using (MySqlCommand cmd = new MySqlCommand(query, conn))
                 {
-                    cmd.Parameters.AddWithValue("@termID", termID);
+                    cmd.Parameters.AddWithValue("@semID", semID);
                     conn.Open();
                     using (MySqlDataReader reader = cmd.ExecuteReader())
                     {
