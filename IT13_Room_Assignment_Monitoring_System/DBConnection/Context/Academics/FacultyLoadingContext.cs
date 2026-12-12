@@ -41,21 +41,15 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             }
         }
 
-        public class SectionOption
-        {
-            public int SectionID { get; set; }
-            public string DisplayName { get; set; }
-        }
-
         public class RoomOption
         {
             public int RoomID { get; set; }
             public string DisplayName { get; set; }
         }
 
-        public class TimeSlotOption
+        public class MeetingOption
         {
-            public int SlotID { get; set; }
+            public int MeetingID { get; set; }
             public string Day { get; set; }
             public TimeSpan StartTime { get; set; }
             public TimeSpan EndTime { get; set; }
@@ -140,22 +134,6 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     });
         }
 
-        public List<SectionOption> GetSections()
-        {
-            const string query = @"
-                SELECT sectionID, program, year_level, section_name
-                FROM section
-                ORDER BY program, year_level, section_name;";
-
-            return QueryList(query, "loading sections", null, reader =>
-                new SectionOption
-                {
-                    SectionID = Convert.ToInt32(reader["sectionID"]),
-                    DisplayName = reader["program"] + " - Year " +
-                        reader["year_level"] + " - " + reader["section_name"]
-                });
-        }
-
         public List<RoomOption> GetAvailableRooms()
         {
             const string query = @"
@@ -172,19 +150,19 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 });
         }
 
-        public List<TimeSlotOption> GetTimeSlots()
+        public List<MeetingOption> GetOfferingMeetings()
         {
             const string query = @"
-                SELECT slotID, day_of_week, start_time, end_time
-                FROM time_slot
+                SELECT meetingID, day_of_week, start_time, end_time
+                FROM offering_meeting
                 ORDER BY FIELD(day_of_week,
                     'Monday', 'Tuesday', 'Wednesday', 'Thursday',
-                    'Friday', 'Saturday', 'Sunday'), start_time;";
+                    'Friday', 'Saturday'), start_time;";
 
-            return QueryList(query, "loading time slots", null, reader =>
-                new TimeSlotOption
+            return QueryList(query, "loading offering meetings", null, reader =>
+                new MeetingOption
                 {
-                    SlotID = Convert.ToInt32(reader["slotID"]),
+                    MeetingID = Convert.ToInt32(reader["meetingID"]),
                     Day = reader["day_of_week"].ToString(),
                     StartTime = (TimeSpan)reader["start_time"],
                     EndTime = (TimeSpan)reader["end_time"]
@@ -208,12 +186,12 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     ), 0) AS assigned_unit,
                     COALESCE((
                         SELECT SUM(
-                            TIME_TO_SEC(TIMEDIFF(ts.end_time, ts.start_time)) / 3600
+                            TIME_TO_SEC(TIMEDIFF(m.end_time, m.start_time)) / 3600
                         )
                         FROM faculty_load fl
                         INNER JOIN subject_offer so ON fl.offerID = so.offerID
                         INNER JOIN schedule sc ON fl.loadID = sc.loadID
-                        INNER JOIN time_slot ts ON sc.slotID = ts.slotID
+                        INNER JOIN offering_meeting m ON m.meetingID = sc.meetingID
                         WHERE fl.userProfileID = up.userProfileID
                         AND so.semID = @semID
                     ), 0) AS teaching_hours,
@@ -361,405 +339,119 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             }
         }
 
-        public bool AssignFaculty(
-            int userProfileID,
-            int offerID,
-            int sectionID,
-            int roomID,
-            int slotID,
-            string componentType)
+        public bool AssignFaculty(int userProfileID, int offerID, string componentType)
         {
-            if (componentType != "Lecture" &&
-                componentType != "Laboratory")
-            {
-                MessageBox.Show(
-                    "Select a valid teaching component.",
-                    "Invalid Component",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
-                return false;
-            }
-
             MySqlTransaction transaction = null;
-
             try
             {
                 using (MySqlConnection conn = GetConnection())
                 {
                     conn.Open();
                     transaction = conn.BeginTransaction();
-
-                    int assignedUnit;
-                    int maxUnit;
-                    int semID;
-
-                    string detailsQuery = @"
-                        SELECT
-                            up.max_unit,
-                            so.semID,
-                            s.lecture_unit,
-                            s.lab_unit
-                        FROM user_profile up
-                        INNER JOIN `user` u ON up.userID = u.userID
-                        INNER JOIN subject_offer so ON so.offerID = @offerID
-                        INNER JOIN acad_sem at ON so.semID = at.semID
-                        INNER JOIN subject s ON so.subjectID = s.subjectID
-                        WHERE up.userProfileID = @profileID
-                        AND u.role = 'Faculty'
-                        AND u.is_active = 1
-                        AND at.is_available = 1
-                        FOR UPDATE;";
-
-                    using (MySqlCommand cmd =
-                        new MySqlCommand(detailsQuery, conn, transaction))
+                    int semID, assignedUnit, maxUnit;
+                    const string details = @"SELECT up.max_unit, so.semID, s.lecture_unit, s.lab_unit
+                        FROM user_profile up JOIN `user` u ON u.userID=up.userID
+                        JOIN subject_offer so ON so.offerID=@offerID JOIN acad_sem sem ON sem.semID=so.semID
+                        JOIN subject s ON s.subjectID=so.subjectID
+                        WHERE up.userProfileID=@profileID AND u.role='Faculty' AND u.is_active=1 AND sem.is_available=1 FOR UPDATE";
+                    using (MySqlCommand cmd = new MySqlCommand(details, conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
                         cmd.Parameters.AddWithValue("@offerID", offerID);
-
                         using (MySqlDataReader reader = cmd.ExecuteReader())
                         {
-                            if (!reader.Read())
-                            {
-                                throw new Exception(
-                                    "The selected faculty member or subject offering is unavailable.");
-                            }
-
+                            if (!reader.Read()) throw new Exception("The selected faculty member or offering is unavailable.");
                             maxUnit = Convert.ToInt32(reader["max_unit"]);
                             semID = Convert.ToInt32(reader["semID"]);
-
-                            assignedUnit = componentType == "Lecture"
-                                ? Convert.ToInt32(reader["lecture_unit"])
-                                : Convert.ToInt32(reader["lab_unit"]);
+                            assignedUnit = componentType == "Lecture" ? Convert.ToInt32(reader["lecture_unit"]) : Convert.ToInt32(reader["lab_unit"]);
                         }
                     }
-
-                    if (assignedUnit <= 0)
+                    if (componentType != "Lecture" && componentType != "Laboratory") throw new Exception("Choose a valid component.");
+                    if (assignedUnit <= 0) throw new Exception("The subject has no units for this component.");
+                    using (MySqlCommand cmd = new MySqlCommand("SELECT userProfileID FROM user_profile WHERE userProfileID=@id FOR UPDATE", conn, transaction))
                     {
-                        throw new Exception(
-                            "The selected subject does not have units for this component.");
+                        cmd.Parameters.AddWithValue("@id", userProfileID);
+                        if (cmd.ExecuteScalar() == null) throw new Exception("The faculty member no longer exists.");
                     }
-
-                    LockAssignmentResources(conn, transaction, userProfileID, roomID, sectionID);
-                    string roomCheckQuery = @"
-                        SELECT COUNT(*)
-                        FROM room
-                        WHERE roomID = @roomID
-                        AND is_available = 1;";
-
-                    using (MySqlCommand cmd =
-                        new MySqlCommand(roomCheckQuery, conn, transaction))
+                    using (MySqlCommand cmd = new MySqlCommand("SELECT COUNT(*) FROM offering_meeting WHERE offerID=@offerID AND component_type=@component", conn, transaction))
                     {
-                        cmd.Parameters.AddWithValue("@roomID", roomID);
-
-                        if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
-                        {
-                            throw new Exception(
-                                "The selected room is unavailable.");
-                        }
+                        cmd.Parameters.AddWithValue("@offerID", offerID);
+                        cmd.Parameters.AddWithValue("@component", componentType);
+                        if (Convert.ToInt32(cmd.ExecuteScalar()) == 0) throw new Exception("Set the offering's meeting time before assigning faculty.");
                     }
-
-                    string sectionCheckQuery = @"
-                        SELECT COUNT(*)
-                        FROM section
-                        WHERE sectionID = @sectionID;";
-
-                    using (MySqlCommand cmd =
-                        new MySqlCommand(sectionCheckQuery, conn, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@sectionID", sectionID);
-
-                        if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
-                        {
-                            throw new Exception(
-                                "The selected section does not exist.");
-                        }
-                    }
-
-                    const string capacityQuery = @"
-                        SELECT s.student_count, r.capacity
-                        FROM section s CROSS JOIN room r
-                        WHERE s.sectionID = @sectionID AND r.roomID = @roomID;";
-                    using (MySqlCommand cmd = new MySqlCommand(capacityQuery, conn, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@sectionID", sectionID);
-                        cmd.Parameters.AddWithValue("@roomID", roomID);
-                        using (MySqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            if (!reader.Read())
-                                throw new Exception("The selected section or room does not exist.");
-                            int studentCount = Convert.ToInt32(reader["student_count"]);
-                            int roomCapacity = Convert.ToInt32(reader["capacity"]);
-                            if (studentCount > roomCapacity)
-                                throw new Exception("The selected room capacity (" + roomCapacity +
-                                    ") is too small for this section (" + studentCount + " students).");
-                        }
-                    }
-                    string duplicateQuery = @"
-                        SELECT COUNT(*)
-                        FROM faculty_load fl
-                        INNER JOIN subject_offer so
-                            ON fl.offerID = so.offerID
-                        INNER JOIN schedule sc
-                            ON fl.loadID = sc.loadID
-                        WHERE fl.userProfileID = @profileID
-                        AND fl.offerID = @offerID
-                        AND so.semID = @semID
-                        AND sc.component_type = @component;";
-
-                    using (MySqlCommand cmd =
-                        new MySqlCommand(duplicateQuery, conn, transaction))
+                    const string duplicate = @"SELECT COUNT(*) FROM faculty_load WHERE userProfileID=@profileID
+                        AND offerID=@offerID AND component_type=@component";
+                    using (MySqlCommand cmd = new MySqlCommand(duplicate, conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
                         cmd.Parameters.AddWithValue("@offerID", offerID);
-                        cmd.Parameters.AddWithValue("@semID", semID);
                         cmd.Parameters.AddWithValue("@component", componentType);
-
-                        if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
-                        {
-                            throw new Exception(
-                                "This faculty member already has this subject component assigned.");
-                        }
+                        if (Convert.ToInt32(cmd.ExecuteScalar()) > 0) throw new Exception("This faculty member already has this offering component assigned.");
                     }
-
-                    string loadQuery = @"
-                        SELECT COALESCE(SUM(fl.assigned_unit), 0)
-                        FROM faculty_load fl
-                        INNER JOIN subject_offer so
-                            ON fl.offerID = so.offerID
-                        WHERE fl.userProfileID = @profileID
-                        AND so.semID = @semID;";
-
+                    const string conflict = @"SELECT COUNT(*) FROM schedule otherSchedule
+                        JOIN faculty_load otherLoad ON otherLoad.loadID=otherSchedule.loadID
+                        JOIN offering_meeting otherMeeting ON otherMeeting.meetingID=otherSchedule.meetingID
+                        JOIN offering_meeting newMeeting ON newMeeting.offerID=@offerID AND newMeeting.component_type=@component
+                        JOIN subject_offer otherOffer ON otherOffer.offerID=otherLoad.offerID
+                        WHERE otherLoad.userProfileID=@profileID AND otherOffer.semID=@semID
+                          AND otherMeeting.day_of_week=newMeeting.day_of_week
+                          AND otherMeeting.start_time<newMeeting.end_time AND otherMeeting.end_time>newMeeting.start_time";
+                    using (MySqlCommand cmd = new MySqlCommand(conflict, conn, transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                        cmd.Parameters.AddWithValue("@offerID", offerID);
+                        cmd.Parameters.AddWithValue("@component", componentType);
+                        cmd.Parameters.AddWithValue("@semID", semID);
+                        if (Convert.ToInt32(cmd.ExecuteScalar()) > 0) throw new Exception("The faculty member has another class that overlaps this meeting time.");
+                    }
                     int currentLoad;
-
-                    using (MySqlCommand cmd =
-                        new MySqlCommand(loadQuery, conn, transaction))
+                    using (MySqlCommand cmd = new MySqlCommand(@"SELECT COALESCE(SUM(assigned_unit),0) FROM faculty_load
+                        WHERE userProfileID=@profileID AND offerID IN (SELECT offerID FROM subject_offer WHERE semID=@semID)", conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
                         cmd.Parameters.AddWithValue("@semID", semID);
-
                         currentLoad = Convert.ToInt32(cmd.ExecuteScalar());
                     }
-
-                    if (currentLoad + assignedUnit > maxUnit)
-                    {
-                        throw new Exception(
-                            "Assignment rejected. The maximum teaching load is " +
-                            maxUnit + " units. Current load: " + currentLoad +
-                            " units. Requested: " + assignedUnit + " units.");
-                    }
-
-                    string slotQuery = @"
-                        SELECT day_of_week, start_time, end_time
-                        FROM time_slot
-                        WHERE slotID = @slotID;";
-
-                    string day;
-                    TimeSpan startTime;
-                    TimeSpan endTime;
-
-                    using (MySqlCommand cmd =
-                        new MySqlCommand(slotQuery, conn, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@slotID", slotID);
-
-                        using (MySqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            if (!reader.Read())
-                            {
-                                throw new Exception(
-                                    "The selected time slot does not exist.");
-                            }
-
-                            day = reader["day_of_week"].ToString();
-                            startTime = (TimeSpan)reader["start_time"];
-                            endTime = (TimeSpan)reader["end_time"];
-                        }
-                    }
-
-                    if (endTime <= startTime)
-                    {
-                        throw new Exception(
-                            "The selected time slot has an invalid time range.");
-                    }
-
-                    CheckScheduleConflict(
-                        conn,
-                        transaction,
-                        userProfileID,
-                        offerID,
-                        sectionID,
-                        roomID,
-                        day,
-                        startTime,
-                        endTime);
-
-                    string insertLoadQuery = @"
-                        INSERT INTO faculty_load
-                            (userProfileID, offerID, assigned_unit,
-                             is_overload, approval_status)
-                        VALUES
-                            (@profileID, @offerID, @units, 0, 'Approved');
-
-                        SELECT LAST_INSERT_ID();";
-
+                    if (currentLoad + assignedUnit > maxUnit) throw new Exception("This assignment would exceed the faculty member's maximum teaching load.");
                     int loadID;
-
-                    using (MySqlCommand cmd =
-                        new MySqlCommand(insertLoadQuery, conn, transaction))
+                    const string insertLoad = @"INSERT INTO faculty_load
+                        (userProfileID, offerID, component_type, assigned_unit, is_overload, approval_status)
+                        VALUES (@profileID,@offerID,@component,@units,0,'Approved')";
+                    using (MySqlCommand cmd = new MySqlCommand(insertLoad, conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
                         cmd.Parameters.AddWithValue("@offerID", offerID);
-                        cmd.Parameters.AddWithValue("@units", assignedUnit);
-
-                        loadID = Convert.ToInt32(cmd.ExecuteScalar());
-                    }
-
-                    string insertScheduleQuery = @"
-                        INSERT INTO schedule
-                            (roomID, loadID, sectionID, slotID, component_type)
-                        VALUES
-                            (@roomID, @loadID, @sectionID, @slotID, @component);";
-
-                    using (MySqlCommand cmd =
-                        new MySqlCommand(insertScheduleQuery, conn, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@roomID", roomID);
-                        cmd.Parameters.AddWithValue("@loadID", loadID);
-                        cmd.Parameters.AddWithValue("@sectionID", sectionID);
-                        cmd.Parameters.AddWithValue("@slotID", slotID);
                         cmd.Parameters.AddWithValue("@component", componentType);
-
+                        cmd.Parameters.AddWithValue("@units", assignedUnit);
                         cmd.ExecuteNonQuery();
                     }
-
+                    using (MySqlCommand cmd = new MySqlCommand("SELECT LAST_INSERT_ID()", conn, transaction))
+                        loadID = Convert.ToInt32(cmd.ExecuteScalar());
+                    using (MySqlCommand cmd = new MySqlCommand(@"INSERT INTO schedule(loadID,meetingID)
+                        SELECT @loadID, meetingID FROM offering_meeting WHERE offerID=@offerID AND component_type=@component", conn, transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@loadID", loadID);
+                        cmd.Parameters.AddWithValue("@offerID", offerID);
+                        cmd.Parameters.AddWithValue("@component", componentType);
+                        cmd.ExecuteNonQuery();
+                    }
                     transaction.Commit();
                     return true;
                 }
             }
             catch (Exception ex)
             {
-                if (transaction != null)
-                {
-                    try
-                    {
-                        transaction.Rollback();
-                    }
-                    catch
-                    {
-                    }
-                }
-
-                MessageBox.Show(
-                    ex.Message,
-                    "Faculty Assignment",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
+                if (transaction != null) { try { transaction.Rollback(); } catch { } }
+                MessageBox.Show(ex.Message, "Faculty Assignment", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
-            finally
-            {
-                if (transaction != null)
-                    transaction.Dispose();
-            }
+            finally { if (transaction != null) transaction.Dispose(); }
         }
 
-        private void LockAssignmentResources(
-            MySqlConnection conn, MySqlTransaction transaction,
-            int userProfileID, int roomID, int sectionID)
+        public bool AssignFaculty(int userProfileID, int offerID, int roomID, int meetingID, string componentType)
         {
-            const string roomQuery = "SELECT roomID FROM room WHERE roomID=@id FOR UPDATE";
-            const string sectionQuery = "SELECT sectionID FROM section WHERE sectionID=@id FOR UPDATE";
-            const string facultyQuery = "SELECT userProfileID FROM user_profile WHERE userProfileID=@id FOR UPDATE";
-
-            using (MySqlCommand cmd = new MySqlCommand(roomQuery, conn, transaction))
-            {
-                cmd.Parameters.AddWithValue("@id", roomID);
-                if (cmd.ExecuteScalar() == null) throw new Exception("The selected room does not exist.");
-            }
-            using (MySqlCommand cmd = new MySqlCommand(sectionQuery, conn, transaction))
-            {
-                cmd.Parameters.AddWithValue("@id", sectionID);
-                if (cmd.ExecuteScalar() == null) throw new Exception("The selected section does not exist.");
-            }
-            using (MySqlCommand cmd = new MySqlCommand(facultyQuery, conn, transaction))
-            {
-                cmd.Parameters.AddWithValue("@id", userProfileID);
-                if (cmd.ExecuteScalar() == null) throw new Exception("The selected faculty member does not exist.");
-            }
+            return AssignFaculty(userProfileID, offerID, componentType);
         }
 
-        private void CheckScheduleConflict(
-            MySqlConnection conn,
-            MySqlTransaction transaction,
-            int userProfileID,
-            int offerID,
-            int sectionID,
-            int roomID,
-            string day,
-            TimeSpan startTime,
-            TimeSpan endTime)
-        {
-            string query = @"
-                SELECT
-                    fl.userProfileID,
-                    sc.roomID,
-                    sc.sectionID
-                FROM schedule sc
-                INNER JOIN faculty_load fl ON sc.loadID = fl.loadID
-                INNER JOIN subject_offer so ON fl.offerID = so.offerID
-                INNER JOIN time_slot ts ON sc.slotID = ts.slotID
-                WHERE so.semID = (
-                    SELECT semID
-                    FROM subject_offer
-                    WHERE offerID = @offerID
-                )
-                AND ts.day_of_week = @day
-                AND ts.start_time < @endTime
-                AND ts.end_time > @startTime
-                AND (
-                    fl.userProfileID = @profileID
-                    OR sc.roomID = @roomID
-                    OR sc.sectionID = @sectionID
-                )
-                LIMIT 1 FOR UPDATE;";
-
-            using (MySqlCommand cmd =
-                new MySqlCommand(query, conn, transaction))
-            {
-                cmd.Parameters.AddWithValue("@profileID", userProfileID);
-                cmd.Parameters.AddWithValue("@offerID", offerID);
-                cmd.Parameters.AddWithValue("@roomID", roomID);
-                cmd.Parameters.AddWithValue("@sectionID", sectionID);
-                cmd.Parameters.AddWithValue("@day", day);
-                cmd.Parameters.AddWithValue("@startTime", startTime);
-                cmd.Parameters.AddWithValue("@endTime", endTime);
-
-                using (MySqlDataReader reader = cmd.ExecuteReader())
-                {
-                    if (reader.Read())
-                    {
-                        if (Convert.ToInt32(reader["userProfileID"]) == userProfileID)
-                        {
-                            throw new Exception(
-                                "The faculty member already has a class during this time.");
-                        }
-
-                        if (Convert.ToInt32(reader["roomID"]) == roomID)
-                        {
-                            throw new Exception(
-                                "The selected room is already occupied during this time.");
-                        }
-
-                        if (Convert.ToInt32(reader["sectionID"]) == sectionID)
-                        {
-                            throw new Exception(
-                                "The selected section already has a class during this time.");
-                        }
-                    }
-                }
-            }
-        }
     }
 }

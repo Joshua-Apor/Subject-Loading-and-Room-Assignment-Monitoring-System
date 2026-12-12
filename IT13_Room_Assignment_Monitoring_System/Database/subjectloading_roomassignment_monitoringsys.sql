@@ -92,16 +92,6 @@ CREATE TABLE `subject_program` (
         REFERENCES `program`(`programID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- 8. subject_offer
-CREATE TABLE `subject_offer` (
-    `offerID` INT AUTO_INCREMENT PRIMARY KEY,
-    `subjectID` INT NOT NULL,
-    `semID` INT NOT NULL,
-    `subject_code` VARCHAR(30) NOT NULL,
-    CONSTRAINT `fk_offer_subject` FOREIGN KEY (`subjectID`) REFERENCES `subject`(`subjectID`) ON DELETE CASCADE,
-    CONSTRAINT `fk_offer_sem` FOREIGN KEY (`semID`) REFERENCES `acad_sem`(`semID`) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
 -- 9. Room
 CREATE TABLE `room` (
     `roomID` INT AUTO_INCREMENT PRIMARY KEY,
@@ -111,21 +101,33 @@ CREATE TABLE `room` (
     `is_available` TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB;
 
--- 10. Section
-CREATE TABLE `section` (
-    `sectionID` INT AUTO_INCREMENT PRIMARY KEY,
-    `program` VARCHAR(100) NOT NULL,
-    `year_level` INT NOT NULL,
-    `section_name` VARCHAR(50) NOT NULL,
-    `student_count` INT NOT NULL DEFAULT 0
+-- 10. subject_offer
+CREATE TABLE `subject_offer` (
+    `offerID` INT AUTO_INCREMENT PRIMARY KEY,
+    `subjectID` INT NOT NULL,
+    `semID` INT NOT NULL,
+    `subject_code` SMALLINT UNSIGNED NOT NULL,
+    UNIQUE KEY `uq_offer_sem_subject_code` (`semID`, `subject_code`),
+    CONSTRAINT `chk_offer_subject_code` CHECK (`subject_code` BETWEEN 1 AND 9999),
+    CONSTRAINT `fk_offer_subject` FOREIGN KEY (`subjectID`) REFERENCES `subject`(`subjectID`) ON DELETE CASCADE,
+    CONSTRAINT `fk_offer_sem` FOREIGN KEY (`semID`) REFERENCES `acad_sem`(`semID`) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- 11. time_slot
-CREATE TABLE `time_slot` (
-    `slotID` INT AUTO_INCREMENT PRIMARY KEY,
-    `day_of_week` VARCHAR(20) NOT NULL,
+-- 11. offering_meeting
+CREATE TABLE `offering_meeting` (
+    `meetingID` INT AUTO_INCREMENT PRIMARY KEY,
+    `offerID` INT NOT NULL,
+    `component_type` ENUM('Lecture', 'Laboratory') NOT NULL,
+    `day_of_week` ENUM('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday') NOT NULL,
     `start_time` TIME NOT NULL,
-    `end_time` TIME NOT NULL
+    `end_time` TIME NOT NULL,
+    `roomID` INT NOT NULL,
+    UNIQUE KEY `uq_meeting_pattern` (`offerID`, `component_type`, `day_of_week`, `start_time`, `end_time`, `roomID`),
+    KEY `idx_meeting_room_day_time` (`roomID`, `day_of_week`, `start_time`, `end_time`),
+    KEY `idx_meeting_offer_component` (`offerID`, `component_type`),
+    CONSTRAINT `chk_meeting_time_range` CHECK (`end_time` > `start_time`),
+    CONSTRAINT `fk_meeting_offer` FOREIGN KEY (`offerID`) REFERENCES `subject_offer`(`offerID`) ON DELETE CASCADE,
+    CONSTRAINT `fk_meeting_room` FOREIGN KEY (`roomID`) REFERENCES `room`(`roomID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- 12. faculty_load
@@ -133,6 +135,7 @@ CREATE TABLE `faculty_load` (
     `loadID` INT AUTO_INCREMENT PRIMARY KEY,
     `userProfileID` INT NOT NULL,
     `offerID` INT NOT NULL,
+    `component_type` ENUM('Lecture', 'Laboratory') NOT NULL,
     `assigned_unit` INT NOT NULL,
     `is_overload` TINYINT(1) NOT NULL DEFAULT 0,
     `approval_status` VARCHAR(30) NOT NULL DEFAULT 'Pending',
@@ -140,16 +143,12 @@ CREATE TABLE `faculty_load` (
     CONSTRAINT `fk_load_offer` FOREIGN KEY (`offerID`) REFERENCES `subject_offer`(`offerID`) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- 13. schedule
+-- 13. schedule links faculty loads to the offering's meeting rows.
 CREATE TABLE `schedule` (
     `scheduleID` INT AUTO_INCREMENT PRIMARY KEY,
-    `roomID` INT NOT NULL,
     `loadID` INT NOT NULL,
-    `sectionID` INT NOT NULL,
-    `slotID` INT NOT NULL,
-    `component_type` ENUM('Lecture', 'Laboratory') NOT NULL,
-    CONSTRAINT `fk_sched_room` FOREIGN KEY (`roomID`) REFERENCES `room`(`roomID`) ON DELETE RESTRICT,
+    `meetingID` INT NOT NULL,
+    UNIQUE KEY `uq_schedule_load_meeting` (`loadID`, `meetingID`),
     CONSTRAINT `fk_sched_load` FOREIGN KEY (`loadID`) REFERENCES `faculty_load`(`loadID`) ON DELETE CASCADE,
-    CONSTRAINT `fk_sched_section` FOREIGN KEY (`sectionID`) REFERENCES `section`(`sectionID`) ON DELETE CASCADE,
-    CONSTRAINT `fk_sched_slot` FOREIGN KEY (`slotID`) REFERENCES `time_slot`(`slotID`) ON DELETE RESTRICT
+    CONSTRAINT `fk_sched_meeting` FOREIGN KEY (`meetingID`) REFERENCES `offering_meeting`(`meetingID`) ON DELETE CASCADE
 ) ENGINE=InnoDB;

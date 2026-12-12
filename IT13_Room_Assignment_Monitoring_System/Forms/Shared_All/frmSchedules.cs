@@ -17,10 +17,10 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly FacilityContext _facilities = new FacilityContext();
         private readonly TextBox _search;
         private readonly TextBox _scheduleSearch;
-        private readonly ComboBox _blockFilter;
+        private readonly ComboBox _subjectCodeFilter;
         private readonly Button _editButton;
         private readonly Button _deleteButton;
-        private readonly Button _addBlockSlotsButton;
+        private readonly Button _addSlotsButton;
         private readonly Label _semesterLabel;
         private readonly Timer _refreshTimer = new Timer();
         private readonly HashSet<string> _selectedDays =
@@ -33,12 +33,17 @@ namespace IT13_Room_Assignment_Monitoring_System
         public frmSchedules()
         {
             InitializeComponent();
+            // Offerings now own their recurring meetings; faculty loading links staff to those meetings.
+            btnNewSched.Visible = false;
+            btnAddSlots.Visible = false;
+            btnEditSchedule.Visible = false;
+            btnDeleteSchedule.Visible = false;
             _search = txtSearch;
             _scheduleSearch = txtScheduleSearch;
-            _blockFilter = cmbBlockFilter;
+            _subjectCodeFilter = cmbSubjectCodeFilter;
             _editButton = btnEditSchedule;
             _deleteButton = btnDeleteSchedule;
-            _addBlockSlotsButton = btnAddBlockSlots;
+            _addSlotsButton = btnAddSlots;
             _semesterLabel = lblScheduleSemester;
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
             ConfigureToolbar();
@@ -54,7 +59,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             cmbDay.Items.Clear();
             cmbDay.Items.Add("All Days");
-            foreach (string day in _facilities.GetTimeSlots().Select(x => x.dayOfweek).Distinct())
+            foreach (string day in _facilities.GetOfferingMeetings().Select(x => x.DayOfWeek).Distinct())
                 cmbDay.Items.Add(day);
             cmbDay.SelectedIndexChanged += DayFilterSelectionChanged;
             if (cmbDay.Items.Count > 0) cmbDay.SelectedIndex = 0;
@@ -65,18 +70,12 @@ namespace IT13_Room_Assignment_Monitoring_System
             ConfigureMeridiemFilter();
             cmbMeridiem.SelectedIndexChanged += (s, e) => ApplyFilters();
             ConfigureDayButtons();
-            _blockFilter.Items.Clear();
-            _blockFilter.Items.Add("All Blocks");
-            foreach (var section in _faculty.GetSections())
-                _blockFilter.Items.Add(section.DisplayName);
-            _blockFilter.SelectedIndexChanged += (s, e) => ApplyFilters();
-            _blockFilter.SelectedIndex = 0;
+            _subjectCodeFilter.Items.Clear();
+            _subjectCodeFilter.Items.Add("All Subject Codes");
+            _subjectCodeFilter.SelectedIndexChanged += (s, e) => ApplyFilters();
+            _subjectCodeFilter.SelectedIndex = 0;
 
-            _addBlockSlotsButton.Click += AddBlockSlotsToSelected;
-            _editButton.Click += EditSelectedSchedule;
-            _deleteButton.Click += DeleteSelectedSchedule;
             dgvSchedules.SelectionChanged += (s, e) => UpdateActionButtons();
-            dgvSchedules.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) EditSelectedSchedule(s, e); };
         }
 
         private void ConfigureMeridiemFilter()
@@ -183,22 +182,28 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             if (_semID <= 0) return;
             _rows = _schedules.GetScheduleRows(_semID);
+            string selectedCode = _subjectCodeFilter.SelectedItem as string;
+            _subjectCodeFilter.Items.Clear();
+            _subjectCodeFilter.Items.Add("All Subject Codes");
+            foreach (string code in _rows.Select(x => x.SubjectCode).Distinct().OrderBy(x => x))
+                _subjectCodeFilter.Items.Add(code);
+            _subjectCodeFilter.SelectedItem = _subjectCodeFilter.Items.Contains(selectedCode) ? selectedCode : "All Subject Codes";
             ApplyFilters();
         }
 
         private void ApplyFilters()
         {
-            if (_semID <= 0 || cmbDay.SelectedItem == null || _blockFilter.SelectedItem == null) return;
+            if (_semID <= 0 || cmbDay.SelectedItem == null || _subjectCodeFilter.SelectedItem == null) return;
             string day = cmbDay.SelectedItem.ToString();
-            string block = _blockFilter.SelectedItem.ToString();
+            string subjectCode = _subjectCodeFilter.SelectedItem.ToString();
             string search = _search.Text.Trim();
             string scheduleSearch = _scheduleSearch.Text.Trim();
             string timeSearch = txtTime.Text.Trim();
             string meridiem = cmbMeridiem.SelectedItem == null
                 ? "All"
                 : cmbMeridiem.SelectedItem.ToString();
-            int? selectedScheduleID = dgvSchedules.SelectedRows.Count > 0
-                ? (dgvSchedules.SelectedRows[0].Tag as SchedulingContext.ScheduleViewRow)?.ScheduleID
+            int? selectedMeetingID = dgvSchedules.SelectedRows.Count > 0
+                ? (dgvSchedules.SelectedRows[0].Tag as SchedulingContext.ScheduleViewRow)?.MeetingID
                 : (int?)null;
             dgvSchedules.Rows.Clear();
 
@@ -208,7 +213,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     continue;
                 if (_selectedDays.Count == 0 && day != "All Days" && !MatchesDay(row.Day, day))
                     continue;
-                if (block != "All Blocks" && !string.Equals(block, row.Section, StringComparison.OrdinalIgnoreCase))
+                if (subjectCode != "All Subject Codes" && !string.Equals(subjectCode, row.SubjectCode, StringComparison.OrdinalIgnoreCase))
                     continue;
                 if (timeSearch.Length > 0 &&
                     row.Time.IndexOf(timeSearch, StringComparison.OrdinalIgnoreCase) < 0)
@@ -220,17 +225,17 @@ namespace IT13_Room_Assignment_Monitoring_System
                     continue;
 
                 int index = dgvSchedules.Rows.Add(row.Day, row.Time, row.Subject,
-                    row.Section, row.Faculty, row.Room, row.Component + " - Clear");
+                    row.SubjectCode, row.Faculty, row.Room, row.Component + " - Clear");
                 dgvSchedules.Rows[index].Tag = row;
             }
-            RestoreSelectedRow(selectedScheduleID);
+            RestoreSelectedRow(selectedMeetingID);
             UpdateActionButtons();
         }
 
         private bool MatchesSearch(SchedulingContext.ScheduleViewRow row, string search)
         {
             if (string.IsNullOrEmpty(search)) return true;
-            string searchable = row.Subject + " " + row.Section + " " + row.Faculty + " " +
+            string searchable = row.Subject + " " + row.SubjectCode + " " + row.Faculty + " " +
                 row.Room + " " + row.Day;
             return searchable.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
         }
@@ -275,14 +280,14 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
         }
 
-        private void RestoreSelectedRow(int? scheduleID)
+        private void RestoreSelectedRow(int? meetingID)
         {
-            if (!scheduleID.HasValue) return;
+            if (!meetingID.HasValue) return;
             foreach (DataGridViewRow gridRow in dgvSchedules.Rows)
             {
                 SchedulingContext.ScheduleViewRow row =
                     gridRow.Tag as SchedulingContext.ScheduleViewRow;
-                if (row != null && row.ScheduleID == scheduleID.Value)
+                if (row != null && row.MeetingID == meetingID.Value)
                 {
                     gridRow.Selected = true;
                     dgvSchedules.CurrentCell = gridRow.Cells[0];
@@ -312,46 +317,41 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
             var faculty = _faculty.GetFacultyMembers();
             var offerings = _faculty.GetAvailableOfferings(_semID);
-            var sections = _faculty.GetSections();
             var rooms = _faculty.GetAvailableRooms();
-            var slots = _faculty.GetTimeSlots();
-            if (faculty.Count == 0 || offerings.Count == 0 || sections.Count == 0 ||
-                rooms.Count == 0 || slots.Count == 0)
+            var slots = _faculty.GetOfferingMeetings();
+            if (faculty.Count == 0 || offerings.Count == 0 || rooms.Count == 0 || slots.Count == 0)
             {
-                MessageBox.Show("Configure faculty, subject offerings, blocks/sections, available rooms, and time slots first.",
+                MessageBox.Show("Configure faculty, subject offerings, available rooms, and time slots first.",
                     "Missing Records", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             string[] facultyOptions = faculty.ConvertAll(x => x.DisplayName).ToArray();
             string[] offeringOptions = offerings.ConvertAll(x => x.DisplayName).ToArray();
-            string[] sectionOptions = sections.ConvertAll(x => x.DisplayName).ToArray();
             string[] roomOptions = rooms.ConvertAll(x => x.DisplayName).ToArray();
             string[] slotOptions = slots.ConvertAll(x => x.DisplayName).ToArray();
-            using (SampleEntryDialog dlg = new SampleEntryDialog("Create Schedule for a Block / Section", new[]
+            using (SampleEntryDialog dlg = new SampleEntryDialog("Create Schedule for a Subject Offering", new[]
             {
                 ("Faculty", facultyOptions[0], facultyOptions),
                 ("Subject", offeringOptions[0], offeringOptions),
-                ("Block / Section", sectionOptions[0], sectionOptions),
                 ("Room", roomOptions[0], roomOptions),
-                ("Day / Time Slot", slotOptions[0], slotOptions),
+                ("Day / Time", slotOptions[0], slotOptions),
                 ("Component", "Lecture", new[] { "Lecture", "Laboratory" })
             }))
             {
                 if (dlg.ShowDialog() != DialogResult.OK) return;
                 var f = faculty.Find(x => x.DisplayName == dlg.Values["Faculty"]);
                 var o = offerings.Find(x => x.DisplayName == dlg.Values["Subject"]);
-                var sec = sections.Find(x => x.DisplayName == dlg.Values["Block / Section"]);
                 var room = rooms.Find(x => x.DisplayName == dlg.Values["Room"]);
-                var slot = slots.Find(x => x.DisplayName == dlg.Values["Day / Time Slot"]);
-                if (f == null || o == null || sec == null || room == null || slot == null)
+                var slot = slots.Find(x => x.DisplayName == dlg.Values["Day / Time"]);
+                if (f == null || o == null || room == null || slot == null)
                 {
                     MessageBox.Show("Select valid schedule details.", "Invalid Schedule",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                if (_faculty.AssignFaculty(f.UserProfileID, o.OfferID, sec.SectionID,
-                    room.RoomID, slot.SlotID, dlg.Values["Component"]))
+                if (_faculty.AssignFaculty(f.UserProfileID, o.OfferID,
+                    room.RoomID, slot.MeetingID, dlg.Values["Component"]))
                 {
                     ResetFiltersAndReload();
                     MessageBox.Show("Schedule created successfully.", "Schedule Saved",
@@ -360,7 +360,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
         }
 
-        private void AddBlockSlotsToSelected(object sender, EventArgs e)
+        private void AddSlotsToSelected(object sender, EventArgs e)
         {
             if (dgvSchedules.SelectedRows.Count == 0) return;
             SchedulingContext.ScheduleViewRow row =
@@ -368,12 +368,12 @@ namespace IT13_Room_Assignment_Monitoring_System
             if (row == null) return;
 
             var existing = _schedules.GetSchedules().FindAll(x => x.loadID == row.LoadID)
-                .ConvertAll(x => x.slotID);
-            var slots = _faculty.GetTimeSlots();
-            var candidates = slots.FindAll(x => !existing.Contains(x.SlotID));
+                .ConvertAll(x => x.meetingID);
+            var slots = _faculty.GetOfferingMeetings();
+            var candidates = slots.FindAll(x => !existing.Contains(x.MeetingID));
             if (candidates.Count == 0)
             {
-                MessageBox.Show("This block already uses every configured time slot for the selected class.",
+                MessageBox.Show("This offering already uses every configured time slot.",
                     "No Additional Slots", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -383,14 +383,14 @@ namespace IT13_Room_Assignment_Monitoring_System
             using (Button save = new Button())
             using (Button cancel = new Button())
             {
-                dialog.Text = "Add Time Slots to Block";
+                dialog.Text = "Add Meetings to Subject Offering";
                 dialog.StartPosition = FormStartPosition.CenterParent;
                 dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
                 dialog.MinimizeBox = false;
                 dialog.MaximizeBox = false;
                 dialog.ClientSize = new Size(440, 430);
                 Label heading = new Label {
-                    Text = row.Subject + " - " + row.Section + Environment.NewLine +
+                    Text = row.Subject + " - Subject Code " + row.SubjectCode + Environment.NewLine +
                         "Select additional class meetings:",
                     Dock = DockStyle.Top, Height = 48, Padding = new Padding(10),
                     Font = new Font("Segoe UI", 9F, FontStyle.Bold)
@@ -419,14 +419,14 @@ namespace IT13_Room_Assignment_Monitoring_System
                 dialog.CancelButton = cancel;
 
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
-                List<int> slotIDs = new List<int>();
+                List<int> meetingIDs = new List<int>();
                 foreach (object item in list.CheckedItems)
                 {
                     var slot = candidates.Find(x => x.DisplayName == item.ToString());
-                    if (slot != null) slotIDs.Add(slot.SlotID);
+                    if (slot != null) meetingIDs.Add(slot.MeetingID);
                 }
-                if (_schedules.AddBlockSlots(row.LoadID, row.RoomID, row.SectionID,
-                    row.Component, slotIDs))
+                if (_schedules.AddAdditionalSlots(row.LoadID, row.RoomID,
+                    row.Component, meetingIDs))
                     ResetFiltersAndReload();
             }
         }
@@ -441,45 +441,38 @@ namespace IT13_Room_Assignment_Monitoring_System
             List<Room> rooms = _facilities.GetRooms();
             var faculty = _faculty.GetFacultyMembers();
             var offerings = _faculty.GetAvailableOfferings(_semID);
-            var sections = _faculty.GetSections();
-            var slots = _faculty.GetTimeSlots();
-            if (rooms.Count == 0 || faculty.Count == 0 || offerings.Count == 0 ||
-                sections.Count == 0 || slots.Count == 0) return;
+            var slots = _faculty.GetOfferingMeetings();
+            if (rooms.Count == 0 || faculty.Count == 0 || offerings.Count == 0 || slots.Count == 0) return;
 
             string[] roomOptions = rooms.ConvertAll(x => x.room_number + " - " + x.room_type).ToArray();
             string[] facultyOptions = faculty.ConvertAll(x => x.DisplayName).ToArray();
             string[] offerOptions = offerings.ConvertAll(x => x.DisplayName).ToArray();
-            string[] sectionOptions = sections.ConvertAll(x => x.DisplayName).ToArray();
             string[] slotOptions = slots.ConvertAll(x => x.DisplayName).ToArray();
             Room oldRoom = rooms.Find(x => x.roomID == row.RoomID);
             var oldFaculty = faculty.Find(x => x.UserProfileID == row.UserProfileID);
             var oldOffer = offerings.Find(x => x.OfferID == row.OfferID);
-            var oldSection = sections.Find(x => x.SectionID == row.SectionID);
-            var oldSlot = slots.Find(x => x.SlotID == row.SlotID);
+            var oldSlot = slots.Find(x => x.MeetingID == row.MeetingID);
             string roomDefault = oldRoom == null ? roomOptions[0] : oldRoom.room_number + " - " + oldRoom.room_type;
-            string sectionDefault = oldSection == null ? sectionOptions[0] : oldSection.DisplayName;
             string slotDefault = oldSlot == null ? slotOptions[0] : oldSlot.DisplayName;
             string facultyDefault = oldFaculty == null ? facultyOptions[0] : oldFaculty.DisplayName;
             string offerDefault = oldOffer == null ? offerOptions[0] : oldOffer.DisplayName;
 
-            bool isBlockSchedule = _schedules.GetSchedules().FindAll(x => x.loadID == row.LoadID).Count > 1;
-            if (isBlockSchedule)
+            bool hasMultipleSlots = _schedules.GetSchedules().FindAll(x => x.loadID == row.LoadID).Count > 1;
+            if (hasMultipleSlots)
             {
-                using (SampleEntryDialog dlg = new SampleEntryDialog("Edit Block Meeting", new[]
+                using (SampleEntryDialog dlg = new SampleEntryDialog("Edit Schedule Slot", new[]
                 {
                     ("Room", roomDefault, roomOptions),
-                    ("Block / Section", sectionDefault, sectionOptions),
-                    ("Day / Time Slot", slotDefault, slotOptions),
+                    ("Day / Time", slotDefault, slotOptions),
                     ("Component", row.Component, new[] { "Lecture", "Laboratory" })
                 }))
                 {
                     if (dlg.ShowDialog() != DialogResult.OK) return;
                     Room room = rooms.Find(x => x.room_number + " - " + x.room_type == dlg.Values["Room"]);
-                    var section = sections.Find(x => x.DisplayName == dlg.Values["Block / Section"]);
-                    var slot = slots.Find(x => x.DisplayName == dlg.Values["Day / Time Slot"]);
-                    if (room != null && section != null && slot != null &&
+                    var slot = slots.Find(x => x.DisplayName == dlg.Values["Day / Time"]);
+                    if (room != null && slot != null &&
                         _schedules.UpdateSchedule(row.ScheduleID, row.UserProfileID, row.OfferID,
-                            room.roomID, section.SectionID, slot.SlotID, dlg.Values["Component"]))
+                            room.roomID, slot.MeetingID, dlg.Values["Component"]))
                         ResetFiltersAndReload();
                 }
                 return;
@@ -490,8 +483,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 ("Faculty", facultyDefault, facultyOptions),
                 ("Subject", offerDefault, offerOptions),
                 ("Room", roomDefault, roomOptions),
-                ("Block / Section", sectionDefault, sectionOptions),
-                ("Day / Time Slot", slotDefault, slotOptions),
+                ("Day / Time", slotDefault, slotOptions),
                 ("Component", row.Component, new[] { "Lecture", "Laboratory" })
             }))
             {
@@ -499,12 +491,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                 var selectedFaculty = faculty.Find(x => x.DisplayName == dlg.Values["Faculty"]);
                 var selectedOffer = offerings.Find(x => x.DisplayName == dlg.Values["Subject"]);
                 Room room = rooms.Find(x => x.room_number + " - " + x.room_type == dlg.Values["Room"]);
-                var section = sections.Find(x => x.DisplayName == dlg.Values["Block / Section"]);
-                var slot = slots.Find(x => x.DisplayName == dlg.Values["Day / Time Slot"]);
-                if (selectedFaculty == null || selectedOffer == null || room == null || section == null || slot == null)
+                var slot = slots.Find(x => x.DisplayName == dlg.Values["Day / Time"]);
+                if (selectedFaculty == null || selectedOffer == null || room == null || slot == null)
                     return;
                 if (_schedules.UpdateSchedule(row.ScheduleID, selectedFaculty.UserProfileID,
-                    selectedOffer.OfferID, room.roomID, section.SectionID, slot.SlotID,
+                    selectedOffer.OfferID, room.roomID, slot.MeetingID,
                     dlg.Values["Component"]))
                     ResetFiltersAndReload();
             }
@@ -515,7 +506,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             SchedulingContext.ScheduleViewRow row =
                 dgvSchedules.SelectedRows[0].Tag as SchedulingContext.ScheduleViewRow;
             if (row == null) return;
-            if (MessageBox.Show("Delete " + row.Subject + " for " + row.Section + "?",
+            if (MessageBox.Show("Delete " + row.Subject + " (" + row.SubjectCode + ")?",
                 "Confirm Schedule Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 return;
             if (_schedules.DeleteSchedule(row.ScheduleID)) ResetFiltersAndReload();
@@ -524,7 +515,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void ResetFiltersAndReload()
         {
             if (cmbDay.Items.Count > 0) cmbDay.SelectedIndex = 0;
-            if (_blockFilter.Items.Count > 0) _blockFilter.SelectedIndex = 0;
+            if (_subjectCodeFilter.Items.Count > 0) _subjectCodeFilter.SelectedIndex = 0;
             _search.Clear();
             _scheduleSearch.Clear();
             txtTime.Clear();
@@ -537,7 +528,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void UpdateActionButtons()
         {
             bool selected = dgvSchedules.SelectedRows.Count > 0 && _semID > 0;
-            SetActionButtonState(_addBlockSlotsButton, selected);
+            SetActionButtonState(_addSlotsButton, selected);
             SetActionButtonState(_editButton, selected);
             SetActionButtonState(_deleteButton, selected);
         }

@@ -39,6 +39,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             _delete.Click += DeleteRoom;
             _viewSchedule.Click += ViewRoomSchedule;
             dgvInventory.SelectionChanged += (s, e) => UpdateButtons();
+            txtRoomSearch.TextChanged += (s, e) => ApplyRoomSearch();
 
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
 
@@ -61,9 +62,25 @@ namespace IT13_Room_Assignment_Monitoring_System
                         room.is_available ? "Yes" : "No");
                     dgvInventory.Rows[row].Tag = room;
                 }
+                ApplyRoomSearch();
                 UpdateButtons();
             }
             finally { _loading = false; }
+        }
+
+        private void ApplyRoomSearch()
+        {
+            string query = (txtRoomSearch.Text ?? string.Empty).Trim();
+            dgvInventory.CurrentCell = null;
+            dgvInventory.ClearSelection();
+            foreach (DataGridViewRow row in dgvInventory.Rows)
+            {
+                Room room = row.Tag as Room;
+                if (room == null) continue;
+                string searchable = string.Join(" ", room.room_number, room.room_type,
+                    room.capacity.ToString(), room.is_available ? "Yes Operational" : "No Not operational");
+                row.Visible = query.Length == 0 || searchable.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+            }
         }
         private void btnAddRoom_Click(object sender, EventArgs e) { EditDialog(null); }
         private void EditRoom(object sender, EventArgs e)
@@ -97,35 +114,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                     MessageBox.Show("Enter a room number and a positive capacity.", "Invalid Room",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning); return;
                 }
-                if (room != null)
-                {
-                    const string capacityCheck = @"SELECT COUNT(*) FROM schedule sc
-                        JOIN section s ON s.sectionID=sc.sectionID
-                        JOIN faculty_load fl ON fl.loadID=sc.loadID
-                        JOIN subject_offer so ON so.offerID=fl.offerID
-                        WHERE sc.roomID=@id AND s.student_count>@capacity
-                        AND so.semID = COALESCE(NULLIF(@semID, 0), (SELECT semID FROM acad_sem WHERE is_available=1
-                            ORDER BY school_year DESC, semester LIMIT 1))";
-                    try
-                    {
-                        using (MySqlConnection checkConn = new MySqlConnection(ConnString))
-                        using (MySqlCommand checkCmd = new MySqlCommand(capacityCheck, checkConn))
-                        {
-                            checkCmd.Parameters.AddWithValue("@id", room.roomID);
-                            checkCmd.Parameters.AddWithValue("@capacity", capacity);
-                            checkCmd.Parameters.AddWithValue("@semID", SessionManager.SelectedSemID);
-                            checkConn.Open();
-                            if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
-                            {
-                                MessageBox.Show("Capacity cannot be reduced below the enrollment of a section already assigned to this room.",
-                                    "Capacity In Use", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                                return;
-                            }
-                        }
-                    }
-                    catch (Exception ex) { ShowRoomError("validate room capacity", ex); return; }
-                }
-
                 string sql = room == null
                     ? "INSERT INTO room (room_number,room_type,capacity,is_available) VALUES (@n,@t,@c,@a)"
                     : "UPDATE room SET room_number=@n,room_type=@t,capacity=@c,is_available=@a WHERE roomID=@id";
@@ -174,23 +162,21 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             try
             {
-                const string query = @"SELECT ts.day_of_week, ts.start_time, ts.end_time,
+                const string query = @"SELECT m.day_of_week, m.start_time, m.end_time,
                         CONCAT(so.subject_code, ' - ', s.title) AS subject_name,
-                        CONCAT(sec.program, ' - Year ', sec.year_level, ' - ', sec.section_name) AS section_name,
-                        CONCAT(u.first_name, ' ', u.last_name) AS faculty_name,
-                        sc.component_type
-                    FROM schedule sc
-                    JOIN time_slot ts ON ts.slotID=sc.slotID
-                    JOIN section sec ON sec.sectionID=sc.sectionID
-                    JOIN faculty_load fl ON fl.loadID=sc.loadID
-                    JOIN subject_offer so ON so.offerID=fl.offerID
+                        COALESCE(CONCAT(u.first_name, ' ', u.last_name), 'Faculty not assigned') AS faculty_name,
+                        m.component_type
+                    FROM offering_meeting m
+                    JOIN subject_offer so ON so.offerID=m.offerID
                     JOIN subject s ON s.subjectID=so.subjectID
-                    JOIN user_profile up ON up.userProfileID=fl.userProfileID
-                    JOIN `user` u ON u.userID=up.userID
-                    WHERE sc.roomID=@roomID AND so.semID = COALESCE(NULLIF(@semID, 0),
+                    LEFT JOIN schedule sc ON sc.meetingID=m.meetingID
+                    LEFT JOIN faculty_load fl ON fl.loadID=sc.loadID
+                    LEFT JOIN user_profile up ON up.userProfileID=fl.userProfileID
+                    LEFT JOIN `user` u ON u.userID=up.userID
+                    WHERE m.roomID=@roomID AND so.semID = COALESCE(NULLIF(@semID, 0),
                         (SELECT semID FROM acad_sem WHERE is_available=1
                          ORDER BY school_year DESC, semester LIMIT 1))
-                    ORDER BY FIELD(ts.day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), ts.start_time";
+                    ORDER BY FIELD(m.day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), m.start_time";
 
                 List<RoomScheduleEntry> entries = new List<RoomScheduleEntry>();
                 using (MySqlConnection connection = new MySqlConnection(ConnString))
@@ -208,8 +194,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                                 Day = reader["day_of_week"].ToString(),
                                 Start = (TimeSpan)reader["start_time"],
                                 End = (TimeSpan)reader["end_time"],
-                                Details = reader["subject_name"] + "\n" + reader["section_name"] +
-                                    "\n" + reader["faculty_name"] + " · " + reader["component_type"]
+                                Details = reader["subject_name"] + " (" + reader["component_type"] + ")\n" + reader["faculty_name"]
                             });
                         }
                     }
@@ -227,8 +212,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             {
                 Text = "Room Schedule — " + room.room_number,
                 StartPosition = FormStartPosition.CenterParent,
-                Size = new Size(1250, 780),
-                MinimumSize = new Size(950, 620),
+                Size = new Size(1120, 740),
+                MinimumSize = new Size(900, 580),
                 BackColor = Color.FromArgb(244, 247, 245),
                 Font = new Font("Segoe UI", 9.5F)
             };
@@ -257,9 +242,9 @@ namespace IT13_Room_Assignment_Monitoring_System
                 BorderStyle = BorderStyle.None,
                 CellBorderStyle = DataGridViewCellBorderStyle.Single,
                 ColumnHeadersHeight = 42,
-                RowTemplate = { Height = 62 },
-                DefaultCellStyle = { WrapMode = DataGridViewTriState.True, Alignment = DataGridViewContentAlignment.MiddleCenter, Padding = new Padding(5) },
-                ColumnHeadersDefaultCellStyle = { BackColor = Theme.PrimaryDark, ForeColor = Color.White, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Alignment = DataGridViewContentAlignment.MiddleCenter },
+                RowTemplate = { Height = 32 },
+                DefaultCellStyle = { WrapMode = DataGridViewTriState.True, Alignment = DataGridViewContentAlignment.MiddleCenter, Padding = new Padding(2), Font = new Font("Segoe UI", 8F) },
+                ColumnHeadersDefaultCellStyle = { BackColor = Theme.PrimaryDark, ForeColor = Color.White, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Alignment = DataGridViewContentAlignment.MiddleCenter },
                 EnableHeadersVisualStyles = false
             };
             grid.Columns.Add("time", "Time");
@@ -267,14 +252,13 @@ namespace IT13_Room_Assignment_Monitoring_System
             foreach (string day in days) grid.Columns.Add(day, day);
 
             List<RoomCalendarSlot> slots = new List<RoomCalendarSlot>();
-            for (TimeSpan start = TimeSpan.FromHours(7); start < TimeSpan.FromHours(12); start += TimeSpan.FromHours(1))
+            for (TimeSpan start = TimeSpan.FromHours(7); start < TimeSpan.FromHours(12); start += TimeSpan.FromMinutes(30))
             {
-                slots.Add(new RoomCalendarSlot { Start = start, End = start.Add(TimeSpan.FromHours(1)) });
+                slots.Add(new RoomCalendarSlot { Start = start, End = start.Add(TimeSpan.FromMinutes(30)) });
             }
-            slots.Add(new RoomCalendarSlot { Start = TimeSpan.FromHours(12), End = TimeSpan.FromHours(12.5) });
-            for (TimeSpan start = TimeSpan.FromHours(12.5); start < TimeSpan.FromHours(21.5); start += TimeSpan.FromHours(1))
+            for (TimeSpan start = TimeSpan.FromHours(12.5); start < TimeSpan.FromHours(21.5); start += TimeSpan.FromMinutes(30))
             {
-                slots.Add(new RoomCalendarSlot { Start = start, End = start.Add(TimeSpan.FromHours(1)) });
+                slots.Add(new RoomCalendarSlot { Start = start, End = start.Add(TimeSpan.FromMinutes(30)) });
             }
 
             foreach (RoomCalendarSlot slot in slots)

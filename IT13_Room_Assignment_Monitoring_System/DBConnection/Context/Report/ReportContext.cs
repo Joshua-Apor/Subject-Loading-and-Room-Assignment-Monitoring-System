@@ -48,7 +48,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             if (result.SemID > 0) LoadRoomUtilization(conn, result);
                             break;
                         case 2:
-                            result.Headers = new[] { "Subject", "Section", "Faculty", "Room (Type)", "Day & Time" };
+                            result.Headers = new[] { "Subject", "Subject Code", "Faculty", "Room (Type)", "Day & Time" };
                             if (result.SemID > 0) LoadMasterSchedule(conn, result);
                             break;
                         case 3:
@@ -145,12 +145,10 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 SELECT 
                     rm.room_number AS RoomNumber,
                     CONCAT(rm.room_type, ' (Cap: ', rm.capacity, ')') AS RoomInfo,
-                    COALESCE(SUM(TIMESTAMPDIFF(MINUTE, ts.start_time, ts.end_time)) / 60.0, 0) AS WeeklyHours
+                    COALESCE(SUM(CASE WHEN so.offerID IS NULL THEN 0 ELSE TIMESTAMPDIFF(MINUTE, m.start_time, m.end_time) END) / 60.0, 0) AS WeeklyHours
                 FROM room rm
-                LEFT JOIN schedule sc ON rm.roomID = sc.roomID
-                LEFT JOIN time_slot ts ON sc.slotID = ts.slotID
-                LEFT JOIN faculty_load fl ON sc.loadID = fl.loadID
-                LEFT JOIN subject_offer so ON fl.offerID = so.offerID AND so.semID = @semID
+                LEFT JOIN offering_meeting m ON rm.roomID = m.roomID
+                LEFT JOIN subject_offer so ON m.offerID = so.offerID AND so.semID = @semID
                 GROUP BY rm.roomID, rm.room_number, rm.room_type, rm.capacity
                 ORDER BY WeeklyHours DESC, rm.room_number ASC;";
 
@@ -187,22 +185,21 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         {
             const string sql = @"
                 SELECT 
-                    CONCAT(so.subject_code, ' - ', s.title) AS SubjectInfo,
-                    CONCAT(sec.program, ' ', sec.year_level, '-', sec.section_name) AS SectionInfo,
-                    CONCAT(u.first_name, ' ', u.last_name) AS FacultyName,
-                    CONCAT(rm.room_number, ' (', sc.component_type, ')') AS RoomInfo,
-                    CONCAT(ts.day_of_week, ' ', TIME_FORMAT(ts.start_time, '%h:%i %p'), ' - ', TIME_FORMAT(ts.end_time, '%h:%i %p')) AS Slot
-                FROM schedule sc
-                INNER JOIN faculty_load fl ON sc.loadID = fl.loadID
-                INNER JOIN subject_offer so ON fl.offerID = so.offerID
+                    s.title AS SubjectInfo,
+                    so.subject_code AS OfferCodeInfo,
+                    COALESCE(CONCAT(u.first_name, ' ', u.last_name), 'Faculty not assigned') AS FacultyName,
+                    CONCAT(rm.room_number, ' (', m.component_type, ')') AS RoomInfo,
+                    CONCAT(m.day_of_week, ' ', TIME_FORMAT(m.start_time, '%h:%i %p'), ' - ', TIME_FORMAT(m.end_time, '%h:%i %p')) AS Slot
+                FROM offering_meeting m
+                INNER JOIN subject_offer so ON m.offerID = so.offerID
                 INNER JOIN subject s ON so.subjectID = s.subjectID
-                INNER JOIN user_profile up ON fl.userProfileID = up.userProfileID
-                INNER JOIN `user` u ON up.userID = u.userID
-                INNER JOIN section sec ON sc.sectionID = sec.sectionID
-                INNER JOIN room rm ON sc.roomID = rm.roomID
-                INNER JOIN time_slot ts ON sc.slotID = ts.slotID
+                LEFT JOIN schedule sc ON sc.meetingID = m.meetingID
+                LEFT JOIN faculty_load fl ON fl.loadID = sc.loadID
+                LEFT JOIN user_profile up ON fl.userProfileID = up.userProfileID
+                LEFT JOIN `user` u ON up.userID = u.userID
+                INNER JOIN room rm ON m.roomID = rm.roomID
                 WHERE so.semID = @semID
-                ORDER BY FIELD(ts.day_of_week, 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), ts.start_time;";
+                ORDER BY FIELD(m.day_of_week, 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), m.start_time;";
 
             using (var cmd = new MySqlCommand(sql, conn))
             {
@@ -214,7 +211,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         res.Rows.Add(new ReportRow
                         {
                             Col1 = r.GetString("SubjectInfo"),
-                            Col2 = r.GetString("SectionInfo"),
+                            Col2 = Convert.ToString(r["OfferCodeInfo"]),
                             Col3 = r.GetString("FacultyName"),
                             Col4 = r.GetString("RoomInfo"),
                             Col5 = r.GetString("Slot")
@@ -228,68 +225,38 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         private static void LoadConflictAudit(MySqlConnection conn, ReportResult res)
         {
             const string sql = @"
-                SELECT 
-                    'Room Double-Booking' AS ConflictType,
-                    rm.room_number AS ResourceName,
-                    CONCAT(so1.subject_code, ' (', sec1.section_name, ') vs ', so2.subject_code, ' (', sec2.section_name, ')') AS Classes,
-                    CONCAT(ts1.day_of_week, ' ', TIME_FORMAT(ts1.start_time, '%h:%i %p'), '-', TIME_FORMAT(ts1.end_time, '%h:%i %p')) AS Slot
-                FROM schedule sc1
-                INNER JOIN schedule sc2 ON sc1.scheduleID < sc2.scheduleID AND sc1.roomID = sc2.roomID
-                INNER JOIN time_slot ts1 ON sc1.slotID = ts1.slotID
-                INNER JOIN time_slot ts2 ON sc2.slotID = ts2.slotID
-                    AND ts1.day_of_week = ts2.day_of_week
-                    AND ts1.start_time < ts2.end_time
-                    AND ts1.end_time > ts2.start_time
-                INNER JOIN faculty_load fl1 ON sc1.loadID = fl1.loadID
-                INNER JOIN faculty_load fl2 ON sc2.loadID = fl2.loadID
-                INNER JOIN subject_offer so1 ON fl1.offerID = so1.offerID AND so1.semID = @semID
-                INNER JOIN subject_offer so2 ON fl2.offerID = so2.offerID AND so2.semID = @semID
-                INNER JOIN section sec1 ON sc1.sectionID = sec1.sectionID
-                INNER JOIN section sec2 ON sc2.sectionID = sec2.sectionID
-                INNER JOIN room rm ON sc1.roomID = rm.roomID
-
-                UNION ALL
-
-                SELECT 
-                    'Faculty Time Overlap' AS ConflictType,
-                    CONCAT(u.first_name, ' ', u.last_name) AS ResourceName,
-                    CONCAT(so1.subject_code, ' (', sec1.section_name, ') vs ', so2.subject_code, ' (', sec2.section_name, ')') AS Classes,
-                    CONCAT(ts1.day_of_week, ' ', TIME_FORMAT(ts1.start_time, '%h:%i %p'), '-', TIME_FORMAT(ts1.end_time, '%h:%i %p')) AS Slot
-                FROM schedule sc1
-                INNER JOIN schedule sc2 ON sc1.scheduleID < sc2.scheduleID
-                INNER JOIN time_slot ts1 ON sc1.slotID = ts1.slotID
-                INNER JOIN time_slot ts2 ON sc2.slotID = ts2.slotID
-                    AND ts1.day_of_week = ts2.day_of_week
-                    AND ts1.start_time < ts2.end_time
-                    AND ts1.end_time > ts2.start_time
-                INNER JOIN faculty_load fl1 ON sc1.loadID = fl1.loadID
-                INNER JOIN faculty_load fl2 ON sc2.loadID = fl2.loadID AND fl1.userProfileID = fl2.userProfileID
-                INNER JOIN subject_offer so1 ON fl1.offerID = so1.offerID AND so1.semID = @semID
-                INNER JOIN subject_offer so2 ON fl2.offerID = so2.offerID AND so2.semID = @semID
-                INNER JOIN user_profile up ON fl1.userProfileID = up.userProfileID
-                INNER JOIN `user` u ON up.userID = u.userID
-                INNER JOIN section sec1 ON sc1.sectionID = sec1.sectionID
-                INNER JOIN section sec2 ON sc2.sectionID = sec2.sectionID
-
-                UNION ALL
-
-                SELECT 
-                    'Section Time Overlap' AS ConflictType,
-                    CONCAT(sec1.program, ' ', sec1.year_level, '-', sec1.section_name) AS ResourceName,
+                SELECT 'Room Double-Booking' AS ConflictType, rm.room_number AS ResourceName,
                     CONCAT(so1.subject_code, ' vs ', so2.subject_code) AS Classes,
-                    CONCAT(ts1.day_of_week, ' ', TIME_FORMAT(ts1.start_time, '%h:%i %p'), '-', TIME_FORMAT(ts1.end_time, '%h:%i %p')) AS Slot
-                FROM schedule sc1
-                INNER JOIN schedule sc2 ON sc1.scheduleID < sc2.scheduleID AND sc1.sectionID = sc2.sectionID
-                INNER JOIN time_slot ts1 ON sc1.slotID = ts1.slotID
-                INNER JOIN time_slot ts2 ON sc2.slotID = ts2.slotID
-                    AND ts1.day_of_week = ts2.day_of_week
-                    AND ts1.start_time < ts2.end_time
-                    AND ts1.end_time > ts2.start_time
-                INNER JOIN faculty_load fl1 ON sc1.loadID = fl1.loadID
-                INNER JOIN faculty_load fl2 ON sc2.loadID = fl2.loadID
-                INNER JOIN subject_offer so1 ON fl1.offerID = so1.offerID AND so1.semID = @semID
-                INNER JOIN subject_offer so2 ON fl2.offerID = so2.offerID AND so2.semID = @semID
-                INNER JOIN section sec1 ON sc1.sectionID = sec1.sectionID;";
+                    CONCAT(m1.day_of_week, ' ', TIME_FORMAT(m1.start_time, '%h:%i %p'), '-', TIME_FORMAT(m1.end_time, '%h:%i %p')) AS Slot
+                FROM offering_meeting m1
+                JOIN offering_meeting m2 ON m1.meetingID < m2.meetingID AND m1.roomID=m2.roomID
+                    AND m1.day_of_week=m2.day_of_week AND m1.start_time<m2.end_time AND m1.end_time>m2.start_time
+                JOIN subject_offer so1 ON so1.offerID=m1.offerID AND so1.semID=@semID
+                JOIN subject_offer so2 ON so2.offerID=m2.offerID AND so2.semID=@semID
+                JOIN room rm ON rm.roomID=m1.roomID
+                UNION ALL
+                SELECT 'Faculty Time Overlap', CONCAT(u.first_name, ' ', u.last_name),
+                    CONCAT(so1.subject_code, ' vs ', so2.subject_code),
+                    CONCAT(m1.day_of_week, ' ', TIME_FORMAT(m1.start_time, '%h:%i %p'), '-', TIME_FORMAT(m1.end_time, '%h:%i %p'))
+                FROM schedule sc1 JOIN schedule sc2 ON sc1.scheduleID<sc2.scheduleID
+                JOIN offering_meeting m1 ON m1.meetingID=sc1.meetingID
+                JOIN offering_meeting m2 ON m2.meetingID=sc2.meetingID AND m1.day_of_week=m2.day_of_week
+                    AND m1.start_time<m2.end_time AND m1.end_time>m2.start_time
+                JOIN faculty_load fl1 ON fl1.loadID=sc1.loadID
+                JOIN faculty_load fl2 ON fl2.loadID=sc2.loadID AND fl1.userProfileID=fl2.userProfileID
+                JOIN subject_offer so1 ON so1.offerID=m1.offerID AND so1.semID=@semID
+                JOIN subject_offer so2 ON so2.offerID=m2.offerID AND so2.semID=@semID
+                JOIN user_profile up ON up.userProfileID=fl1.userProfileID
+                JOIN `user` u ON u.userID=up.userID
+                UNION ALL
+                SELECT 'Subject Offering Time Overlap', CAST(so1.subject_code AS CHAR),
+                    CONCAT(so1.subject_code, ' vs ', so2.subject_code),
+                    CONCAT(m1.day_of_week, ' ', TIME_FORMAT(m1.start_time, '%h:%i %p'), '-', TIME_FORMAT(m1.end_time, '%h:%i %p'))
+                FROM offering_meeting m1 JOIN offering_meeting m2 ON m1.meetingID<m2.meetingID
+                    AND m1.offerID=m2.offerID AND m1.day_of_week=m2.day_of_week
+                    AND m1.start_time<m2.end_time AND m1.end_time>m2.start_time
+                JOIN subject_offer so1 ON so1.offerID=m1.offerID AND so1.semID=@semID
+                JOIN subject_offer so2 ON so2.offerID=m2.offerID AND so2.semID=@semID;";
 
             using (var cmd = new MySqlCommand(sql, conn))
             {

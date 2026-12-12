@@ -40,7 +40,7 @@
         private System.Windows.Forms.DataGridView dgvLiveSchedule;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTime;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSubject;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colSection;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSubjectCode;
         private System.Windows.Forms.DataGridViewTextBoxColumn colFaculty;
         private System.Windows.Forms.DataGridViewTextBoxColumn colRoom;
         private System.Windows.Forms.DataGridViewTextBoxColumn colStatus;
@@ -64,7 +64,7 @@
             this.dgvLiveSchedule = new System.Windows.Forms.DataGridView();
             this.colTime = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSubject = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colSection = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSubjectCode = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colFaculty = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colRoom = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -441,7 +441,7 @@
             this.dgvLiveSchedule.ColumnHeadersDefaultCellStyle = dgvLiveScheduleHeaderStyle;
             this.dgvLiveSchedule.ColumnHeadersHeight = 40;
             this.dgvLiveSchedule.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.dgvLiveSchedule.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.colTime, this.colSubject, this.colSection, this.colFaculty, this.colRoom, this.colStatus });
+            this.dgvLiveSchedule.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.colTime, this.colSubject, this.colSubjectCode, this.colFaculty, this.colRoom, this.colStatus });
             dgvLiveScheduleCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dgvLiveScheduleCellStyle.BackColor = System.Drawing.Color.White;
             dgvLiveScheduleCellStyle.Font = new System.Drawing.Font("Segoe UI", 9.5F);
@@ -462,15 +462,15 @@
             this.dgvLiveSchedule.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvLiveSchedule.Size = new System.Drawing.Size(654, 424);
             this.dgvLiveSchedule.TabIndex = 1;
-            this.colTime.HeaderText = "Time Slot";
+            this.colTime.HeaderText = "Time";
             this.colTime.Name = "colTime";
             this.colTime.ReadOnly = true;
             this.colSubject.HeaderText = "Subject";
             this.colSubject.Name = "colSubject";
             this.colSubject.ReadOnly = true;
-            this.colSection.HeaderText = "Section";
-            this.colSection.Name = "colSection";
-            this.colSection.ReadOnly = true;
+            this.colSubjectCode.HeaderText = "Subject Code";
+            this.colSubjectCode.Name = "colSubjectCode";
+            this.colSubjectCode.ReadOnly = true;
             this.colFaculty.HeaderText = "Faculty";
             this.colFaculty.Name = "colFaculty";
             this.colFaculty.ReadOnly = true;

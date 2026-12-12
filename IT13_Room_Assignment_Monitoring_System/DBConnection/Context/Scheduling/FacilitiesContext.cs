@@ -1,5 +1,6 @@
 ﻿using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using IT13_Room_Assignment_Monitoring_System.Models.Facilities;
+using IT13_Room_Assignment_Monitoring_System.Models.Scheduling;
 using MySql.Data.MySqlClient;
 using IT13_Room_Assignment_Monitoring_System.Models;
 using System;
@@ -59,25 +60,25 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             catch (Exception ex) { ShowDbWarning("adding room", ex); return false; }
         }
 
-        public List<TimeSlot> GetTimeSlots()
+        public List<MeetingOption> GetOfferingMeetings()
         {
-            List<TimeSlot> list = new List<TimeSlot>();
+            List<MeetingOption> list = new List<MeetingOption>();
             try
             {
                 using (MySqlConnection conn = GetConnection())
                 {
                     conn.Open();
-                    using (MySqlCommand cmd = new MySqlCommand("SELECT * FROM time_slot ORDER BY slotID", conn))
+                    using (MySqlCommand cmd = new MySqlCommand("SELECT meetingID, day_of_week, start_time, end_time FROM offering_meeting ORDER BY FIELD(day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), start_time", conn))
                     using (MySqlDataReader r = cmd.ExecuteReader())
                     {
                         while (r.Read())
                         {
-                            list.Add(new TimeSlot
+                            list.Add(new MeetingOption
                             {
-                                slotID = Convert.ToInt32(r["slotID"]),
-                                dayOfweek = r["day_of_week"].ToString(),
-                                start_time = (TimeSpan)r["start_time"],
-                                end_time = (TimeSpan)r["end_time"]
+                                MeetingID = Convert.ToInt32(r["meetingID"]),
+                                DayOfWeek = r["day_of_week"].ToString(),
+                                StartTime = (TimeSpan)r["start_time"],
+                                EndTime = (TimeSpan)r["end_time"]
                             });
                         }
                     }

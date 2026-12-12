@@ -9,15 +9,15 @@ namespace IT13_Room_Assignment_Monitoring_System
         private System.Windows.Forms.Button btnNewSched;
         private System.Windows.Forms.Label lblScheduleSemester;
         private System.Windows.Forms.TextBox txtScheduleSearch;
-        private System.Windows.Forms.ComboBox cmbBlockFilter;
-        private System.Windows.Forms.Button btnAddBlockSlots;
+        private System.Windows.Forms.ComboBox cmbSubjectCodeFilter;
+        private System.Windows.Forms.Button btnAddSlots;
         private System.Windows.Forms.Button btnEditSchedule;
         private System.Windows.Forms.Button btnDeleteSchedule;
         private System.Windows.Forms.DataGridView dgvSchedules;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDay;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSchedTime;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSchedSubj;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colSchedSec;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSchedCode;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSchedFac;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSchedRoom;
         private System.Windows.Forms.DataGridViewTextBoxColumn colConflict;
@@ -37,7 +37,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.colDay = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSchedTime = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSchedSubj = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colSchedSec = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSchedCode = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSchedFac = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSchedRoom = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colConflict = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -58,8 +58,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.cmbDay = new System.Windows.Forms.ComboBox();
             this.lblScheduleSemester = new System.Windows.Forms.Label();
             this.txtScheduleSearch = new System.Windows.Forms.TextBox();
-            this.cmbBlockFilter = new System.Windows.Forms.ComboBox();
-            this.btnAddBlockSlots = new System.Windows.Forms.Button();
+            this.cmbSubjectCodeFilter = new System.Windows.Forms.ComboBox();
+            this.btnAddSlots = new System.Windows.Forms.Button();
             this.btnEditSchedule = new System.Windows.Forms.Button();
             this.btnDeleteSchedule = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSchedules)).BeginInit();
@@ -91,7 +91,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.colDay,
             this.colSchedTime,
             this.colSchedSubj,
-            this.colSchedSec,
+            this.colSchedCode,
             this.colSchedFac,
             this.colSchedRoom,
             this.colConflict});
@@ -128,7 +128,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             // 
             // colSchedTime
             // 
-            this.colSchedTime.HeaderText = "Time Slot";
+            this.colSchedTime.HeaderText = "Time";
             this.colSchedTime.MinimumWidth = 6;
             this.colSchedTime.Name = "colSchedTime";
             this.colSchedTime.ReadOnly = true;
@@ -140,12 +140,12 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.colSchedSubj.Name = "colSchedSubj";
             this.colSchedSubj.ReadOnly = true;
             // 
-            // colSchedSec
+            // colSchedCode
             // 
-            this.colSchedSec.HeaderText = "Block / Section";
-            this.colSchedSec.MinimumWidth = 6;
-            this.colSchedSec.Name = "colSchedSec";
-            this.colSchedSec.ReadOnly = true;
+            this.colSchedCode.HeaderText = "Subject Code";
+            this.colSchedCode.MinimumWidth = 6;
+            this.colSchedCode.Name = "colSchedCode";
+            this.colSchedCode.ReadOnly = true;
             // 
             // colSchedFac
             // 
@@ -199,8 +199,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.pnlToolbar.Controls.Add(this.cmbDay);
             this.pnlToolbar.Controls.Add(this.lblScheduleSemester);
             this.pnlToolbar.Controls.Add(this.txtScheduleSearch);
-            this.pnlToolbar.Controls.Add(this.cmbBlockFilter);
-            this.pnlToolbar.Controls.Add(this.btnAddBlockSlots);
+            this.pnlToolbar.Controls.Add(this.cmbSubjectCodeFilter);
+            this.pnlToolbar.Controls.Add(this.btnAddSlots);
             this.pnlToolbar.Controls.Add(this.btnEditSchedule);
             this.pnlToolbar.Controls.Add(this.btnDeleteSchedule);
             this.pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
@@ -215,7 +215,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.cmbMeridiem.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbMeridiem.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.cmbMeridiem.Items.AddRange(new object[] {
-            "All Blocks"});
+            "All Subject Codes"});
             this.cmbMeridiem.Location = new System.Drawing.Point(564, 62);
             this.cmbMeridiem.Margin = new System.Windows.Forms.Padding(4);
             this.cmbMeridiem.Name = "cmbMeridiem";
@@ -411,35 +411,35 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.txtScheduleSearch.Size = new System.Drawing.Size(279, 27);
             this.txtScheduleSearch.TabIndex = 1;
             // 
-            // cmbBlockFilter
+            // cmbSubjectCodeFilter
             // 
-            this.cmbBlockFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbBlockFilter.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.cmbBlockFilter.Items.AddRange(new object[] {
-            "All Blocks"});
-            this.cmbBlockFilter.Location = new System.Drawing.Point(835, 11);
-            this.cmbBlockFilter.Margin = new System.Windows.Forms.Padding(4);
-            this.cmbBlockFilter.Name = "cmbBlockFilter";
-            this.cmbBlockFilter.Size = new System.Drawing.Size(212, 28);
-            this.cmbBlockFilter.TabIndex = 2;
+            this.cmbSubjectCodeFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbSubjectCodeFilter.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.cmbSubjectCodeFilter.Items.AddRange(new object[] {
+            "All Subject Codes"});
+            this.cmbSubjectCodeFilter.Location = new System.Drawing.Point(835, 11);
+            this.cmbSubjectCodeFilter.Margin = new System.Windows.Forms.Padding(4);
+            this.cmbSubjectCodeFilter.Name = "cmbSubjectCodeFilter";
+            this.cmbSubjectCodeFilter.Size = new System.Drawing.Size(212, 28);
+            this.cmbSubjectCodeFilter.TabIndex = 2;
             // 
-            // btnAddBlockSlots
+            // btnAddSlots
             // 
-            this.btnAddBlockSlots.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnAddBlockSlots.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(229)))), ((int)(((byte)(233)))), ((int)(((byte)(231)))));
-            this.btnAddBlockSlots.Cursor = System.Windows.Forms.Cursors.Default;
-            this.btnAddBlockSlots.Enabled = false;
-            this.btnAddBlockSlots.FlatAppearance.BorderSize = 0;
-            this.btnAddBlockSlots.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAddBlockSlots.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnAddBlockSlots.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
-            this.btnAddBlockSlots.Location = new System.Drawing.Point(869, 107);
-            this.btnAddBlockSlots.Margin = new System.Windows.Forms.Padding(4);
-            this.btnAddBlockSlots.Name = "btnAddBlockSlots";
-            this.btnAddBlockSlots.Size = new System.Drawing.Size(113, 42);
-            this.btnAddBlockSlots.TabIndex = 3;
-            this.btnAddBlockSlots.Text = "Add Slots";
-            this.btnAddBlockSlots.UseVisualStyleBackColor = false;
+            this.btnAddSlots.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAddSlots.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(229)))), ((int)(((byte)(233)))), ((int)(((byte)(231)))));
+            this.btnAddSlots.Cursor = System.Windows.Forms.Cursors.Default;
+            this.btnAddSlots.Enabled = false;
+            this.btnAddSlots.FlatAppearance.BorderSize = 0;
+            this.btnAddSlots.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAddSlots.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnAddSlots.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
+            this.btnAddSlots.Location = new System.Drawing.Point(869, 107);
+            this.btnAddSlots.Margin = new System.Windows.Forms.Padding(4);
+            this.btnAddSlots.Name = "btnAddSlots";
+            this.btnAddSlots.Size = new System.Drawing.Size(113, 42);
+            this.btnAddSlots.TabIndex = 3;
+            this.btnAddSlots.Text = "Add Slots";
+            this.btnAddSlots.UseVisualStyleBackColor = false;
             // 
             // btnEditSchedule
             // 

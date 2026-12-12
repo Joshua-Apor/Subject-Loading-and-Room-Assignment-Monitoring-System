@@ -65,52 +65,5 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return list;
         }
 
-        public bool OfferSubject(int subjectId, int semID)
-        {
-            try
-            {
-                using (MySqlConnection conn = GetConnection())
-                {
-                    conn.Open();
-                    string qry = "INSERT INTO subject_offer (subjectID, semID) VALUES (@sid, @semID)";
-                    using (MySqlCommand cmd = new MySqlCommand(qry, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@sid", subjectId);
-                        cmd.Parameters.AddWithValue("@semID", semID);
-                        return cmd.ExecuteNonQuery() > 0;
-                    }
-                }
-            }
-            catch (Exception ex) { ShowDbWarning("offering subject", ex); return false; }
-        }
-
-        public List<Section> GetSections()
-        {
-            List<Section> list = new List<Section>();
-            try
-            {
-                using (MySqlConnection conn = GetConnection())
-                {
-                    conn.Open();
-                    using (MySqlCommand cmd = new MySqlCommand("SELECT * FROM section ORDER BY program, year_level, section_name", conn))
-                    using (MySqlDataReader r = cmd.ExecuteReader())
-                    {
-                        while (r.Read())
-                        {
-                            list.Add(new Section
-                            {
-                                sectionID = Convert.ToInt32(r["sectionID"]),
-                                program = r["program"].ToString(),
-                                year_level = Convert.ToInt32(r["year_level"]),
-                                section_name = r["section_name"].ToString(),
-                                student_count = Convert.ToInt32(r["student_count"])
-                            });
-                        }
-                    }
-                }
-            }
-            catch (Exception ex) { ShowDbWarning("loading sections", ex); }
-            return list;
-        }
     }
 }
