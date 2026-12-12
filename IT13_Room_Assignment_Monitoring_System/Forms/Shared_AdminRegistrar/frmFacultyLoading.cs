@@ -15,7 +15,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly SubjectOfferingContext _offeringContext =
             new SubjectOfferingContext();
 
-        private int _currentTermID;
+        private int _currentSemID;
 
         public frmFacultyLoading()
         {
@@ -78,7 +78,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             if (terms.Count == 0)
             {
-                _currentTermID = 0;
+                _currentSemID = 0;
                 dgvFacultyLoad.Rows.Clear();
 
                 lblInfo.Text = "No available academic term";
@@ -93,7 +93,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            _currentTermID = terms[0].TermID;
+            _currentSemID = terms[0].SemID;
             lblInfo.Text = "Academic Term: " + terms[0].DisplayName;
 
             LoadFacultyLoads();
@@ -101,13 +101,13 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void LoadFacultyLoads()
         {
-            if (_currentTermID <= 0)
+            if (_currentSemID <= 0)
                 return;
 
             dgvFacultyLoad.Rows.Clear();
 
             List<FacultyLoadingContext.FacultyLoadRecord> records =
-                _facultyContext.GetFacultyLoads(_currentTermID);
+                _facultyContext.GetFacultyLoads(_currentSemID);
 
             foreach (FacultyLoadingContext.FacultyLoadRecord record in records)
             {
@@ -128,7 +128,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void btnAssign_Click(object sender, EventArgs e)
         {
-            if (_currentTermID <= 0)
+            if (_currentSemID <= 0)
             {
                 MessageBox.Show(
                     "Please configure an available academic term first.",
@@ -144,7 +144,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 _facultyContext.GetFacultyMembers();
 
             List<FacultyLoadingContext.OfferingOption> offerings =
-                _facultyContext.GetAvailableOfferings(_currentTermID);
+                _facultyContext.GetAvailableOfferings(_currentSemID);
 
             List<FacultyLoadingContext.SectionOption> sections =
                 _facultyContext.GetSections();

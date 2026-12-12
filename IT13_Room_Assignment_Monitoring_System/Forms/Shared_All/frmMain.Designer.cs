@@ -33,6 +33,7 @@
         private void InitializeComponent()
         {
             this.pnlSidebar = new System.Windows.Forms.Panel();
+            this.btnNavSubjectOfferings = new System.Windows.Forms.Button();
             this.btnNavUsers = new System.Windows.Forms.Button();
             this.btnNavReports = new System.Windows.Forms.Button();
             this.btnNavSchedules = new System.Windows.Forms.Button();
@@ -52,7 +53,7 @@
             this.lblPageSub = new System.Windows.Forms.Label();
             this.lblPageTitle = new System.Windows.Forms.Label();
             this.pnlContentHost = new System.Windows.Forms.Panel();
-            this.btnNavSubjectOfferings = new System.Windows.Forms.Button();
+            this.btnNavSemesterHistory = new System.Windows.Forms.Button();
             this.pnlSidebar.SuspendLayout();
             this.pnlSidebarFooter.SuspendLayout();
             this.pnlBrandBox.SuspendLayout();
@@ -63,6 +64,7 @@
             // pnlSidebar
             // 
             this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
+            this.pnlSidebar.Controls.Add(this.btnNavSemesterHistory);
             this.pnlSidebar.Controls.Add(this.btnNavSubjectOfferings);
             this.pnlSidebar.Controls.Add(this.btnNavUsers);
             this.pnlSidebar.Controls.Add(this.btnNavReports);
@@ -80,6 +82,26 @@
             this.pnlSidebar.Size = new System.Drawing.Size(327, 953);
             this.pnlSidebar.TabIndex = 2;
             // 
+            // btnNavSubjectOfferings
+            // 
+            this.btnNavSubjectOfferings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
+            this.btnNavSubjectOfferings.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavSubjectOfferings.FlatAppearance.BorderSize = 0;
+            this.btnNavSubjectOfferings.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(126)))), ((int)(((byte)(87)))));
+            this.btnNavSubjectOfferings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavSubjectOfferings.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnNavSubjectOfferings.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
+            this.btnNavSubjectOfferings.Location = new System.Drawing.Point(19, 242);
+            this.btnNavSubjectOfferings.Margin = new System.Windows.Forms.Padding(4);
+            this.btnNavSubjectOfferings.Name = "btnNavSubjectOfferings";
+            this.btnNavSubjectOfferings.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
+            this.btnNavSubjectOfferings.Size = new System.Drawing.Size(293, 54);
+            this.btnNavSubjectOfferings.TabIndex = 9;
+            this.btnNavSubjectOfferings.Text = " Subject Offerings";
+            this.btnNavSubjectOfferings.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnNavSubjectOfferings.UseVisualStyleBackColor = false;
+            this.btnNavSubjectOfferings.Click += new System.EventHandler(this.btnNavSubjectOfferings_Click);
+            // 
             // btnNavUsers
             // 
             this.btnNavUsers.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
@@ -89,7 +111,7 @@
             this.btnNavUsers.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavUsers.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavUsers.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
-            this.btnNavUsers.Location = new System.Drawing.Point(16, 552);
+            this.btnNavUsers.Location = new System.Drawing.Point(19, 555);
             this.btnNavUsers.Margin = new System.Windows.Forms.Padding(4);
             this.btnNavUsers.Name = "btnNavUsers";
             this.btnNavUsers.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
@@ -109,7 +131,7 @@
             this.btnNavReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavReports.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavReports.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
-            this.btnNavReports.Location = new System.Drawing.Point(16, 490);
+            this.btnNavReports.Location = new System.Drawing.Point(19, 493);
             this.btnNavReports.Margin = new System.Windows.Forms.Padding(4);
             this.btnNavReports.Name = "btnNavReports";
             this.btnNavReports.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
@@ -369,26 +391,26 @@
             this.pnlContentHost.Name = "pnlContentHost";
             this.pnlContentHost.Size = new System.Drawing.Size(1597, 859);
             this.pnlContentHost.TabIndex = 0;
-            //
-            // btnNavSubjectOfferings
-            //
-            this.btnNavSubjectOfferings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
-            this.btnNavSubjectOfferings.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnNavSubjectOfferings.FlatAppearance.BorderSize = 0;
-            this.btnNavSubjectOfferings.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(126)))), ((int)(((byte)(87)))));
-            this.btnNavSubjectOfferings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnNavSubjectOfferings.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnNavSubjectOfferings.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
-            this.btnNavSubjectOfferings.Location = new System.Drawing.Point(16, 242);
-            this.btnNavSubjectOfferings.Margin = new System.Windows.Forms.Padding(4);
-            this.btnNavSubjectOfferings.Name = "btnNavSubjectOfferings";
-            this.btnNavSubjectOfferings.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
-            this.btnNavSubjectOfferings.Size = new System.Drawing.Size(293, 54);
-            this.btnNavSubjectOfferings.TabIndex = 9;
-            this.btnNavSubjectOfferings.Text = " Subject Offerings";
-            this.btnNavSubjectOfferings.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnNavSubjectOfferings.UseVisualStyleBackColor = false;
-            this.btnNavSubjectOfferings.Click += new System.EventHandler(this.btnNavSubjectOfferings_Click);
+            // 
+            // btnNavSemesterHistory
+            // 
+            this.btnNavSemesterHistory.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
+            this.btnNavSemesterHistory.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavSemesterHistory.FlatAppearance.BorderSize = 0;
+            this.btnNavSemesterHistory.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(126)))), ((int)(((byte)(87)))));
+            this.btnNavSemesterHistory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavSemesterHistory.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnNavSemesterHistory.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
+            this.btnNavSemesterHistory.Location = new System.Drawing.Point(25, 663);
+            this.btnNavSemesterHistory.Margin = new System.Windows.Forms.Padding(4);
+            this.btnNavSemesterHistory.Name = "btnNavSemesterHistory";
+            this.btnNavSemesterHistory.Padding = new System.Windows.Forms.Padding(16, 0, 0, 0);
+            this.btnNavSemesterHistory.Size = new System.Drawing.Size(293, 54);
+            this.btnNavSemesterHistory.TabIndex = 10;
+            this.btnNavSemesterHistory.Text = "Semester History";
+            this.btnNavSemesterHistory.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnNavSemesterHistory.UseVisualStyleBackColor = false;
+            this.btnNavSemesterHistory.Click += new System.EventHandler(this.btnNavSemesterHistory_Click);
             // 
             // frmMain
             // 
@@ -417,5 +439,6 @@
         }
 
         private System.Windows.Forms.Button btnNavSubjectOfferings;
+        private System.Windows.Forms.Button btnNavSemesterHistory;
     }
 }

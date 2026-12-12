@@ -28,7 +28,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         private bool _syncingDayFilter;
         private List<SchedulingContext.ScheduleViewRow> _rows =
             new List<SchedulingContext.ScheduleViewRow>();
-        private int _termID;
+        private int _semID;
 
         public frmSchedules()
         {
@@ -159,7 +159,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             List<SubjectOfferingContext.AcademicTerm> terms = _offerings.GetAvailableTerms();
             if (terms.Count == 0)
             {
-                _termID = 0;
+                _semID = 0;
                 _termLabel.Text = "No available academic term";
                 btnNewSched.Text = "+ Create Term";
                 btnNewSched.Enabled = true;
@@ -167,7 +167,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 UpdateActionButtons();
                 return;
             }
-            _termID = terms[0].TermID;
+            _semID = terms[0].SemID;
             _termLabel.Text = "Term: " + terms[0].DisplayName;
             btnNewSched.Text = "+ Create Schedule";
             btnNewSched.Enabled = true;
@@ -181,14 +181,14 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void LoadScheduleRows()
         {
-            if (_termID <= 0) return;
-            _rows = _schedules.GetScheduleRows(_termID);
+            if (_semID <= 0) return;
+            _rows = _schedules.GetScheduleRows(_semID);
             ApplyFilters();
         }
 
         private void ApplyFilters()
         {
-            if (_termID <= 0 || cmbDay.SelectedItem == null || _blockFilter.SelectedItem == null) return;
+            if (_semID <= 0 || cmbDay.SelectedItem == null || _blockFilter.SelectedItem == null) return;
             string day = cmbDay.SelectedItem.ToString();
             string block = _blockFilter.SelectedItem.ToString();
             string search = _search.Text.Trim();
@@ -293,7 +293,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void btnNewSched_Click(object sender, EventArgs e)
         {
-            if (_termID <= 0)
+            if (_semID <= 0)
             {
                 using (SampleEntryDialog termDialog = new SampleEntryDialog("Create Academic Term", new[]
                 {
@@ -311,7 +311,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
             var faculty = _faculty.GetFacultyMembers();
-            var offerings = _faculty.GetAvailableOfferings(_termID);
+            var offerings = _faculty.GetAvailableOfferings(_semID);
             var sections = _faculty.GetSections();
             var rooms = _faculty.GetAvailableRooms();
             var slots = _faculty.GetTimeSlots();
@@ -440,7 +440,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             List<Room> rooms = _facilities.GetRooms();
             var faculty = _faculty.GetFacultyMembers();
-            var offerings = _faculty.GetAvailableOfferings(_termID);
+            var offerings = _faculty.GetAvailableOfferings(_semID);
             var sections = _faculty.GetSections();
             var slots = _faculty.GetTimeSlots();
             if (rooms.Count == 0 || faculty.Count == 0 || offerings.Count == 0 ||
@@ -536,7 +536,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void UpdateActionButtons()
         {
-            bool selected = dgvSchedules.SelectedRows.Count > 0 && _termID > 0;
+            bool selected = dgvSchedules.SelectedRows.Count > 0 && _semID > 0;
             SetActionButtonState(_addBlockSlotsButton, selected);
             SetActionButtonState(_editButton, selected);
             SetActionButtonState(_deleteButton, selected);

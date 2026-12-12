@@ -111,7 +111,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 });
         }
 
-        public List<OfferingOption> GetAvailableOfferings(int termID)
+        public List<OfferingOption> GetAvailableOfferings(int semID)
         {
             const string query = @"
                 SELECT
@@ -123,13 +123,12 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     s.lab_unit
                 FROM subject_offer so
                 INNER JOIN subject s ON so.subjectID = s.subjectID
-                INNER JOIN acad_term at ON so.termID = at.termID
-                WHERE so.termID = @termID
-                AND at.is_available = 1
+                INNER JOIN acad_sem at ON so.semID = at.semID
+                WHERE so.semID = @semID
                 ORDER BY so.subject_code;";
 
             return QueryList(query, "loading available subject offerings",
-                cmd => cmd.Parameters.AddWithValue("@termID", termID), reader =>
+                cmd => cmd.Parameters.AddWithValue("@semID", semID), reader =>
                     new OfferingOption
                     {
                         OfferID = Convert.ToInt32(reader["offerID"]),
@@ -192,7 +191,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 });
         }
 
-        public List<FacultyLoadRecord> GetFacultyLoads(int termID)
+        public List<FacultyLoadRecord> GetFacultyLoads(int semID)
         {
             const string query = @"
                 SELECT
@@ -205,7 +204,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         FROM faculty_load fl
                         INNER JOIN subject_offer so ON fl.offerID = so.offerID
                         WHERE fl.userProfileID = up.userProfileID
-                        AND so.termID = @termID
+                        AND so.semID = @semID
                     ), 0) AS assigned_unit,
                     COALESCE((
                         SELECT SUM(
@@ -216,7 +215,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         INNER JOIN schedule sc ON fl.loadID = sc.loadID
                         INNER JOIN time_slot ts ON sc.slotID = ts.slotID
                         WHERE fl.userProfileID = up.userProfileID
-                        AND so.termID = @termID
+                        AND so.semID = @semID
                     ), 0) AS teaching_hours,
                     (
                         SELECT GROUP_CONCAT(
@@ -227,7 +226,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         INNER JOIN subject_offer so ON fl.offerID = so.offerID
                         INNER JOIN subject s ON so.subjectID = s.subjectID
                         WHERE fl.userProfileID = up.userProfileID
-                        AND so.termID = @termID
+                        AND so.semID = @semID
                     ) AS subjects
                 FROM user_profile up
                 INNER JOIN `user` u ON up.userID = u.userID
@@ -237,7 +236,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 ORDER BY u.last_name, u.first_name;";
 
             return QueryList(query, "loading faculty teaching loads",
-                cmd => cmd.Parameters.AddWithValue("@termID", termID), reader =>
+                cmd => cmd.Parameters.AddWithValue("@semID", semID), reader =>
                 {
                     int maxUnit = Convert.ToInt32(reader["max_unit"]);
                     int assignedUnit = Convert.ToInt32(reader["assigned_unit"]);
@@ -320,7 +319,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             INNER JOIN subject_offer so
                                 ON fl.offerID = so.offerID
                             WHERE fl.userProfileID = @profileID
-                            GROUP BY so.termID
+                            GROUP BY so.semID
                         ) AS term_load;";
 
                     using (MySqlCommand cmd = new MySqlCommand(checkQuery, conn))
@@ -393,18 +392,18 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
                     int assignedUnit;
                     int maxUnit;
-                    int termID;
+                    int semID;
 
                     string detailsQuery = @"
                         SELECT
                             up.max_unit,
-                            so.termID,
+                            so.semID,
                             s.lecture_unit,
                             s.lab_unit
                         FROM user_profile up
                         INNER JOIN `user` u ON up.userID = u.userID
                         INNER JOIN subject_offer so ON so.offerID = @offerID
-                        INNER JOIN acad_term at ON so.termID = at.termID
+                        INNER JOIN acad_sem at ON so.semID = at.semID
                         INNER JOIN subject s ON so.subjectID = s.subjectID
                         WHERE up.userProfileID = @profileID
                         AND u.role = 'Faculty'
@@ -427,7 +426,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             }
 
                             maxUnit = Convert.ToInt32(reader["max_unit"]);
-                            termID = Convert.ToInt32(reader["termID"]);
+                            semID = Convert.ToInt32(reader["semID"]);
 
                             assignedUnit = componentType == "Lecture"
                                 ? Convert.ToInt32(reader["lecture_unit"])
@@ -505,7 +504,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             ON fl.loadID = sc.loadID
                         WHERE fl.userProfileID = @profileID
                         AND fl.offerID = @offerID
-                        AND so.termID = @termID
+                        AND so.semID = @semID
                         AND sc.component_type = @component;";
 
                     using (MySqlCommand cmd =
@@ -513,7 +512,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
                         cmd.Parameters.AddWithValue("@offerID", offerID);
-                        cmd.Parameters.AddWithValue("@termID", termID);
+                        cmd.Parameters.AddWithValue("@semID", semID);
                         cmd.Parameters.AddWithValue("@component", componentType);
 
                         if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
@@ -529,7 +528,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         INNER JOIN subject_offer so
                             ON fl.offerID = so.offerID
                         WHERE fl.userProfileID = @profileID
-                        AND so.termID = @termID;";
+                        AND so.semID = @semID;";
 
                     int currentLoad;
 
@@ -537,7 +536,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         new MySqlCommand(loadQuery, conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
-                        cmd.Parameters.AddWithValue("@termID", termID);
+                        cmd.Parameters.AddWithValue("@semID", semID);
 
                         currentLoad = Convert.ToInt32(cmd.ExecuteScalar());
                     }
@@ -711,8 +710,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 INNER JOIN faculty_load fl ON sc.loadID = fl.loadID
                 INNER JOIN subject_offer so ON fl.offerID = so.offerID
                 INNER JOIN time_slot ts ON sc.slotID = ts.slotID
-                WHERE so.termID = (
-                    SELECT termID
+                WHERE so.semID = (
+                    SELECT semID
                     FROM subject_offer
                     WHERE offerID = @offerID
                 )

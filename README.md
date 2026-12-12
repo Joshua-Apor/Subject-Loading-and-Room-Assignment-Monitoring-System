@@ -198,3 +198,18 @@
 - Users password hashed when passed to database
 - Update subject units (minimum of 1, maximum of 5)
 - Moved subject code to subject offerings
+- Added Programs table
+- Added Subject Program table
+- Added Programs data seeds
+- Add Subject now shows the program data seeds
+- Added Subject data seeds
+
+### Semestral Viewing and Adding:
+- Add Semestral year
+- Create frmSemHistory [ShakeRattleAndRoll]
+
+- Fix term to sem
+- Added vieiwing of old sem datas
+- Added current sem decision
+- Error validation for duplicate sem [Joshua-Apor]
+

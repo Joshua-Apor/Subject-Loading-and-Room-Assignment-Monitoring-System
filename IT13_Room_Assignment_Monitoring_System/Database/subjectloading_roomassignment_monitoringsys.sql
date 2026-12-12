@@ -60,9 +60,9 @@ CREATE TABLE `user_profile` (
     CONSTRAINT `fk_userprofile_dept` FOREIGN KEY (`departmentID`) REFERENCES `department`(`departmentID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- 5. Acad_Term
-CREATE TABLE `acad_term` (
-    `termID` INT AUTO_INCREMENT PRIMARY KEY,
+-- 5. Acad_Semester
+CREATE TABLE `acad_sem` (
+    `semID` INT AUTO_INCREMENT PRIMARY KEY,
     `school_year` VARCHAR(20) NOT NULL,
     `semester` VARCHAR(30) NOT NULL,
     `is_available` TINYINT(1) NOT NULL DEFAULT 1
@@ -96,10 +96,10 @@ CREATE TABLE `subject_program` (
 CREATE TABLE `subject_offer` (
     `offerID` INT AUTO_INCREMENT PRIMARY KEY,
     `subjectID` INT NOT NULL,
-    `termID` INT NOT NULL,
+    `semID` INT NOT NULL,
     `subject_code` VARCHAR(30) NOT NULL,
     CONSTRAINT `fk_offer_subject` FOREIGN KEY (`subjectID`) REFERENCES `subject`(`subjectID`) ON DELETE CASCADE,
-    CONSTRAINT `fk_offer_term` FOREIGN KEY (`termID`) REFERENCES `acad_term`(`termID`) ON DELETE CASCADE
+    CONSTRAINT `fk_offer_sem` FOREIGN KEY (`semID`) REFERENCES `acad_sem`(`semID`) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- 9. Room

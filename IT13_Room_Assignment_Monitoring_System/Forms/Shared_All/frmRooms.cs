@@ -113,15 +113,17 @@ namespace IT13_Room_Assignment_Monitoring_System
                 JOIN time_slot ts ON ts.slotID=sc.slotID
                 JOIN faculty_load fl ON fl.loadID=sc.loadID
                 JOIN subject_offer so ON so.offerID=fl.offerID
-                WHERE ts.day_of_week=@day AND so.termID = (
-                    SELECT termID FROM acad_term WHERE is_available=1
-                    ORDER BY school_year DESC, semester LIMIT 1)";
+                WHERE ts.day_of_week=@day AND so.semID = COALESCE(NULLIF(@semID, 0), (
+                    SELECT semID FROM acad_sem WHERE is_available=1
+                    ORDER BY school_year DESC, semester LIMIT 1))";
             try
             {
                 using (MySqlConnection c = new MySqlConnection(ConnString))
                 using (MySqlCommand cmd = new MySqlCommand(sql, c))
                 {
-                    cmd.Parameters.AddWithValue("@day", day); c.Open();
+                    cmd.Parameters.AddWithValue("@day", day);
+                    cmd.Parameters.AddWithValue("@semID", SessionManager.SelectedSemID);
+                    c.Open();
                     using (MySqlDataReader r = cmd.ExecuteReader())
                         while (r.Read()) result.Add(new Booking {
                             RoomID = Convert.ToInt32(r["roomID"]),
@@ -165,8 +167,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                         JOIN faculty_load fl ON fl.loadID=sc.loadID
                         JOIN subject_offer so ON so.offerID=fl.offerID
                         WHERE sc.roomID=@id AND s.student_count>@capacity
-                        AND so.termID = (SELECT termID FROM acad_term WHERE is_available=1
-                            ORDER BY school_year DESC, semester LIMIT 1)";
+                        AND so.semID = COALESCE(NULLIF(@semID, 0), (SELECT semID FROM acad_sem WHERE is_available=1
+                            ORDER BY school_year DESC, semester LIMIT 1))";
                     try
                     {
                         using (MySqlConnection checkConn = new MySqlConnection(ConnString))
@@ -174,6 +176,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                         {
                             checkCmd.Parameters.AddWithValue("@id", room.roomID);
                             checkCmd.Parameters.AddWithValue("@capacity", capacity);
+                            checkCmd.Parameters.AddWithValue("@semID", SessionManager.SelectedSemID);
                             checkConn.Open();
                             if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
                             {
@@ -270,9 +273,9 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
             
-            int termID = terms[0].TermID;
+            int semID = terms[0].SemID;
             var faculty = _facultyContext.GetFacultyMembers();
-            var offerings = _facultyContext.GetAvailableOfferings(termID);
+            var offerings = _facultyContext.GetAvailableOfferings(semID);
             var sections = _facultyContext.GetSections();
             var slots = _facultyContext.GetTimeSlots();
             if (faculty.Count == 0 || offerings.Count == 0 || sections.Count == 0 || slots.Count == 0)

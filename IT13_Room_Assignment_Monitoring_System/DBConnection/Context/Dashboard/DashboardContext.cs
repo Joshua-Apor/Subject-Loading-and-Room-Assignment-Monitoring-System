@@ -1,4 +1,4 @@
-﻿using MySql.Data.MySqlClient;
+using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -34,8 +34,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         {
             public string Error { get; set; }
 
-            public int TermID { get; set; }
-            public string TermLabel { get; set; }
+            public int SemID { get; set; }
+            public string SemesterLabel { get; set; }
 
             public int TotalSubjects { get; set; }
             public int SubjectsOffered { get; set; }
@@ -56,16 +56,19 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             public int NotificationCount => Notifications.Count;
         }
 
-        /// <summary>Latest available academic term (same rule the Schedules form uses).</summary>
-        public string GetActiveTermLabel()
+        /// <summary>Latest available academic semester (same rule the Schedules form uses).</summary>
+        public string GetActiveSemesterLabel()
         {
+            if (SessionManager.SelectedSemID > 0 && !string.IsNullOrEmpty(SessionManager.SelectedSemesterLabel))
+                return SessionManager.SelectedSemesterLabel;
+
             try
             {
                 using (MySqlConnection conn = GetConnection())
                 {
                     conn.Open();
-                    int termID;
-                    return ReadActiveTerm(conn, out termID);
+                    int semID;
+                    return ReadActiveTerm(conn, out semID);
                 }
             }
             catch
@@ -86,9 +89,14 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 {
                     conn.Open();
 
-                    int termID;
-                    snap.TermLabel = ReadActiveTerm(conn, out termID) ?? "No available academic term";
-                    snap.TermID = termID;
+                    int semID;
+                    snap.SemesterLabel = ReadActiveTerm(conn, out semID) ?? "No available academic semester";
+                    if (SessionManager.SelectedSemID > 0)
+                    {
+                        semID = SessionManager.SelectedSemID;
+                        snap.SemesterLabel = SessionManager.SelectedSemesterLabel;
+                    }
+                    snap.SemID = semID;
 
                     int profileID = 0;
                     if (facultyOnly)
@@ -124,17 +132,17 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
                     if (facultyOnly)
                     {
-                        if (termID > 0 && profileID > 0)
+                        if (semID > 0 && profileID > 0)
                         {
                             snap.TotalSubjects = ScalarInt(conn,
                                 "SELECT COUNT(DISTINCT fl.offerID) FROM faculty_load fl " +
                                 "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
-                                "WHERE so.termID = @t" + flFilter + ";", termID, profileID);
+                                "WHERE so.semID = @t" + flFilter + ";", semID, profileID);
 
                             snap.MyAssignedUnits = ScalarInt(conn,
                                 "SELECT COALESCE(SUM(fl.assigned_unit), 0) FROM faculty_load fl " +
                                 "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
-                                "WHERE so.termID = @t" + flFilter + ";", termID, profileID);
+                                "WHERE so.semID = @t" + flFilter + ";", semID, profileID);
                         }
                     }
                     else
@@ -143,28 +151,28 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         snap.TotalFaculty = ScalarInt(conn,
                             "SELECT COUNT(*) FROM `user` WHERE role = 'Faculty' AND is_active = 1;", 0, 0);
 
-                        if (termID > 0)
+                        if (semID > 0)
                         {
                             snap.SubjectsOffered = ScalarInt(conn,
-                                "SELECT COUNT(*) FROM subject_offer WHERE termID = @t;", termID, 0);
+                                "SELECT COUNT(*) FROM subject_offer WHERE semID = @t;", semID, 0);
 
                             snap.FacultyWithLoad = ScalarInt(conn,
                                 "SELECT COUNT(DISTINCT fl.userProfileID) FROM faculty_load fl " +
                                 "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
-                                "WHERE so.termID = @t;", termID, 0);
+                                "WHERE so.semID = @t;", semID, 0);
                         }
                     }
 
-                    if (termID > 0 && (!facultyOnly || profileID > 0))
+                    if (semID > 0 && (!facultyOnly || profileID > 0))
                     {
                         snap.ScheduledClasses = ScalarInt(conn,
                             "SELECT COUNT(*) FROM schedule sc " +
                             "INNER JOIN faculty_load fl ON fl.loadID = sc.loadID " +
                             "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
-                            "WHERE so.termID = @t" + flFilter + ";", termID, profileID);
+                            "WHERE so.semID = @t" + flFilter + ";", semID, profileID);
 
-                        LoadTodayClasses(conn, snap, termID, profileID, flFilter);
-                        LoadNotifications(conn, snap, termID, profileID, facultyOnly, flFilter);
+                        LoadTodayClasses(conn, snap, semID, profileID, flFilter);
+                        LoadNotifications(conn, snap, semID, profileID, facultyOnly, flFilter);
                     }
                 }
             }
@@ -176,25 +184,31 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return snap;
         }
 
-        private static string ReadActiveTerm(MySqlConnection conn, out int termID)
+        private static string ReadActiveTerm(MySqlConnection conn, out int semID)
         {
-            termID = 0;
+            semID = 0;
 
-            using (MySqlCommand cmd = new MySqlCommand(
-                "SELECT termID, school_year, semester FROM acad_term " +
-                "WHERE is_available = 1 ORDER BY termID DESC LIMIT 1;", conn))
+            string query = "SELECT semID, school_year, semester FROM acad_sem " +
+                (SessionManager.SelectedSemID > 0
+                    ? "WHERE semID = @semID LIMIT 1;"
+                    : "WHERE is_available = 1 ORDER BY semID DESC LIMIT 1;");
+            using (MySqlCommand cmd = new MySqlCommand(query, conn))
+            {
+                if (SessionManager.SelectedSemID > 0)
+                    cmd.Parameters.AddWithValue("@semID", SessionManager.SelectedSemID);
             using (MySqlDataReader r = cmd.ExecuteReader())
             {
                 if (!r.Read())
                     return null;
 
-                termID = Convert.ToInt32(r["termID"]);
+                semID = Convert.ToInt32(r["semID"]);
                 return "AY " + r["school_year"] + " \u2022 " + r["semester"];
+            }
             }
         }
 
         private void LoadTodayClasses(MySqlConnection conn, DashboardSnapshot snap,
-            int termID, int profileID, string flFilter)
+            int semID, int profileID, string flFilter)
         {
             string query =
                 "SELECT ts.start_time, ts.end_time, " +
@@ -211,7 +225,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 "INNER JOIN subject s ON s.subjectID = so.subjectID " +
                 "INNER JOIN user_profile up ON up.userProfileID = fl.userProfileID " +
                 "INNER JOIN `user` u ON u.userID = up.userID " +
-                "WHERE so.termID = @t AND ts.day_of_week = @day" + flFilter + " " +
+                "WHERE so.semID = @t AND ts.day_of_week = @day" + flFilter + " " +
                 "ORDER BY ts.start_time, r.room_number;";
 
             string today = DateTime.Now.DayOfWeek.ToString();
@@ -220,7 +234,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             List<TimeSpan> starts = new List<TimeSpan>();
             List<TimeSpan> ends = new List<TimeSpan>();
 
-            using (MySqlCommand cmd = Cmd(conn, query, termID, profileID, today, 0))
+            using (MySqlCommand cmd = Cmd(conn, query, semID, profileID, today, 0))
             using (MySqlDataReader r = cmd.ExecuteReader())
             {
                 while (r.Read())
@@ -267,7 +281,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         }
 
         private void LoadNotifications(MySqlConnection conn, DashboardSnapshot snap,
-            int termID, int profileID, bool facultyOnly, string flFilter)
+            int semID, int profileID, bool facultyOnly, string flFilter)
         {
             // 1) Faculty loads waiting for approval.
             string pendingQuery =
@@ -278,10 +292,10 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 "INNER JOIN subject s ON s.subjectID = so.subjectID " +
                 "INNER JOIN user_profile up ON up.userProfileID = fl.userProfileID " +
                 "INNER JOIN `user` u ON u.userID = up.userID " +
-                "WHERE fl.approval_status = 'Pending' AND so.termID = @t" + flFilter + " " +
+                "WHERE fl.approval_status = 'Pending' AND so.semID = @t" + flFilter + " " +
                 "ORDER BY fl.loadID DESC;";
 
-            using (MySqlCommand cmd = Cmd(conn, pendingQuery, termID, profileID, null, 0))
+            using (MySqlCommand cmd = Cmd(conn, pendingQuery, semID, profileID, null, 0))
             using (MySqlDataReader r = cmd.ExecuteReader())
             {
                 while (r.Read())
@@ -307,12 +321,12 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
                 "INNER JOIN user_profile up ON up.userProfileID = fl.userProfileID " +
                 "INNER JOIN `user` u ON u.userID = up.userID " +
-                "WHERE so.termID = @t AND u.is_active = 1" + flFilter + " " +
+                "WHERE so.semID = @t AND u.is_active = 1" + flFilter + " " +
                 "GROUP BY up.userProfileID, u.first_name, u.last_name, up.max_unit " +
                 "HAVING SUM(fl.assigned_unit) > up.max_unit " +
                 "ORDER BY u.last_name, u.first_name;";
 
-            using (MySqlCommand cmd = Cmd(conn, overloadQuery, termID, profileID, null, 0))
+            using (MySqlCommand cmd = Cmd(conn, overloadQuery, semID, profileID, null, 0))
             using (MySqlDataReader r = cmd.ExecuteReader())
             {
                 while (r.Read())
@@ -335,11 +349,11 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             string unassignedQuery =
                 "SELECT so.subject_code, s.title FROM subject_offer so " +
                 "INNER JOIN subject s ON s.subjectID = so.subjectID " +
-                "WHERE so.termID = @t " +
+                "WHERE so.semID = @t " +
                 "AND NOT EXISTS (SELECT 1 FROM faculty_load fl WHERE fl.offerID = so.offerID) " +
                 "ORDER BY so.subject_code;";
 
-            using (MySqlCommand cmd = Cmd(conn, unassignedQuery, termID, 0, null, 0))
+            using (MySqlCommand cmd = Cmd(conn, unassignedQuery, semID, 0, null, 0))
             using (MySqlDataReader r = cmd.ExecuteReader())
             {
                 while (r.Read())
@@ -363,11 +377,11 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         }
 
         private static MySqlCommand Cmd(MySqlConnection conn, string sql,
-            int termID, int profileID, string day, int userID)
+            int semID, int profileID, string day, int userID)
         {
             MySqlCommand cmd = new MySqlCommand(sql, conn);
 
-            if (sql.Contains("@t")) cmd.Parameters.AddWithValue("@t", termID);
+            if (sql.Contains("@t")) cmd.Parameters.AddWithValue("@t", semID);
             if (sql.Contains("@p")) cmd.Parameters.AddWithValue("@p", profileID);
             if (sql.Contains("@day")) cmd.Parameters.AddWithValue("@day", day);
             if (sql.Contains("@u")) cmd.Parameters.AddWithValue("@u", userID);
@@ -375,9 +389,9 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return cmd;
         }
 
-        private static int ScalarInt(MySqlConnection conn, string sql, int termID, int profileID)
+        private static int ScalarInt(MySqlConnection conn, string sql, int semID, int profileID)
         {
-            using (MySqlCommand cmd = Cmd(conn, sql, termID, profileID, null, 0))
+            using (MySqlCommand cmd = Cmd(conn, sql, semID, profileID, null, 0))
             {
                 object value = cmd.ExecuteScalar();
                 return value == null || value == DBNull.Value ? 0 : Convert.ToInt32(value);
