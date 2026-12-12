@@ -17,8 +17,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
         public class ReportResult
         {
-            public int TermID { get; set; }
-            public string TermLabel { get; set; } = "No Active Term";
+            public int SemID { get; set; }
+            public string SemesterLabel { get; set; } = "No Active Semester";
             public string[] Headers { get; set; } = new string[5];
             public List<ReportRow> Rows { get; set; } = new List<ReportRow>();
             public string Error { get; set; }
@@ -34,26 +34,26 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 {
                     conn.Open();
 
-                    result.TermID = GetActiveTerm(conn, out string label);
-                    result.TermLabel = label;
+                    result.SemID = GetActiveSemester(conn, out string label);
+                    result.SemesterLabel = label;
 
                     switch (reportIndex)
                     {
                         case 0:
                             result.Headers = new[] { "Faculty Member", "Department", "Assigned Units / Max", "Utilization %", "Remarks" };
-                            if (result.TermID > 0) LoadFacultyLoading(conn, result);
+                            if (result.SemID > 0) LoadFacultyLoading(conn, result);
                             break;
                         case 1:
                             result.Headers = new[] { "Room", "Type (Capacity)", "Scheduled Hours / Week", "Utilization %", "Remarks" };
-                            if (result.TermID > 0) LoadRoomUtilization(conn, result);
+                            if (result.SemID > 0) LoadRoomUtilization(conn, result);
                             break;
                         case 2:
                             result.Headers = new[] { "Subject", "Section", "Faculty", "Room (Type)", "Day & Time" };
-                            if (result.TermID > 0) LoadMasterSchedule(conn, result);
+                            if (result.SemID > 0) LoadMasterSchedule(conn, result);
                             break;
                         case 3:
                             result.Headers = new[] { "Conflict Type", "Resource / Person", "Conflicting Classes", "Day & Time", "Severity" };
-                            if (result.TermID > 0) LoadConflictAudit(conn, result);
+                            if (result.SemID > 0) LoadConflictAudit(conn, result);
                             break;
                     }
                 }
@@ -66,17 +66,25 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return result;
         }
 
-        private static int GetActiveTerm(MySqlConnection conn, out string label)
+        private static int GetActiveSemester(MySqlConnection conn, out string label)
         {
-            label = "No Active Term";
-            const string sql = "SELECT termID, school_year, semester FROM acad_term WHERE is_available = 1 ORDER BY termID DESC LIMIT 1;";
+            label = "No Active Semester";
+            string sql = "SELECT semID, school_year, semester FROM acad_sem " +
+                (SessionManager.SelectedSemID > 0
+                    ? "WHERE semID = @semID LIMIT 1;"
+                    : "WHERE is_available = 1 ORDER BY semID DESC LIMIT 1;");
             using (var cmd = new MySqlCommand(sql, conn))
-            using (var r = cmd.ExecuteReader())
             {
-                if (r.Read())
+                if (SessionManager.SelectedSemID > 0)
+                    cmd.Parameters.AddWithValue("@semID", SessionManager.SelectedSemID);
+
+                using (var r = cmd.ExecuteReader())
                 {
-                    label = $"AY {r.GetString("school_year")} • {r.GetString("semester")}";
-                    return r.GetInt32("termID");
+                    if (r.Read())
+                    {
+                        label = $"AY {r.GetString("school_year")} \u2022 {r.GetString("semester")}";
+                        return r.GetInt32("semID");
+                    }
                 }
             }
             return 0;
@@ -95,14 +103,14 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 INNER JOIN user_profile up ON u.userID = up.userID
                 LEFT JOIN department d ON up.departmentID = d.departmentID
                 LEFT JOIN faculty_load fl ON up.userProfileID = fl.userProfileID
-                LEFT JOIN subject_offer so ON fl.offerID = so.offerID AND so.termID = @tid
+                LEFT JOIN subject_offer so ON fl.offerID = so.offerID AND so.semID = @semID
                 WHERE u.role = 'Faculty' AND u.is_active = 1
                 GROUP BY up.userProfileID, u.first_name, u.last_name, d.department_code, up.max_unit
                 ORDER BY AssignedUnits DESC, FacultyName ASC;";
 
             using (var cmd = new MySqlCommand(sql, conn))
             {
-                cmd.Parameters.AddWithValue("@tid", res.TermID);
+                cmd.Parameters.AddWithValue("@semID", res.SemID);
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())
@@ -142,13 +150,13 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 LEFT JOIN schedule sc ON rm.roomID = sc.roomID
                 LEFT JOIN time_slot ts ON sc.slotID = ts.slotID
                 LEFT JOIN faculty_load fl ON sc.loadID = fl.loadID
-                LEFT JOIN subject_offer so ON fl.offerID = so.offerID AND so.termID = @tid
+                LEFT JOIN subject_offer so ON fl.offerID = so.offerID AND so.semID = @semID
                 GROUP BY rm.roomID, rm.room_number, rm.room_type, rm.capacity
                 ORDER BY WeeklyHours DESC, rm.room_number ASC;";
 
             using (var cmd = new MySqlCommand(sql, conn))
             {
-                cmd.Parameters.AddWithValue("@tid", res.TermID);
+                cmd.Parameters.AddWithValue("@semID", res.SemID);
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())
@@ -193,12 +201,12 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 INNER JOIN section sec ON sc.sectionID = sec.sectionID
                 INNER JOIN room rm ON sc.roomID = rm.roomID
                 INNER JOIN time_slot ts ON sc.slotID = ts.slotID
-                WHERE so.termID = @tid
+                WHERE so.semID = @semID
                 ORDER BY FIELD(ts.day_of_week, 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), ts.start_time;";
 
             using (var cmd = new MySqlCommand(sql, conn))
             {
-                cmd.Parameters.AddWithValue("@tid", res.TermID);
+                cmd.Parameters.AddWithValue("@semID", res.SemID);
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())
@@ -234,8 +242,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     AND ts1.end_time > ts2.start_time
                 INNER JOIN faculty_load fl1 ON sc1.loadID = fl1.loadID
                 INNER JOIN faculty_load fl2 ON sc2.loadID = fl2.loadID
-                INNER JOIN subject_offer so1 ON fl1.offerID = so1.offerID AND so1.termID = @tid
-                INNER JOIN subject_offer so2 ON fl2.offerID = so2.offerID AND so2.termID = @tid
+                INNER JOIN subject_offer so1 ON fl1.offerID = so1.offerID AND so1.semID = @semID
+                INNER JOIN subject_offer so2 ON fl2.offerID = so2.offerID AND so2.semID = @semID
                 INNER JOIN section sec1 ON sc1.sectionID = sec1.sectionID
                 INNER JOIN section sec2 ON sc2.sectionID = sec2.sectionID
                 INNER JOIN room rm ON sc1.roomID = rm.roomID
@@ -256,8 +264,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     AND ts1.end_time > ts2.start_time
                 INNER JOIN faculty_load fl1 ON sc1.loadID = fl1.loadID
                 INNER JOIN faculty_load fl2 ON sc2.loadID = fl2.loadID AND fl1.userProfileID = fl2.userProfileID
-                INNER JOIN subject_offer so1 ON fl1.offerID = so1.offerID AND so1.termID = @tid
-                INNER JOIN subject_offer so2 ON fl2.offerID = so2.offerID AND so2.termID = @tid
+                INNER JOIN subject_offer so1 ON fl1.offerID = so1.offerID AND so1.semID = @semID
+                INNER JOIN subject_offer so2 ON fl2.offerID = so2.offerID AND so2.semID = @semID
                 INNER JOIN user_profile up ON fl1.userProfileID = up.userProfileID
                 INNER JOIN `user` u ON up.userID = u.userID
                 INNER JOIN section sec1 ON sc1.sectionID = sec1.sectionID
@@ -279,13 +287,13 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     AND ts1.end_time > ts2.start_time
                 INNER JOIN faculty_load fl1 ON sc1.loadID = fl1.loadID
                 INNER JOIN faculty_load fl2 ON sc2.loadID = fl2.loadID
-                INNER JOIN subject_offer so1 ON fl1.offerID = so1.offerID AND so1.termID = @tid
-                INNER JOIN subject_offer so2 ON fl2.offerID = so2.offerID AND so2.termID = @tid
+                INNER JOIN subject_offer so1 ON fl1.offerID = so1.offerID AND so1.semID = @semID
+                INNER JOIN subject_offer so2 ON fl2.offerID = so2.offerID AND so2.semID = @semID
                 INNER JOIN section sec1 ON sc1.sectionID = sec1.sectionID;";
 
             using (var cmd = new MySqlCommand(sql, conn))
             {
-                cmd.Parameters.AddWithValue("@tid", res.TermID);
+                cmd.Parameters.AddWithValue("@semID", res.SemID);
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())

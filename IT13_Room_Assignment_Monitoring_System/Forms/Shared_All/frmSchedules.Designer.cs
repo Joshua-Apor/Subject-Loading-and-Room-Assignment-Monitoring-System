@@ -7,7 +7,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         private System.Windows.Forms.Panel pnlToolbar;
         private System.Windows.Forms.ComboBox cmbDay;
         private System.Windows.Forms.Button btnNewSched;
-        private System.Windows.Forms.Label lblScheduleTerm;
+        private System.Windows.Forms.Label lblScheduleSemester;
         private System.Windows.Forms.TextBox txtScheduleSearch;
         private System.Windows.Forms.ComboBox cmbBlockFilter;
         private System.Windows.Forms.Button btnAddBlockSlots;
@@ -56,7 +56,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnMonday = new System.Windows.Forms.Button();
             this.btnNewSched = new System.Windows.Forms.Button();
             this.cmbDay = new System.Windows.Forms.ComboBox();
-            this.lblScheduleTerm = new System.Windows.Forms.Label();
+            this.lblScheduleSemester = new System.Windows.Forms.Label();
             this.txtScheduleSearch = new System.Windows.Forms.TextBox();
             this.cmbBlockFilter = new System.Windows.Forms.ComboBox();
             this.btnAddBlockSlots = new System.Windows.Forms.Button();
@@ -66,7 +66,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.cardMain.SuspendLayout();
             this.pnlToolbar.SuspendLayout();
             this.SuspendLayout();
-            // 
+            //
             // dgvSchedules
             // 
             this.dgvSchedules.AllowUserToAddRows = false;
@@ -197,7 +197,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.pnlToolbar.Controls.Add(this.btnMonday);
             this.pnlToolbar.Controls.Add(this.btnNewSched);
             this.pnlToolbar.Controls.Add(this.cmbDay);
-            this.pnlToolbar.Controls.Add(this.lblScheduleTerm);
+            this.pnlToolbar.Controls.Add(this.lblScheduleSemester);
             this.pnlToolbar.Controls.Add(this.txtScheduleSearch);
             this.pnlToolbar.Controls.Add(this.cmbBlockFilter);
             this.pnlToolbar.Controls.Add(this.btnAddBlockSlots);
@@ -390,17 +390,17 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.cmbDay.Size = new System.Drawing.Size(199, 29);
             this.cmbDay.TabIndex = 0;
             // 
-            // lblScheduleTerm
-            // 
-            this.lblScheduleTerm.AutoSize = true;
-            this.lblScheduleTerm.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblScheduleTerm.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            this.lblScheduleTerm.Location = new System.Drawing.Point(227, 14);
-            this.lblScheduleTerm.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblScheduleTerm.Name = "lblScheduleTerm";
-            this.lblScheduleTerm.Size = new System.Drawing.Size(182, 20);
-            this.lblScheduleTerm.TabIndex = 1;
-            this.lblScheduleTerm.Text = "No active academic term";
+            // lblScheduleSemester
+            //
+            this.lblScheduleSemester.AutoSize = true;
+            this.lblScheduleSemester.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblScheduleSemester.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
+            this.lblScheduleSemester.Location = new System.Drawing.Point(227, 14);
+            this.lblScheduleSemester.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblScheduleSemester.Name = "lblScheduleSemester";
+            this.lblScheduleSemester.Size = new System.Drawing.Size(182, 20);
+            this.lblScheduleSemester.TabIndex = 1;
+            this.lblScheduleSemester.Text = "No available academic semester";
             // 
             // txtScheduleSearch
             // 

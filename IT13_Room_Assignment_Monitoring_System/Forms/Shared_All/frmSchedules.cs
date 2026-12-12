@@ -21,7 +21,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly Button _editButton;
         private readonly Button _deleteButton;
         private readonly Button _addBlockSlotsButton;
-        private readonly Label _termLabel;
+        private readonly Label _semesterLabel;
         private readonly Timer _refreshTimer = new Timer();
         private readonly HashSet<string> _selectedDays =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -39,10 +39,10 @@ namespace IT13_Room_Assignment_Monitoring_System
             _editButton = btnEditSchedule;
             _deleteButton = btnDeleteSchedule;
             _addBlockSlotsButton = btnAddBlockSlots;
-            _termLabel = lblScheduleTerm;
+            _semesterLabel = lblScheduleSemester;
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
             ConfigureToolbar();
-            LoadActiveTerm();
+            LoadActiveSemester();
             _refreshTimer.Interval = 30000;
             _refreshTimer.Tick += (s, e) => RefreshSchedules();
             _refreshTimer.Start();
@@ -154,21 +154,21 @@ namespace IT13_Room_Assignment_Monitoring_System
                 selected ? FontStyle.Bold : FontStyle.Bold);
         }
 
-        private void LoadActiveTerm()
+        private void LoadActiveSemester()
         {
-            List<SubjectOfferingContext.AcademicTerm> terms = _offerings.GetAvailableTerms();
-            if (terms.Count == 0)
+            List<SubjectOfferingContext.AcademicSemester> semesters = _offerings.GetAvailableSemesters();
+            if (semesters.Count == 0)
             {
                 _semID = 0;
-                _termLabel.Text = "No available academic term";
-                btnNewSched.Text = "+ Create Term";
+                _semesterLabel.Text = "No available academic semester";
+                btnNewSched.Text = "+ Create Semester";
                 btnNewSched.Enabled = true;
                 dgvSchedules.Rows.Clear();
                 UpdateActionButtons();
                 return;
             }
-            _semID = terms[0].SemID;
-            _termLabel.Text = "Term: " + terms[0].DisplayName;
+            _semID = semesters[0].SemID;
+            _semesterLabel.Text = "Semester: " + semesters[0].DisplayName;
             btnNewSched.Text = "+ Create Schedule";
             btnNewSched.Enabled = true;
             LoadScheduleRows();
@@ -176,7 +176,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void RefreshSchedules()
         {
-            LoadActiveTerm();
+            LoadActiveSemester();
         }
 
         private void LoadScheduleRows()
@@ -295,16 +295,16 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             if (_semID <= 0)
             {
-                using (SampleEntryDialog termDialog = new SampleEntryDialog("Create Academic Term", new[]
+                using (SampleEntryDialog semesterDialog = new SampleEntryDialog("Create Academic Semester", new[]
                 {
                     ("School Year", "", (string[])null),
                     ("Semester", "1st Semester", new[] { "1st Semester", "2nd Semester", "Summer" })
                 }))
                 {
-                    if (termDialog.ShowDialog(this) != DialogResult.OK) return;
-                    if (_offerings.AddAcademicTerm(termDialog.Values["School Year"], termDialog.Values["Semester"]))
+                    if (semesterDialog.ShowDialog(this) != DialogResult.OK) return;
+                    if (_offerings.AddAcademicSemester(semesterDialog.Values["School Year"], semesterDialog.Values["Semester"]))
                     {
-                        LoadActiveTerm();
+                        LoadActiveSemester();
                         ResetFiltersAndReload();
                     }
                 }

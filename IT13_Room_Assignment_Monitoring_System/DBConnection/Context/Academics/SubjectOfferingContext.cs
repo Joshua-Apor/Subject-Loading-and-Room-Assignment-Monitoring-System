@@ -8,7 +8,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 {
     public class SubjectOfferingContext : BaseMySQLContext
     {
-        public class AcademicTerm
+        public class AcademicSemester
         {
             public int SemID { get; set; }
             public string SchoolYear { get; set; }
@@ -30,9 +30,9 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             public string Semester { get; set; }
         }
 
-        public List<AcademicTerm> GetAvailableTerms()
+        public List<AcademicSemester> GetAvailableSemesters()
         {
-            List<AcademicTerm> terms = new List<AcademicTerm>();
+            List<AcademicSemester> semesters = new List<AcademicSemester>();
 
             using (MySqlConnection conn = GetConnection())
             {
@@ -59,7 +59,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             {
                                 while (reader.Read())
                                 {
-                                    terms.Add(new AcademicTerm
+                                    semesters.Add(new AcademicSemester
                                     {
                                         SemID = Convert.ToInt32(reader["semID"]),
                                         SchoolYear = reader["school_year"].ToString(),
@@ -72,20 +72,20 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 }
                 catch (Exception ex)
                 {
-                    ShowDbWarning("loading academic terms", ex);
+                    ShowDbWarning("loading academic semesters", ex);
                 }
             }
 
-            return terms;
+            return semesters;
         }
 
-        public bool AddAcademicTerm(string schoolYear, string semester)
+        public bool AddAcademicSemester(string schoolYear, string semester)
         {
             schoolYear = (schoolYear ?? "").Trim();
             semester = (semester ?? "").Trim();
             if (schoolYear.Length == 0 || semester.Length == 0)
             {
-                MessageBox.Show("Enter a school year and semester.", "Invalid Academic Term",
+                MessageBox.Show("Enter a school year and semester.", "Invalid Academic Semester",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
@@ -103,7 +103,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         check.Parameters.AddWithValue("@semester", semester);
                         if (Convert.ToInt32(check.ExecuteScalar()) > 0)
                         {
-                            MessageBox.Show("That academic term already exists.", "Duplicate Academic Term",
+                            MessageBox.Show("That academic semester already exists.", "Duplicate Academic Semester",
                                 MessageBoxButtons.OK, MessageBoxIcon.Information);
                             return false;
                         }
@@ -119,7 +119,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             }
             catch (Exception ex)
             {
-                ShowDbWarning("creating an academic term", ex);
+                ShowDbWarning("creating an academic semester", ex);
                 return false;
             }
         }
@@ -217,7 +217,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
                         {
                             MessageBox.Show(
-                                "This subject is already offered for the selected academic term.",
+                                "This subject is already offered for the selected academic semester.",
                                 "Duplicate Offering",
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Warning

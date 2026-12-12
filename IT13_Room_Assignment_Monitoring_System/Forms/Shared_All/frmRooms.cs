@@ -265,15 +265,15 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             Room room = dgvInventory.SelectedRows.Count == 0 ? null : dgvInventory.SelectedRows[0].Tag as Room;
             if (room == null || !room.is_available) return;
-            var terms = _offeringContext.GetAvailableTerms();
-            if (terms.Count == 0)
+            var semesters = _offeringContext.GetAvailableSemesters();
+            if (semesters.Count == 0)
             {
-                MessageBox.Show("Configure an available academic term before assigning a class.",
-                    "No Available Term", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Configure an available academic semester before assigning a class.",
+                    "No Available Semester", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             
-            int semID = terms[0].SemID;
+            int semID = semesters[0].SemID;
             var faculty = _facultyContext.GetFacultyMembers();
             var offerings = _facultyContext.GetAvailableOfferings(semID);
             var sections = _facultyContext.GetSections();

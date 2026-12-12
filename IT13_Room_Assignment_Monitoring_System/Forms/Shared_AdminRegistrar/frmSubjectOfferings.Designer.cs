@@ -6,11 +6,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         private System.ComponentModel.IContainer components = null;
         private System.Windows.Forms.Panel cardMain;
         private System.Windows.Forms.Panel pnlToolbar;
-        private System.Windows.Forms.Panel pnlFilters;
-        private System.Windows.Forms.Label lblTerm;
-        private System.Windows.Forms.ComboBox cmbTerm;
-        private System.Windows.Forms.Label lblSubject;
-        private System.Windows.Forms.ComboBox cmbSubject;
         private System.Windows.Forms.Button btnAddOffering;
         private System.Windows.Forms.Button btnRemoveOffering;
         private System.Windows.Forms.DataGridView dgvOfferings;
@@ -40,17 +35,11 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.subjectTitle = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.schoolYear = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.semester = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.pnlFilters = new System.Windows.Forms.Panel();
-            this.lblTerm = new System.Windows.Forms.Label();
-            this.cmbTerm = new System.Windows.Forms.ComboBox();
-            this.lblSubject = new System.Windows.Forms.Label();
-            this.cmbSubject = new System.Windows.Forms.ComboBox();
             this.pnlToolbar = new System.Windows.Forms.Panel();
             this.btnRemoveOffering = new System.Windows.Forms.Button();
             this.btnAddOffering = new System.Windows.Forms.Button();
             this.cardMain.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvOfferings)).BeginInit();
-            this.pnlFilters.SuspendLayout();
             this.pnlToolbar.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -58,7 +47,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             // 
             this.cardMain.BackColor = System.Drawing.Color.White;
             this.cardMain.Controls.Add(this.dgvOfferings);
-            this.cardMain.Controls.Add(this.pnlFilters);
             this.cardMain.Controls.Add(this.pnlToolbar);
             this.cardMain.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cardMain.Location = new System.Drawing.Point(0, 0);
@@ -104,7 +92,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.dgvOfferings.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvOfferings.EnableHeadersVisualStyles = false;
             this.dgvOfferings.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(235)))), ((int)(((byte)(230)))));
-            this.dgvOfferings.Location = new System.Drawing.Point(20, 149);
+            this.dgvOfferings.Location = new System.Drawing.Point(20, 64);
             this.dgvOfferings.MultiSelect = false;
             this.dgvOfferings.Name = "dgvOfferings";
             this.dgvOfferings.ReadOnly = true;
@@ -112,7 +100,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.dgvOfferings.RowHeadersWidth = 62;
             this.dgvOfferings.RowTemplate.Height = 38;
             this.dgvOfferings.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvOfferings.Size = new System.Drawing.Size(860, 400);
+            this.dgvOfferings.Size = new System.Drawing.Size(860, 485);
             this.dgvOfferings.TabIndex = 0;
             // 
             // offerID
@@ -151,59 +139,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.semester.Name = "semester";
             this.semester.ReadOnly = true;
             // 
-            // pnlFilters
-            // 
-            this.pnlFilters.BackColor = System.Drawing.Color.White;
-            this.pnlFilters.Controls.Add(this.lblTerm);
-            this.pnlFilters.Controls.Add(this.cmbTerm);
-            this.pnlFilters.Controls.Add(this.lblSubject);
-            this.pnlFilters.Controls.Add(this.cmbSubject);
-            this.pnlFilters.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlFilters.Location = new System.Drawing.Point(20, 64);
-            this.pnlFilters.Name = "pnlFilters";
-            this.pnlFilters.Size = new System.Drawing.Size(860, 85);
-            this.pnlFilters.TabIndex = 1;
-            // 
-            // lblTerm
-            // 
-            this.lblTerm.AutoSize = true;
-            this.lblTerm.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblTerm.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(55)))), ((int)(((byte)(45)))));
-            this.lblTerm.Location = new System.Drawing.Point(0, 2);
-            this.lblTerm.Name = "lblTerm";
-            this.lblTerm.Size = new System.Drawing.Size(142, 25);
-            this.lblTerm.TabIndex = 0;
-            this.lblTerm.Text = "Academic Term";
-            // 
-            // cmbTerm
-            // 
-            this.cmbTerm.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbTerm.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.cmbTerm.Location = new System.Drawing.Point(3, 27);
-            this.cmbTerm.Name = "cmbTerm";
-            this.cmbTerm.Size = new System.Drawing.Size(250, 33);
-            this.cmbTerm.TabIndex = 1;
-            this.cmbTerm.SelectedIndexChanged += new System.EventHandler(this.cmbTerm_SelectedIndexChanged);
-            // 
-            // lblSubject
-            // 
-            this.lblSubject.AutoSize = true;
-            this.lblSubject.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblSubject.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(55)))), ((int)(((byte)(45)))));
-            this.lblSubject.Location = new System.Drawing.Point(270, 2);
-            this.lblSubject.Name = "lblSubject";
-            this.lblSubject.Size = new System.Drawing.Size(75, 25);
-            this.lblSubject.TabIndex = 2;
-            this.lblSubject.Text = "Subject";
-            // 
-            // cmbSubject
-            // 
-            this.cmbSubject.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbSubject.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.cmbSubject.Location = new System.Drawing.Point(273, 27);
-            this.cmbSubject.Name = "cmbSubject";
-            this.cmbSubject.Size = new System.Drawing.Size(400, 33);
-            this.cmbSubject.TabIndex = 3;
             // 
             // pnlToolbar
             // 
@@ -244,7 +179,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnAddOffering.TabIndex = 3;
             this.btnAddOffering.Text = "Add";
             this.btnAddOffering.UseVisualStyleBackColor = false;
-            this.btnAddOffering.Click += new System.EventHandler(this.btnAddOffering_Click);
             // 
             // frmSubjectOfferings
             // 
@@ -254,8 +188,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.Size = new System.Drawing.Size(900, 600);
             this.cardMain.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvOfferings)).EndInit();
-            this.pnlFilters.ResumeLayout(false);
-            this.pnlFilters.PerformLayout();
             this.pnlToolbar.ResumeLayout(false);
             this.pnlToolbar.PerformLayout();
             this.ResumeLayout(false);

@@ -73,19 +73,19 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void LoadFacultyLoading()
         {
-            List<SubjectOfferingContext.AcademicTerm> terms =
-                _offeringContext.GetAvailableTerms();
+            List<SubjectOfferingContext.AcademicSemester> semesters =
+                _offeringContext.GetAvailableSemesters();
 
-            if (terms.Count == 0)
+            if (semesters.Count == 0)
             {
                 _currentSemID = 0;
                 dgvFacultyLoad.Rows.Clear();
 
-                lblInfo.Text = "No available academic term";
+                lblInfo.Text = "No available academic semester";
 
                 MessageBox.Show(
-                    "There is no available academic term. Please configure an available academic term first.",
-                    "No Available Academic Term",
+                    "There is no available academic semester. Please configure an available academic semester first.",
+                    "No Available Academic Semester",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information
                 );
@@ -93,8 +93,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            _currentSemID = terms[0].SemID;
-            lblInfo.Text = "Academic Term: " + terms[0].DisplayName;
+            _currentSemID = semesters[0].SemID;
+            lblInfo.Text = "Academic Semester: " + semesters[0].DisplayName;
 
             LoadFacultyLoads();
         }
@@ -131,8 +131,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             if (_currentSemID <= 0)
             {
                 MessageBox.Show(
-                    "Please configure an available academic term first.",
-                    "No Academic Term",
+                    "Please configure an available academic semester first.",
+                    "No Academic Semester",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning
                 );

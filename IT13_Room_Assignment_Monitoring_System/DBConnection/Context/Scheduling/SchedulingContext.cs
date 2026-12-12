@@ -327,7 +327,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         }
                     }
                     if (oldSemID != targetSemID)
-                        throw new Exception("A schedule can only be edited within its academic term.");
+                        throw new Exception("A schedule can only be edited within its academic semester.");
 
                     LockResource(conn, transaction, "SELECT roomID FROM room WHERE roomID=@id FOR UPDATE", roomID);
                     LockResource(conn, transaction, "SELECT sectionID FROM section WHERE sectionID=@id FOR UPDATE", sectionID);

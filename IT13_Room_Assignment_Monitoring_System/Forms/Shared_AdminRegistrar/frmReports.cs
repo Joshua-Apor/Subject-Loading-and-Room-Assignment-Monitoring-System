@@ -38,7 +38,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            _activeTermLabel = data.TermLabel;
+            _activeTermLabel = data.SemesterLabel;
 
             colRep1.HeaderText = data.Headers[0];
             colRep2.HeaderText = data.Headers[1];
