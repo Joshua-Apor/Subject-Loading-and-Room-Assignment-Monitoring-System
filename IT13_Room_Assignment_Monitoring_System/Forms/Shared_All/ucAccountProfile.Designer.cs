@@ -18,6 +18,7 @@
         private System.Windows.Forms.Label lblQuickStatSub;
         private System.Windows.Forms.Button btnEditProfile;
         private System.Windows.Forms.Button btnChangePassword;
+        private System.Windows.Forms.Button btnViewSchedule;
 
         private System.Windows.Forms.Panel pnlRightColumn;
         private System.Windows.Forms.Panel pnlPersonalCard;
@@ -75,6 +76,7 @@
             this.lblQuickStatSub = new System.Windows.Forms.Label();
             this.btnEditProfile = new System.Windows.Forms.Button();
             this.btnChangePassword = new System.Windows.Forms.Button();
+            this.btnViewSchedule = new System.Windows.Forms.Button();
 
             this.pnlRightColumn = new System.Windows.Forms.Panel();
             this.pnlPersonalCard = new System.Windows.Forms.Panel();
@@ -128,6 +130,7 @@
             this.pnlLeftCard.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlLeftCard.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlLeftCard.Width = 360;
+            this.pnlLeftCard.Controls.Add(this.btnViewSchedule);
             this.pnlLeftCard.Controls.Add(this.btnChangePassword);
             this.pnlLeftCard.Controls.Add(this.btnEditProfile);
             this.pnlLeftCard.Controls.Add(this.pnlQuickStatBox);
@@ -192,7 +195,7 @@
             this.pnlSummaryDivider.Location = new System.Drawing.Point(28, 214);
             this.pnlSummaryDivider.Size = new System.Drawing.Size(302, 1);
 
-            // pnlQuickStatBox (replaces avatar with a clean role/department highlight card)
+            // pnlQuickStatBox
             this.pnlQuickStatBox.BackColor = System.Drawing.Color.FromArgb(247, 250, 248);
             this.pnlQuickStatBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlQuickStatBox.Location = new System.Drawing.Point(28, 234);
@@ -229,10 +232,12 @@
             this.btnEditProfile.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnEditProfile.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnEditProfile.ForeColor = System.Drawing.Color.White;
-            this.btnEditProfile.Location = new System.Drawing.Point(28, 374);
-            this.btnEditProfile.Size = new System.Drawing.Size(302, 44);
+            this.btnEditProfile.Location = new System.Drawing.Point(28, 366);
+            this.btnEditProfile.Name = "btnEditProfile";
+            this.btnEditProfile.Size = new System.Drawing.Size(302, 42);
             this.btnEditProfile.Text = "Edit Profile Details";
             this.btnEditProfile.UseVisualStyleBackColor = false;
+            this.btnEditProfile.Click += new System.EventHandler(this.BtnEditProfile_Click);
 
             // btnChangePassword
             this.btnChangePassword.BackColor = System.Drawing.Color.White;
@@ -242,10 +247,27 @@
             this.btnChangePassword.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnChangePassword.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnChangePassword.ForeColor = System.Drawing.Color.FromArgb(20, 38, 30);
-            this.btnChangePassword.Location = new System.Drawing.Point(28, 430);
-            this.btnChangePassword.Size = new System.Drawing.Size(302, 44);
+            this.btnChangePassword.Location = new System.Drawing.Point(28, 418);
+            this.btnChangePassword.Name = "btnChangePassword";
+            this.btnChangePassword.Size = new System.Drawing.Size(302, 42);
             this.btnChangePassword.Text = "Change Password";
             this.btnChangePassword.UseVisualStyleBackColor = false;
+            this.btnChangePassword.Click += new System.EventHandler(this.BtnChangePassword_Click);
+
+            // btnViewSchedule
+            this.btnViewSchedule.BackColor = System.Drawing.Color.FromArgb(240, 249, 244);
+            this.btnViewSchedule.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnViewSchedule.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.btnViewSchedule.FlatAppearance.BorderSize = 1;
+            this.btnViewSchedule.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnViewSchedule.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnViewSchedule.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
+            this.btnViewSchedule.Location = new System.Drawing.Point(28, 470);
+            this.btnViewSchedule.Name = "btnViewSchedule";
+            this.btnViewSchedule.Size = new System.Drawing.Size(302, 42);
+            this.btnViewSchedule.Text = "View Schedule";
+            this.btnViewSchedule.UseVisualStyleBackColor = false;
+            this.btnViewSchedule.Click += new System.EventHandler(this.BtnViewSchedule_Click);
 
             // pnlRightColumn
             this.pnlRightColumn.Dock = System.Windows.Forms.DockStyle.Fill;

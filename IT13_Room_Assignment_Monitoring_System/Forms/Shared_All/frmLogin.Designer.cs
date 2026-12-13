@@ -64,7 +64,7 @@
             // picLogo
             // 
             this.picLogo.BackColor = System.Drawing.Color.Transparent;
-            this.picLogo.Location = new System.Drawing.Point(45, 28);
+            this.picLogo.Location = new System.Drawing.Point(99, 28);
             this.picLogo.Name = "picLogo";
             this.picLogo.Size = new System.Drawing.Size(300, 182);
             this.picLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
@@ -254,6 +254,7 @@
             this.pnlRightForm.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picTogglePass)).EndInit();
             this.ResumeLayout(false);
+
         }
     }
 }

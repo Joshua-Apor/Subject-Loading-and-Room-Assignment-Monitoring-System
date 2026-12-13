@@ -1,13 +1,15 @@
-﻿using System.Collections.Generic;
+﻿using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
+using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
-using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 
 namespace IT13_Room_Assignment_Monitoring_System
 {
     public partial class SampleEntryDialog : Form
     {
         private readonly Dictionary<string, Control> _inputs = new Dictionary<string, Control>();
+        private readonly Dictionary<string, Label> _labels = new Dictionary<string, Label>();
         private System.Func<Dictionary<string, string>, string> _validator;
         public Dictionary<string, string> Values { get; private set; } = new Dictionary<string, string>();
 
@@ -26,14 +28,16 @@ namespace IT13_Room_Assignment_Monitoring_System
             int y = 70;
             foreach (var f in fields)
             {
-                Controls.Add(new Label
+                var lbl = new Label
                 {
                     Text = f.Label,
                     Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                     ForeColor = Theme.TextPrimary,
                     Location = new Point(22, y),
                     AutoSize = true
-                });
+                };
+                Controls.Add(lbl);
+                _labels[f.Label] = lbl;
 
                 Control input;
                 if (f.Options != null && f.Options.Length > 0)
@@ -160,6 +164,55 @@ namespace IT13_Room_Assignment_Monitoring_System
             Control input;
             if (_inputs.TryGetValue(fieldName, out input))
                 input.Text = value ?? string.Empty;
+        }
+
+        public void BindRoleDepartmentToggle(string roleFieldLabel, string departmentFieldLabel)
+        {
+            if (!_inputs.TryGetValue(roleFieldLabel, out Control roleCtrl) || !(roleCtrl is ComboBox roleCombo))
+                return;
+
+            if (!_labels.TryGetValue(departmentFieldLabel, out Label deptLbl) ||
+                !_inputs.TryGetValue(departmentFieldLabel, out Control deptInput))
+                return;
+
+            const int rowStep = 58;
+            bool isHidden = false;
+
+            void UpdateLayout()
+            {
+                bool isAdmin = string.Equals(
+                    roleCombo.SelectedItem?.ToString(),
+                    "Admin",
+                    StringComparison.OrdinalIgnoreCase);
+
+                if (isAdmin == isHidden) return;
+                isHidden = isAdmin;
+
+                int deptTop = deptLbl.Top;
+                int delta = isAdmin ? -rowStep : rowStep;
+
+                deptLbl.Visible = !isAdmin;
+                deptInput.Visible = !isAdmin;
+
+                foreach (var kv in _labels)
+                {
+                    if (kv.Key != departmentFieldLabel && kv.Value.Top > deptTop)
+                        kv.Value.Top += delta;
+                }
+
+                foreach (var kv in _inputs)
+                {
+                    if (kv.Key != departmentFieldLabel && kv.Value.Top > deptTop)
+                        kv.Value.Top += delta;
+                }
+
+                btnCancel.Top += delta;
+                btnSave.Top += delta;
+                ClientSize = new Size(ClientSize.Width, btnSave.Bottom + 24);
+            }
+
+            roleCombo.SelectedIndexChanged += (s, e) => UpdateLayout();
+            UpdateLayout();
         }
 
         private void btnCancel_Click(object sender, System.EventArgs e)

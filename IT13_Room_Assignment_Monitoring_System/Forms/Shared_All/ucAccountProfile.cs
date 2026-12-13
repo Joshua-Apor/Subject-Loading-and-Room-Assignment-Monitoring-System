@@ -25,8 +25,6 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
             InitializeComponent();
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
 
-            btnEditProfile.Click += BtnEditProfile_Click;
-            btnChangePassword.Click += BtnChangePassword_Click;
             VisibleChanged += (s, e) => { if (Visible) LoadProfileData(); };
 
             LoadProfileData();
@@ -73,6 +71,8 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                 ? _profile.employee_type
                 : (isFaculty ? "Full-Time" : "Staff");
 
+            btnViewSchedule.Visible = isFaculty;
+
             lblCapacityCaption.Visible = lblCapacityVal.Visible =
             lblAssignedCaption.Visible = lblAssignedVal.Visible =
             pnlLoadTrack.Visible = lblLoadSubtext.Visible = isFaculty;
@@ -108,6 +108,22 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                 lblQuickStatValue.ForeColor = Color.FromArgb(22, 101, 69);
                 lblQuickStatSub.Text = $"Department: {deptShort} • {lblEmpTypeVal.Text}";
             }
+        }
+
+        private void BtnViewSchedule_Click(object sender, EventArgs e)
+        {
+            if (_user == null || _profile == null)
+            {
+                MessageBox.Show("Schedule view is only available for faculty accounts with an assigned profile.",
+                    "Teaching Schedule", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            ScheduleCalendarDialog.ShowForFaculty(
+                FindForm(),
+                _profile.userProfileID,
+                _user.GetFullName(),
+                lblDeptVal.Text);
         }
 
         private void BtnEditProfile_Click(object sender, EventArgs e)

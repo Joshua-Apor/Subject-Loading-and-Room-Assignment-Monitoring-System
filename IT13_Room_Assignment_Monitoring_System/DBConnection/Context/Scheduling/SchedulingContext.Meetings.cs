@@ -26,6 +26,37 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             public string Component { get; set; }
         }
 
+        public SubjectOfferingContext.AcademicSemester GetCurrentActiveSemester()
+        {
+            const string sql = @"SELECT semID, school_year, semester
+                                 FROM acad_sem
+                                 WHERE is_available = 1
+                                 ORDER BY semID DESC
+                                 LIMIT 1;";
+            try
+            {
+                using (MySqlConnection conn = GetConnection())
+                using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                {
+                    conn.Open();
+                    using (MySqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new SubjectOfferingContext.AcademicSemester
+                            {
+                                SemID = Convert.ToInt32(reader["semID"]),
+                                SchoolYear = reader["school_year"].ToString(),
+                                Semester = reader["semester"].ToString()
+                            };
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) { ShowDbWarning("loading current active semester", ex); }
+            return null;
+        }
+
         public List<ScheduleViewRow> GetScheduleRows(int semID)
         {
             const string sql = @"SELECT COALESCE(sc.scheduleID,0) AS scheduleID,
@@ -105,6 +136,47 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             return rows;
         }
 
+        public List<FacultyLoadingContext.MeetingOption> GetUnassignedOfferingMeetings(int offerID, string componentType)
+        {
+            const string sql = @"
+                SELECT m.meetingID, m.day_of_week, m.start_time, m.end_time
+                FROM offering_meeting m
+                LEFT JOIN schedule sc ON sc.meetingID = m.meetingID
+                WHERE m.offerID = @offerID
+                  AND m.component_type = @component
+                  AND sc.scheduleID IS NULL
+                ORDER BY FIELD(m.day_of_week,
+                    'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+                    'Friday', 'Saturday'), m.start_time;";
+
+            var list = new List<FacultyLoadingContext.MeetingOption>();
+            try
+            {
+                using (MySqlConnection conn = GetConnection())
+                using (MySqlCommand cmd = new MySqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@offerID", offerID);
+                    cmd.Parameters.AddWithValue("@component", componentType);
+                    conn.Open();
+                    using (MySqlDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            list.Add(new FacultyLoadingContext.MeetingOption
+                            {
+                                MeetingID = Convert.ToInt32(r["meetingID"]),
+                                Day = r["day_of_week"].ToString(),
+                                StartTime = (TimeSpan)r["start_time"],
+                                EndTime = (TimeSpan)r["end_time"]
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) { ShowDbWarning("loading available offering meetings", ex); }
+            return list;
+        }
+
         public bool AddAdditionalSlots(int loadID, int roomID, string componentType, IList<int> meetingIDs)
         {
             if (meetingIDs == null || meetingIDs.Count == 0) return false;
@@ -114,16 +186,18 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 using (MySqlConnection conn = GetConnection())
                 {
                     conn.Open(); transaction = conn.BeginTransaction();
-                    int offerID;
-                    using (MySqlCommand cmd = new MySqlCommand("SELECT offerID FROM faculty_load WHERE loadID=@id FOR UPDATE", conn, transaction))
+                    int offerID; string assignedComponent;
+                    using (MySqlCommand cmd = new MySqlCommand("SELECT offerID,component_type FROM faculty_load WHERE loadID=@id FOR UPDATE", conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@id", loadID);
                         using (MySqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (!reader.Read()) throw new Exception("The faculty assignment was not found.");
                             offerID = Convert.ToInt32(reader["offerID"]);
+                            assignedComponent = reader["component_type"].ToString();
                         }
                     }
+                    if (assignedComponent != componentType) throw new Exception("The selected component does not match this faculty assignment.");
                     foreach (int meetingID in meetingIDs)
                     {
                         using (MySqlCommand cmd = new MySqlCommand(@"INSERT IGNORE INTO schedule(loadID,meetingID)
@@ -201,37 +275,6 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 }
             }
             catch (Exception ex) { ShowDbWarning("checking room availability", ex); return true; }
-        }
-
-        public SubjectOfferingContext.AcademicSemester GetCurrentActiveSemester()
-        {
-            const string sql = @"SELECT semID, school_year, semester
-                                 FROM acad_sem
-                                 WHERE is_available = 1
-                                 ORDER BY semID DESC
-                                 LIMIT 1;";
-            try
-            {
-                using (MySqlConnection conn = GetConnection())
-                using (MySqlCommand cmd = new MySqlCommand(sql, conn))
-                {
-                    conn.Open();
-                    using (MySqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            return new SubjectOfferingContext.AcademicSemester
-                            {
-                                SemID = Convert.ToInt32(reader["semID"]),
-                                SchoolYear = reader["school_year"].ToString(),
-                                Semester = reader["semester"].ToString()
-                            };
-                        }
-                    }
-                }
-            }
-            catch (Exception ex) { ShowDbWarning("loading current active semester", ex); }
-            return null;
         }
     }
 }

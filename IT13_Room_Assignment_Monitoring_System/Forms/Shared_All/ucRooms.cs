@@ -4,7 +4,6 @@ using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System
@@ -82,7 +81,9 @@ namespace IT13_Room_Assignment_Monitoring_System
                 row.Visible = query.Length == 0 || searchable.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
             }
         }
+
         private void btnAddRoom_Click(object sender, EventArgs e) { EditDialog(null); }
+
         private void EditRoom(object sender, EventArgs e)
         {
             if (dgvInventory.SelectedRows.Count > 0)
@@ -150,8 +151,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                 }
                 LoadData();
             }
-            catch (Exception ex) { MessageBox.Show("Could not delete the room. It may have scheduled classes.\n" + ex.Message,
-                "Room Management", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not delete the room. It may have scheduled classes.\n" + ex.Message,
+                "Room Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void ViewRoomSchedule(object sender, EventArgs e)
@@ -178,7 +182,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                          ORDER BY school_year DESC, semester LIMIT 1))
                     ORDER BY FIELD(m.day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), m.start_time";
 
-                List<RoomScheduleEntry> entries = new List<RoomScheduleEntry>();
+                var entries = new List<ScheduleCalendarDialog.ScheduleSlotEntry>();
                 using (MySqlConnection connection = new MySqlConnection(ConnString))
                 using (MySqlCommand command = new MySqlCommand(query, connection))
                 {
@@ -189,7 +193,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     {
                         while (reader.Read())
                         {
-                            entries.Add(new RoomScheduleEntry
+                            entries.Add(new ScheduleCalendarDialog.ScheduleSlotEntry
                             {
                                 Day = reader["day_of_week"].ToString(),
                                 Start = (TimeSpan)reader["start_time"],
@@ -200,112 +204,13 @@ namespace IT13_Room_Assignment_Monitoring_System
                     }
                 }
 
-                ShowRoomCalendar(room, entries);
+                ScheduleCalendarDialog.ShowSchedule(
+                    FindForm(),
+                    "Room Schedule — " + room.room_number,
+                    "Room " + room.room_number + "  ·  " + room.room_type + "\nMonday to Saturday  ·  7:00 AM to 9:30 PM",
+                    entries);
             }
             catch (Exception ex) { ShowRoomError("load room schedule", ex); }
-        }
-
-        private void ShowRoomCalendar(Room room, List<RoomScheduleEntry> entries)
-        {
-            string[] days = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
-            Form calendar = new Form
-            {
-                Text = "Room Schedule — " + room.room_number,
-                StartPosition = FormStartPosition.CenterParent,
-                Size = new Size(1120, 740),
-                MinimumSize = new Size(900, 580),
-                BackColor = Color.FromArgb(244, 247, 245),
-                Font = new Font("Segoe UI", 9.5F)
-            };
-
-            Label heading = new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 72,
-                Padding = new Padding(20, 12, 12, 8),
-                Text = "Room " + room.room_number + "  ·  " + room.room_type + "\nMonday to Saturday  ·  7:00 AM to 9:30 PM",
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
-                ForeColor = Theme.TextPrimary,
-                BackColor = Color.White
-            };
-            DataGridView grid = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                MultiSelect = false,
-                RowHeadersVisible = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White,
-                BorderStyle = BorderStyle.None,
-                CellBorderStyle = DataGridViewCellBorderStyle.Single,
-                ColumnHeadersHeight = 42,
-                RowTemplate = { Height = 32 },
-                DefaultCellStyle = { WrapMode = DataGridViewTriState.True, Alignment = DataGridViewContentAlignment.MiddleCenter, Padding = new Padding(2), Font = new Font("Segoe UI", 8F) },
-                ColumnHeadersDefaultCellStyle = { BackColor = Theme.PrimaryDark, ForeColor = Color.White, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Alignment = DataGridViewContentAlignment.MiddleCenter },
-                EnableHeadersVisualStyles = false
-            };
-            grid.Columns.Add("time", "Time");
-            grid.Columns[0].FillWeight = 65;
-            foreach (string day in days) grid.Columns.Add(day, day);
-
-            List<RoomCalendarSlot> slots = new List<RoomCalendarSlot>();
-            for (TimeSpan start = TimeSpan.FromHours(7); start < TimeSpan.FromHours(12); start += TimeSpan.FromMinutes(30))
-            {
-                slots.Add(new RoomCalendarSlot { Start = start, End = start.Add(TimeSpan.FromMinutes(30)) });
-            }
-            for (TimeSpan start = TimeSpan.FromHours(12.5); start < TimeSpan.FromHours(21.5); start += TimeSpan.FromMinutes(30))
-            {
-                slots.Add(new RoomCalendarSlot { Start = start, End = start.Add(TimeSpan.FromMinutes(30)) });
-            }
-
-            foreach (RoomCalendarSlot slot in slots)
-            {
-                DateTime start = DateTime.Today.Add(slot.Start);
-                DateTime end = DateTime.Today.Add(slot.End);
-                int rowIndex = grid.Rows.Add(start.ToString("h:mm tt") + " – " + end.ToString("h:mm tt"));
-                grid.Rows[rowIndex].DefaultCellStyle.BackColor = rowIndex % 2 == 0 ? Color.White : Color.FromArgb(249, 252, 250);
-            }
-
-            foreach (RoomScheduleEntry entry in entries)
-            {
-                int dayIndex = Array.IndexOf(days, entry.Day);
-                if (dayIndex < 0) continue;
-                int columnIndex = dayIndex + 1;
-                for (int rowIndex = 0; rowIndex < slots.Count; rowIndex++)
-                {
-                    RoomCalendarSlot slot = slots[rowIndex];
-                    if (entry.Start < slot.End && entry.End > slot.Start)
-                    {
-                        string existing = Convert.ToString(grid.Rows[rowIndex].Cells[columnIndex].Value);
-                        grid.Rows[rowIndex].Cells[columnIndex].Value = string.IsNullOrEmpty(existing)
-                            ? entry.Details
-                            : existing + "\n\n" + entry.Details;
-                        grid.Rows[rowIndex].Cells[columnIndex].Style.BackColor = Color.FromArgb(220, 252, 231);
-                        grid.Rows[rowIndex].Cells[columnIndex].Style.ForeColor = Color.FromArgb(16, 61, 44);
-                    }
-                }
-            }
-
-            calendar.Controls.Add(grid);
-            calendar.Controls.Add(heading);
-            calendar.ShowDialog(FindForm());
-        }
-
-        private sealed class RoomScheduleEntry
-        {
-            public string Day { get; set; }
-            public TimeSpan Start { get; set; }
-            public TimeSpan End { get; set; }
-            public string Details { get; set; }
-        }
-
-        private sealed class RoomCalendarSlot
-        {
-            public TimeSpan Start { get; set; }
-            public TimeSpan End { get; set; }
         }
 
         private void UpdateButtons()
@@ -319,8 +224,8 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void SetRoomActionState(Button button, bool enabled)
         {
             button.Enabled = enabled;
-            button.BackColor = enabled ? Theme.Primary : Color.FromArgb(229, 233, 231);
-            button.ForeColor = enabled ? Color.White : Theme.TextSecondary;
+            button.BackColor = enabled ? Theme.Primary : System.Drawing.Color.FromArgb(229, 233, 231);
+            button.ForeColor = enabled ? System.Drawing.Color.White : Theme.TextSecondary;
             button.Cursor = enabled ? Cursors.Hand : Cursors.Default;
         }
 
@@ -329,7 +234,5 @@ namespace IT13_Room_Assignment_Monitoring_System
             MessageBox.Show("Could not " + action + ":\n" + ex.Message,
                 "Room Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-
-
     }
 }
