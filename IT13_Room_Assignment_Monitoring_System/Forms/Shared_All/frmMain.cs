@@ -87,6 +87,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             switch (target)
             {
                 case NavTarget.Dashboard: return btnNavDashboard;
+                case NavTarget.FacultySchedule: return btnNavRooms;
                 case NavTarget.Subjects: return btnNavSubjects;
                 case NavTarget.SubjectOfferings: return btnNavSubjectOfferings;
                 case NavTarget.FacultyLoading: return btnNavFaculty;
@@ -163,6 +164,12 @@ namespace IT13_Room_Assignment_Monitoring_System
                     title = "Subject Management";
                     subtitle = "Manage course catalog, units, and lec/lab components";
                     view = new ucSubjects();
+                    break;
+
+                case NavTarget.FacultySchedule:
+                    title = "My Teaching Schedule";
+                    subtitle = "Your assigned classes for the selected academic semester";
+                    view = new ucFacultySchedule();
                     break;
 
                 case NavTarget.SubjectOfferings:
@@ -264,6 +271,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 control.Dispose();
 
             view.Dock = DockStyle.Fill;
+            Theme.ApplyGridSelection(view);
             pnlContentHost.Controls.Add(view);
         }
 
@@ -300,7 +308,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void btnNavRooms_Click(object sender, EventArgs e)
         {
             if (SessionManager.IsFaculty())
-                ScheduleCalendarDialog.ShowForCurrentFaculty(this);
+                NavigateTo(NavTarget.FacultySchedule);
             else
                 NavigateTo(NavTarget.Rooms);
         }

@@ -173,8 +173,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                     FROM offering_meeting m
                     JOIN subject_offer so ON so.offerID=m.offerID
                     JOIN subject s ON s.subjectID=so.subjectID
-                    LEFT JOIN schedule sc ON sc.meetingID=m.meetingID
-                    LEFT JOIN faculty_load fl ON fl.loadID=sc.loadID
+                    LEFT JOIN faculty_load fl ON fl.offerID=m.offerID AND fl.approval_status='Approved'
+                    LEFT JOIN schedule sc ON sc.meetingID=m.meetingID AND sc.loadID=fl.loadID
                     LEFT JOIN user_profile up ON up.userProfileID=fl.userProfileID
                     LEFT JOIN `user` u ON u.userID=up.userID
                     WHERE m.roomID=@roomID AND so.semID = COALESCE(NULLIF(@semID, 0),

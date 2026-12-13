@@ -55,7 +55,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                        (SELECT COUNT(*) FROM schedule sch
                         INNER JOIN faculty_load fl ON fl.loadID = sch.loadID
                         INNER JOIN subject_offer so2 ON so2.offerID = fl.offerID
-                        WHERE so2.semID = s.semID) AS schedule_count
+                        WHERE so2.semID = s.semID AND fl.approval_status = 'Approved') AS schedule_count
                 FROM acad_sem s;";
 
             try

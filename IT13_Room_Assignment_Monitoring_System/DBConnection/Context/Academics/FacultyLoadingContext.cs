@@ -201,6 +201,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         INNER JOIN subject_offer so ON fl.offerID = so.offerID
                         WHERE fl.userProfileID = up.userProfileID
                         AND so.semID = @semID
+                        AND fl.approval_status = 'Approved'
                     ), 0) AS assigned_unit,
                     COALESCE((
                         SELECT SUM(
@@ -212,6 +213,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         INNER JOIN offering_meeting m ON m.meetingID = sc.meetingID
                         WHERE fl.userProfileID = up.userProfileID
                         AND so.semID = @semID
+                        AND fl.approval_status = 'Approved'
                     ), 0) AS teaching_hours,
                     (
                         SELECT GROUP_CONCAT(
@@ -221,6 +223,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         FROM (
                             SELECT fl.userProfileID, fl.offerID, SUM(fl.assigned_unit) AS assigned_unit
                             FROM faculty_load fl
+                            WHERE fl.approval_status = 'Approved'
                             GROUP BY fl.userProfileID, fl.offerID
                         ) loads
                         INNER JOIN subject_offer so ON so.offerID = loads.offerID
@@ -408,12 +411,12 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         throw new Exception("Set the offering's laboratory meeting time before assigning faculty.");
 
                     const string conflict = @"SELECT COUNT(*)
-                        FROM schedule otherSchedule
-                        JOIN faculty_load otherLoad ON otherLoad.loadID = otherSchedule.loadID
-                        JOIN offering_meeting otherMeeting ON otherMeeting.meetingID = otherSchedule.meetingID
-                        JOIN offering_meeting newMeeting ON newMeeting.offerID = @offerID
+                        FROM faculty_load otherLoad
                         JOIN subject_offer otherOffer ON otherOffer.offerID = otherLoad.offerID
+                        JOIN offering_meeting otherMeeting ON otherMeeting.offerID = otherOffer.offerID
+                        JOIN offering_meeting newMeeting ON newMeeting.offerID = @offerID
                         WHERE otherLoad.userProfileID = @profileID AND otherOffer.semID = @semID
+                          AND otherLoad.approval_status IN ('Pending', 'Approved')
                           AND otherMeeting.day_of_week = newMeeting.day_of_week
                           AND otherMeeting.start_time < newMeeting.end_time
                           AND otherMeeting.end_time > newMeeting.start_time";
@@ -430,6 +433,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     using (MySqlCommand cmd = new MySqlCommand(@"SELECT COALESCE(SUM(assigned_unit), 0)
                         FROM faculty_load
                         WHERE userProfileID = @profileID
+                          AND approval_status IN ('Pending', 'Approved')
                           AND offerID IN (SELECT offerID FROM subject_offer WHERE semID = @semID)", conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
@@ -447,17 +451,6 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
                         cmd.Parameters.AddWithValue("@offerID", offerID);
                         cmd.Parameters.AddWithValue("@units", totalUnits);
-                        cmd.ExecuteNonQuery();
-                    }
-
-                    int loadID;
-                    using (MySqlCommand cmd = new MySqlCommand("SELECT LAST_INSERT_ID()", conn, transaction))
-                        loadID = Convert.ToInt32(cmd.ExecuteScalar());
-                    using (MySqlCommand cmd = new MySqlCommand(@"INSERT INTO schedule (loadID, meetingID)
-                        SELECT @loadID, meetingID FROM offering_meeting WHERE offerID = @offerID", conn, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@loadID", loadID);
-                        cmd.Parameters.AddWithValue("@offerID", offerID);
                         cmd.ExecuteNonQuery();
                     }
 
@@ -530,8 +523,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 FROM faculty_load fl
                 INNER JOIN subject_offer so ON so.offerID = fl.offerID
                 INNER JOIN subject s ON s.subjectID = so.subjectID
-                LEFT JOIN schedule sc ON sc.loadID = fl.loadID
-                LEFT JOIN offering_meeting m ON m.meetingID = sc.meetingID
+                LEFT JOIN offering_meeting m ON m.offerID = so.offerID
                 LEFT JOIN room r ON r.roomID = m.roomID
                 WHERE fl.userProfileID = @profileID
                   AND fl.approval_status = 'Pending'
@@ -557,9 +549,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         }
 
         /// <summary>
-        /// Accepting marks the load Approved. Rejecting removes the load (and its schedule rows) so the
-        /// subject offering returns to the unassigned pool, and logs the rejection so the admin is notified.
-        /// Only the faculty member who owns a still-pending load can answer it.
+        /// Accepting revalidates the invitation and creates its official schedule atomically.
+        /// Rejecting removes the invitation and logs the rejection for the admin.
         /// </summary>
         public bool RespondToPendingLoad(int loadID, int userProfileID, bool accept)
         {
@@ -575,9 +566,112 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
                     transaction = conn.BeginTransaction();
 
-                    int affected;
                     if (accept)
                     {
+                        int offerID, semID, units, maxUnits, lectureUnits, laboratoryUnits;
+                        bool semesterAvailable;
+                        const string invitation = @"SELECT fl.offerID, fl.assigned_unit, up.max_unit,
+                                so.semID, s.lecture_unit, s.lab_unit, sem.is_available
+                            FROM faculty_load fl
+                            INNER JOIN user_profile up ON up.userProfileID = fl.userProfileID
+                            INNER JOIN `user` u ON u.userID = up.userID
+                            INNER JOIN subject_offer so ON so.offerID = fl.offerID
+                            INNER JOIN acad_sem sem ON sem.semID = so.semID
+                            INNER JOIN subject s ON s.subjectID = so.subjectID
+                            WHERE fl.loadID = @loadID AND fl.userProfileID = @profileID
+                              AND fl.approval_status = 'Pending'
+                              AND u.role = 'Faculty' AND u.is_active = 1
+                            FOR UPDATE";
+                        using (MySqlCommand cmd = new MySqlCommand(invitation, conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@loadID", loadID);
+                            cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                            using (MySqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                if (!reader.Read())
+                                    throw new Exception("This schedule is no longer pending or is no longer available.");
+                                offerID = Convert.ToInt32(reader["offerID"]);
+                                units = Convert.ToInt32(reader["assigned_unit"]);
+                                maxUnits = Convert.ToInt32(reader["max_unit"]);
+                                semID = Convert.ToInt32(reader["semID"]);
+                                lectureUnits = Convert.ToInt32(reader["lecture_unit"]);
+                                laboratoryUnits = Convert.ToInt32(reader["lab_unit"]);
+                                semesterAvailable = Convert.ToInt32(reader["is_available"]) == 1;
+                            }
+                        }
+
+                        if (!semesterAvailable)
+                            throw new Exception("This invitation belongs to an archived semester and can no longer be accepted.");
+                        if (units != lectureUnits + laboratoryUnits)
+                            throw new Exception("The offering units changed after this invitation was sent. Ask the admin to resend it.");
+                        if (lectureUnits > 0 && !HasOfferingMeetings(conn, transaction, offerID, "Lecture"))
+                            throw new Exception("The offering no longer has its required lecture meeting.");
+                        if (laboratoryUnits > 0 && !HasOfferingMeetings(conn, transaction, offerID, "Laboratory"))
+                            throw new Exception("The offering no longer has its required laboratory meeting.");
+
+                        using (MySqlCommand cmd = new MySqlCommand(@"SELECT COUNT(*) FROM faculty_load
+                            WHERE offerID = @offerID AND loadID <> @loadID
+                              AND approval_status IN ('Pending', 'Approved')", conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@offerID", offerID);
+                            cmd.Parameters.AddWithValue("@loadID", loadID);
+                            if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
+                                throw new Exception("This offering already has another active assignment or invitation.");
+                        }
+
+                        const string conflict = @"SELECT COUNT(*)
+                            FROM faculty_load otherLoad
+                            INNER JOIN subject_offer otherOffer ON otherOffer.offerID = otherLoad.offerID
+                            INNER JOIN offering_meeting otherMeeting ON otherMeeting.offerID = otherOffer.offerID
+                            INNER JOIN offering_meeting newMeeting ON newMeeting.offerID = @offerID
+                            WHERE otherLoad.userProfileID = @profileID AND otherOffer.semID = @semID
+                              AND otherLoad.loadID <> @loadID
+                              AND otherLoad.approval_status IN ('Pending', 'Approved')
+                              AND otherMeeting.day_of_week = newMeeting.day_of_week
+                              AND otherMeeting.start_time < newMeeting.end_time
+                              AND otherMeeting.end_time > newMeeting.start_time";
+                        using (MySqlCommand cmd = new MySqlCommand(conflict, conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                            cmd.Parameters.AddWithValue("@semID", semID);
+                            cmd.Parameters.AddWithValue("@loadID", loadID);
+                            cmd.Parameters.AddWithValue("@offerID", offerID);
+                            if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
+                                throw new Exception("Your teaching schedule now overlaps another accepted or pending assignment.");
+                        }
+
+                        using (MySqlCommand cmd = new MySqlCommand(@"SELECT COALESCE(SUM(fl.assigned_unit), 0)
+                            FROM faculty_load fl
+                            INNER JOIN subject_offer so ON so.offerID = fl.offerID
+                            WHERE fl.userProfileID = @profileID AND so.semID = @semID
+                              AND fl.loadID <> @loadID
+                              AND fl.approval_status IN ('Pending', 'Approved')", conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                            cmd.Parameters.AddWithValue("@semID", semID);
+                            cmd.Parameters.AddWithValue("@loadID", loadID);
+                            int reservedUnits = Convert.ToInt32(cmd.ExecuteScalar());
+                            if (reservedUnits + units > maxUnits)
+                                throw new Exception("Accepting this schedule would exceed your maximum teaching units.");
+                        }
+
+                        // Remove any schedule rows created by the earlier immediate-assignment behavior.
+                        using (MySqlCommand cmd = new MySqlCommand(
+                            "DELETE FROM schedule WHERE loadID = @loadID", conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@loadID", loadID);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        using (MySqlCommand cmd = new MySqlCommand(@"INSERT INTO schedule (loadID, meetingID)
+                            SELECT @loadID, meetingID FROM offering_meeting WHERE offerID = @offerID", conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@loadID", loadID);
+                            cmd.Parameters.AddWithValue("@offerID", offerID);
+                            if (cmd.ExecuteNonQuery() == 0)
+                                throw new Exception("The offering has no meeting times to add to your schedule.");
+                        }
+
                         using (MySqlCommand cmd = new MySqlCommand(@"UPDATE faculty_load
                             SET approval_status = 'Approved'
                             WHERE loadID = @loadID AND userProfileID = @profileID AND approval_status = 'Pending'",
@@ -585,8 +679,12 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         {
                             cmd.Parameters.AddWithValue("@loadID", loadID);
                             cmd.Parameters.AddWithValue("@profileID", userProfileID);
-                            affected = cmd.ExecuteNonQuery();
+                            if (cmd.ExecuteNonQuery() == 0)
+                                throw new Exception("This schedule is no longer pending (it may have already been handled).");
                         }
+
+                        transaction.Commit();
+                        return true;
                     }
                     else
                     {
@@ -618,16 +716,14 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         {
                             cmd.Parameters.AddWithValue("@loadID", loadID);
                             cmd.Parameters.AddWithValue("@profileID", userProfileID);
-                            affected = cmd.ExecuteNonQuery();
+                            if (cmd.ExecuteNonQuery() == 0)
+                            {
+                                transaction.Rollback();
+                                MessageBox.Show("This schedule is no longer pending (it may have already been handled).",
+                                    "Pending Schedules", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                return false;
+                            }
                         }
-                    }
-
-                    if (affected == 0)
-                    {
-                        transaction.Rollback();
-                        MessageBox.Show("This schedule is no longer pending (it may have already been handled).",
-                            "Pending Schedules", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        return false;
                     }
 
                     transaction.Commit();

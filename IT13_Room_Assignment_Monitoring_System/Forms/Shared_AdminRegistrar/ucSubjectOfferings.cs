@@ -39,6 +39,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             public string LaboratoryRoom { get; set; }
             public string LaboratoryDays { get; set; }
             public string Faculty { get; set; }
+            public string FacultyAssignmentStatus { get; set; }
             public string Description { get; set; }
             public string Department { get; set; }
             public string Category { get; set; }
@@ -55,7 +56,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             btnView.Click += btnView_Click;
             btnEdit.Click += btnEdit_Click;
             btnAssignFaculty.Click += btnAssignFaculty_Click;
-            cmbAssignmentStatus.Items.AddRange(new object[] { "All Offerings", "Unassigned", "Assigned" });
+            cmbAssignmentStatus.Items.AddRange(new object[] { "All Offerings", "Unassigned", "Pending Acceptance", "Assigned" });
             cmbAssignmentStatus.SelectedIndex = 0;
             cmbAssignmentStatus.SelectedIndexChanged += (s, e) => ApplySearchFilter();
             dgvOfferings.SelectionChanged += (s, e) => UpdateAssignButtonState();
@@ -121,6 +122,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                         LaboratoryRoom = offering.LaboratoryRoom ?? string.Empty,
                         LaboratoryDays = offering.LaboratoryDays ?? string.Empty,
                         Faculty = string.IsNullOrWhiteSpace(offering.Faculty) ? "Unassigned" : offering.Faculty,
+                        FacultyAssignmentStatus = offering.FacultyAssignmentStatus,
                         Description = offering.Description ?? string.Empty,
                         Department = offering.Department ?? string.Empty,
                         Category = offering.Category ?? string.Empty,
@@ -144,9 +146,11 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             string assignmentStatus = cmbAssignmentStatus.SelectedItem as string;
             if (assignmentStatus == "Unassigned")
-                filtered = filtered.Where(o => string.Equals(o.Faculty, "Unassigned", StringComparison.OrdinalIgnoreCase));
+                filtered = filtered.Where(o => o.FacultyAssignmentStatus == "Unassigned");
+            else if (assignmentStatus == "Pending Acceptance")
+                filtered = filtered.Where(o => o.FacultyAssignmentStatus == "Pending");
             else if (assignmentStatus == "Assigned")
-                filtered = filtered.Where(o => !string.Equals(o.Faculty, "Unassigned", StringComparison.OrdinalIgnoreCase));
+                filtered = filtered.Where(o => o.FacultyAssignmentStatus == "Approved");
 
             if (hasFilter)
             {
@@ -166,7 +170,9 @@ namespace IT13_Room_Assignment_Monitoring_System
                     item.SubjectCode,
                     item.SubjectTitle,
                     item.Room,
-                    item.Faculty
+                    item.FacultyAssignmentStatus == "Pending"
+                        ? "Pending acceptance: " + item.Faculty
+                        : item.Faculty
                 );
             }
             UpdateAssignButtonState();
@@ -184,7 +190,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             int offerID = Convert.ToInt32(dgvOfferings.SelectedRows[0].Cells["offerID"].Value);
             OfferingRowItem item = _allOfferings.FirstOrDefault(x => x.OfferID == offerID);
             btnAssignFaculty.Enabled = item != null &&
-                string.Equals(item.Faculty, "Unassigned", StringComparison.OrdinalIgnoreCase);
+                item.FacultyAssignmentStatus == "Unassigned";
         }
 
         private void btnAssignFaculty_Click(object sender, EventArgs e)
@@ -193,7 +199,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             int offerID = Convert.ToInt32(dgvOfferings.SelectedRows[0].Cells["offerID"].Value);
             OfferingRowItem offering = _allOfferings.FirstOrDefault(x => x.OfferID == offerID);
-            if (offering == null || !string.Equals(offering.Faculty, "Unassigned", StringComparison.OrdinalIgnoreCase))
+            if (offering == null || offering.FacultyAssignmentStatus != "Unassigned")
                 return;
 
             List<FacultyLoadingContext.FacultyOption> faculty = facultyContext.GetFacultyMembers();
@@ -217,19 +223,19 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
 
             DialogResult confirmation = MessageBox.Show(this,
-                "Assign " + offering.SubjectCode + " - " + offering.SubjectTitle + " to " +
+                "Send an assignment request for " + offering.SubjectCode + " - " + offering.SubjectTitle + " to " +
                 selectedFaculty.FacultyName + " for " + (offering.LectureUnit + offering.LabUnit) + " units?" +
                 "\nDepartment: " + (string.IsNullOrWhiteSpace(offering.Department) ? "Not specified" : offering.Department) +
                 "\nCategory: " + (string.IsNullOrWhiteSpace(offering.Category) ? "Not specified" : offering.Category) +
-                "\n\nThe faculty member will be assigned to all required offering meetings.",
-                "Confirm Faculty Assignment", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                "\n\nThe assignment becomes active only after the faculty member accepts it.",
+                "Send Faculty Assignment Request", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (confirmation != DialogResult.Yes) return;
 
             if (facultyContext.AssignFacultyToOffering(selectedFaculty.UserProfileID, offerID))
             {
                 LoadOfferings();
-                MessageBox.Show(this, "Faculty assigned to the subject offering.",
-                    "Assignment Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "The assignment request was sent. The offering will be assigned after the faculty member accepts.",
+                    "Request Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 

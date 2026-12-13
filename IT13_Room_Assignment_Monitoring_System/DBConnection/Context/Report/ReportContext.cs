@@ -98,11 +98,12 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     CONCAT(u.first_name, ' ', u.last_name) AS FacultyName,
                     COALESCE(d.department_code, 'Unassigned') AS Dept,
                     COALESCE(up.max_unit, 24) AS MaxUnits,
-                    COALESCE(SUM(fl.assigned_unit), 0) AS AssignedUnits
+                    COALESCE(SUM(CASE WHEN so.offerID IS NULL THEN 0 ELSE fl.assigned_unit END), 0) AS AssignedUnits
                 FROM `user` u
                 INNER JOIN user_profile up ON u.userID = up.userID
                 LEFT JOIN department d ON up.departmentID = d.departmentID
                 LEFT JOIN faculty_load fl ON up.userProfileID = fl.userProfileID
+                    AND fl.approval_status = 'Approved'
                 LEFT JOIN subject_offer so ON fl.offerID = so.offerID AND so.semID = @semID
                 WHERE u.role = 'Faculty' AND u.is_active = 1
                 GROUP BY up.userProfileID, u.first_name, u.last_name, d.department_code, up.max_unit
@@ -193,8 +194,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 FROM offering_meeting m
                 INNER JOIN subject_offer so ON m.offerID = so.offerID
                 INNER JOIN subject s ON so.subjectID = s.subjectID
-                LEFT JOIN schedule sc ON sc.meetingID = m.meetingID
-                LEFT JOIN faculty_load fl ON fl.loadID = sc.loadID
+                LEFT JOIN faculty_load fl ON fl.offerID = m.offerID AND fl.approval_status = 'Approved'
+                LEFT JOIN schedule sc ON sc.meetingID = m.meetingID AND sc.loadID = fl.loadID
                 LEFT JOIN user_profile up ON fl.userProfileID = up.userProfileID
                 LEFT JOIN `user` u ON up.userID = u.userID
                 INNER JOIN room rm ON m.roomID = rm.roomID
@@ -242,8 +243,9 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 JOIN offering_meeting m1 ON m1.meetingID=sc1.meetingID
                 JOIN offering_meeting m2 ON m2.meetingID=sc2.meetingID AND m1.day_of_week=m2.day_of_week
                     AND m1.start_time<m2.end_time AND m1.end_time>m2.start_time
-                JOIN faculty_load fl1 ON fl1.loadID=sc1.loadID
+                JOIN faculty_load fl1 ON fl1.loadID=sc1.loadID AND fl1.approval_status='Approved'
                 JOIN faculty_load fl2 ON fl2.loadID=sc2.loadID AND fl1.userProfileID=fl2.userProfileID
+                    AND fl2.approval_status='Approved'
                 JOIN subject_offer so1 ON so1.offerID=m1.offerID AND so1.semID=@semID
                 JOIN subject_offer so2 ON so2.offerID=m2.offerID AND so2.semID=@semID
                 JOIN user_profile up ON up.userProfileID=fl1.userProfileID

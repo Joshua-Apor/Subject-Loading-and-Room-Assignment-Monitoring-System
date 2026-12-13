@@ -188,16 +188,11 @@ namespace IT13_Room_Assignment_Monitoring_System
 
                     part.Cursor = Cursors.Hand;
                     if (_facultyView && i == 2)
-                        part.Click += (s, e) => OpenMyScheduleCalendar();
+                        part.Click += (s, e) => Navigate(NavTarget.FacultySchedule);
                     else
                         part.Click += (s, e) => Navigate(target);
                 }
             }
-        }
-
-        private void OpenMyScheduleCalendar()
-        {
-            ScheduleCalendarDialog.ShowForCurrentFaculty(FindForm());
         }
 
         private void Navigate(NavTarget target)

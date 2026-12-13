@@ -17,8 +17,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly HashSet<string> _selectedDays = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private List<SchedulingContext.ScheduleViewRow> _rows = new List<SchedulingContext.ScheduleViewRow>();
         private int _semID;
-        private Button _btnPending;      // faculty only: replaces the semester label
-        private int _facultyProfileID;
 
         public ucSchedules()
         {
@@ -62,71 +60,6 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             dgvSchedules.SelectionChanged += (s, e) => UpdateActionButtons();
 
-            if (SessionManager.IsFaculty()) ConfigurePendingButton();
-        }
-
-        // ---------------------------------------------------------------
-        //  Faculty: accept / reject schedules assigned by the admin
-        // ---------------------------------------------------------------
-
-        private void ConfigurePendingButton()
-        {
-            var user = SessionManager.CurrentUser;
-            var profile = user == null ? null : new UserContext().GetUserProfile(user.userID) ?? SessionManager.CurrentProfile;
-            _facultyProfileID = profile != null ? profile.userProfileID : 0;
-
-            // Faculty see the pending-schedules button where the semester label used to be.
-            lblScheduleSemester.Visible = false;
-
-            _btnPending = new Button
-            {
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                BackColor = Color.FromArgb(37, 179, 121),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand,
-                Name = "btnPendingSchedules",
-                Text = "Pending Schedules",
-                Size = new Size(220, 36)
-            };
-            _btnPending.FlatAppearance.BorderSize = 0;
-            _btnPending.Location = new Point(pnlToolbar.ClientSize.Width - _btnPending.Width - 8, 6);
-            _btnPending.Click += (s, e) => OpenPendingSchedules();
-
-            pnlToolbar.Controls.Add(_btnPending);
-            _btnPending.BringToFront();
-        }
-
-        private void RefreshPendingBadge()
-        {
-            if (_btnPending == null) return;
-
-            bool canRespond = _semID > 0 && _facultyProfileID > 0 && !SessionManager.IsViewingHistoricalSemester;
-            int count = canRespond ? _faculty.GetPendingLoadCount(_facultyProfileID, _semID) : 0;
-
-            _btnPending.Text = count > 0 ? "Pending Schedules (" + count + ")" : "Pending Schedules";
-            _btnPending.BackColor = count > 0 ? Color.FromArgb(180, 83, 9) : Color.FromArgb(37, 179, 121);
-            _btnPending.Enabled = canRespond;
-            if (!canRespond) _btnPending.BackColor = Color.FromArgb(229, 233, 231);
-            _btnPending.ForeColor = canRespond ? Color.White : Theme.TextSecondary;
-        }
-
-        private void OpenPendingSchedules()
-        {
-            if (_facultyProfileID <= 0)
-            {
-                MessageBox.Show("Pending schedules are only available for faculty accounts with an assigned profile.",
-                    "Pending Schedules", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            using (var dlg = new PendingSchedulesDialog(_facultyProfileID, _semID))
-            {
-                dlg.ShowDialog(FindForm());
-                if (dlg.Changed) ResetFiltersAndReload();
-                else RefreshPendingBadge();
-            }
         }
 
         private void ConfigureMeridiemFilter()
@@ -211,7 +144,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                 btnNewSched.Enabled = true;
                 dgvSchedules.Rows.Clear();
                 UpdateActionButtons();
-                RefreshPendingBadge();
                 return;
             }
 
@@ -224,7 +156,6 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void LoadScheduleRows()
         {
-            RefreshPendingBadge();
             if (_semID <= 0) return;
             _rows = _schedules.GetScheduleRows(_semID);
             string selectedCode = cmbSubjectCodeFilter.SelectedItem as string;
@@ -357,8 +288,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                 if (_faculty.AssignFacultyToOffering(selectedFaculty.UserProfileID, selectedOffering.OfferID))
                 {
                     ResetFiltersAndReload();
-                    MessageBox.Show("Faculty assigned to all meetings for this offering.",
-                        "Assignment Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("The assignment request was sent to " + selectedFaculty.FacultyName + ".",
+                        "Request Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }

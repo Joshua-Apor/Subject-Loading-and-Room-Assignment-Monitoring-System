@@ -72,8 +72,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 JOIN subject_offer so ON so.offerID=m.offerID
                 JOIN subject s ON s.subjectID=so.subjectID
                 JOIN room r ON r.roomID=m.roomID
-                LEFT JOIN schedule sc ON sc.meetingID=m.meetingID
-                LEFT JOIN faculty_load fl ON fl.loadID=sc.loadID
+                LEFT JOIN faculty_load fl ON fl.offerID=m.offerID AND fl.approval_status='Approved'
+                LEFT JOIN schedule sc ON sc.meetingID=m.meetingID AND sc.loadID=fl.loadID
                 LEFT JOIN user_profile up ON up.userProfileID=fl.userProfileID
                 LEFT JOIN `user` u ON u.userID=up.userID
                 WHERE so.semID=@semID
@@ -120,7 +120,10 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             try
             {
                 using (MySqlConnection conn = GetConnection())
-                using (MySqlCommand cmd = new MySqlCommand("SELECT scheduleID,loadID,meetingID FROM schedule ORDER BY scheduleID DESC", conn))
+                using (MySqlCommand cmd = new MySqlCommand(@"SELECT sc.scheduleID,sc.loadID,sc.meetingID
+                    FROM schedule sc
+                    INNER JOIN faculty_load fl ON fl.loadID=sc.loadID AND fl.approval_status='Approved'
+                    ORDER BY sc.scheduleID DESC", conn))
                 {
                     conn.Open();
                     using (MySqlDataReader reader = cmd.ExecuteReader())
@@ -141,7 +144,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             const string sql = @"
                 SELECT m.meetingID, m.day_of_week, m.start_time, m.end_time
                 FROM offering_meeting m
-                LEFT JOIN schedule sc ON sc.meetingID = m.meetingID
+                LEFT JOIN faculty_load fl ON fl.offerID=m.offerID AND fl.approval_status='Approved'
+                LEFT JOIN schedule sc ON sc.meetingID = m.meetingID AND sc.loadID=fl.loadID
                 WHERE m.offerID = @offerID
                   AND m.component_type = @component
                   AND sc.scheduleID IS NULL

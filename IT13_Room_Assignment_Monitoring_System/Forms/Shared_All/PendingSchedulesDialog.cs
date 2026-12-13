@@ -7,8 +7,7 @@ using System.Windows.Forms;
 namespace IT13_Room_Assignment_Monitoring_System
 {
     /// <summary>
-    /// Lists the schedules an admin has assigned to the logged-in faculty member that are still
-    /// waiting for a response, and lets the faculty member accept or reject each one.
+    /// Lists assignment invitations sent to the logged-in faculty member and lets them accept or reject each one.
     /// </summary>
     public sealed class PendingSchedulesDialog : Form
     {
@@ -50,7 +49,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             };
             var subtitle = new Label
             {
-                Text = "Schedules assigned to you by the admin. Accept to confirm a schedule, or reject to return it to the admin.",
+                Text = "Assignment requests from the admin. Accept to add a schedule to your load, or reject to return it for reassignment.",
                 ForeColor = Theme.TextSecondary,
                 AutoSize = true,
                 Location = new Point(22, 46)

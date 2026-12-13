@@ -201,6 +201,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 INNER JOIN offering_meeting m ON m.meetingID = sc.meetingID
                 INNER JOIN room r ON r.roomID = m.roomID
                 WHERE fl.userProfileID = @profileID
+                  AND fl.approval_status = 'Approved'
                   AND so.semID = COALESCE(NULLIF(@semID, 0),
                       (SELECT semID FROM acad_sem WHERE is_available = 1 ORDER BY semID DESC LIMIT 1))
                 ORDER BY FIELD(m.day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), m.start_time;";

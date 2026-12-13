@@ -109,7 +109,12 @@
     <Compile Include="DBConnection\Helpers\PlaceholderHelper.cs" />
     <Compile Include="DBConnection\Helpers\SessionManager.cs" />
     <Compile Include="Forms\Shared_All\ScheduleCalendarDialog.cs" />
-    <Compile Include="Forms\Shared_All\PendingSchedulesDialog.cs" />
+    <Compile Include="Forms\Shared_All\ucFacultySchedule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Shared_All\PendingSchedulesDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\Shared_All\ucAccountProfile.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -222,6 +227,9 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Forms\Shared_AdminRegistrar\SubjectOfferingMeetingDialog.resx">
       <DependentUpon>SubjectOfferingMeetingDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Shared_AdminRegistrar\ucFacultyLoading.resx">
+      <DependentUpon>ucFacultyLoading.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Shared_All\ucAccountProfile.resx">
       <DependentUpon>ucAccountProfile.cs</DependentUpon>
