@@ -1,4 +1,5 @@
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -16,10 +17,45 @@ namespace IT13_Room_Assignment_Monitoring_System
             new SubjectOfferingContext();
 
         private int _currentSemID;
+        private TextBox _txtSearch;
+        private ComboBox _departmentFilter;
 
         public ucFacultyLoading()
         {
             InitializeComponent();
+
+            lblInfo.Visible = false;
+            _txtSearch = new TextBox
+            {
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Segoe UI", 9.5F),
+                Location = new Point(0, 7),
+                Size = new Size(230, 24),
+                Name = "txtFacultySearch"
+            };
+            PlaceholderHelper.Apply(_txtSearch, "Search faculty, subjects, or status...");
+
+            _departmentFilter = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 9.5F),
+                FormattingEnabled = true,
+                Location = new Point(240, 6),
+                Size = new Size(240, 25),
+                Name = "cmbFacultyDepartment"
+            };
+
+            _departmentFilter.Items.Add("All Departments");
+            foreach (string department in _facultyContext.GetDepartmentNames())
+                _departmentFilter.Items.Add(department);
+            _departmentFilter.SelectedIndex = 0;
+
+            _txtSearch.TextChanged += (s, e) => ApplyFacultyFilters();
+            _departmentFilter.SelectedIndexChanged += (s, e) => ApplyFacultyFilters();
+            pnlToolbar.Controls.Add(_txtSearch);
+            pnlToolbar.Controls.Add(_departmentFilter);
+            _txtSearch.BringToFront();
+            _departmentFilter.BringToFront();
 
             dgvFacultyLoad.SelectionChanged += (s, e) => UpdateViewButtonState();
             dgvFacultyLoad.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) OpenSelectedFacultySchedule(); };
@@ -74,8 +110,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                 dgvFacultyLoad.Rows.Clear();
                 UpdateViewButtonState();
 
-                lblInfo.Text = "No available academic semester";
-
                 if (showMissingSemesterNotice)
                 {
                     MessageBox.Show(
@@ -90,8 +124,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
 
             _currentSemID = semesters[0].SemID;
-            lblInfo.Text = "Academic Semester: " + semesters[0].DisplayName;
-
             LoadFacultyLoads();
         }
 
@@ -119,6 +151,35 @@ namespace IT13_Room_Assignment_Monitoring_System
 
                 dgvFacultyLoad.Rows[rowIndex].Tag =
                     record.UserProfileID;
+            }
+
+            ApplyFacultyFilters();
+            UpdateViewButtonState();
+        }
+
+        private void ApplyFacultyFilters()
+        {
+            if (dgvFacultyLoad == null || _txtSearch == null || _departmentFilter == null)
+                return;
+
+            string search = _txtSearch.Text.Trim();
+            string department = _departmentFilter.SelectedItem as string;
+            bool allDepartments = string.IsNullOrWhiteSpace(department) || department == "All Departments";
+
+            dgvFacultyLoad.ClearSelection();
+            dgvFacultyLoad.CurrentCell = null;
+
+            foreach (DataGridViewRow row in dgvFacultyLoad.Rows)
+            {
+                string rowDepartment = Convert.ToString(row.Cells["colDept"].Value);
+                bool matchesDepartment = allDepartments || string.Equals(
+                    rowDepartment, department, StringComparison.CurrentCultureIgnoreCase);
+                bool matchesSearch = string.IsNullOrEmpty(search) || row.Cells
+                    .Cast<DataGridViewCell>()
+                    .Any(cell => Convert.ToString(cell.Value).IndexOf(
+                        search, StringComparison.CurrentCultureIgnoreCase) >= 0);
+
+                row.Visible = matchesDepartment && matchesSearch;
             }
 
             UpdateViewButtonState();
@@ -161,16 +222,16 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
 
             DialogResult confirmation = MessageBox.Show(this,
-                "Assign " + selectedOffering.SubjectCode + " - " + selectedOffering.SubjectTitle +
+                "Send an assignment request for " + selectedOffering.SubjectCode + " - " + selectedOffering.SubjectTitle +
                 " to " + facultyName + " for " + (selectedOffering.LectureUnit + selectedOffering.LabUnit) + " units?" +
-                "\n\nThe faculty member will be assigned to all required offering meetings.",
-                "Confirm Faculty Assignment", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                "\n\nThe assignment becomes active only after the faculty member accepts it.",
+                "Send Faculty Assignment Request", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (confirmation != DialogResult.Yes) return;
 
             if (_facultyContext.AssignFacultyToOffering(userProfileID, selectedOffering.OfferID))
             {
-                MessageBox.Show(this, "Offering assigned to " + facultyName + ".",
-                    "Assignment Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "The assignment request was sent to " + facultyName + ".",
+                    "Request Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadFacultyLoads();
             }
         }

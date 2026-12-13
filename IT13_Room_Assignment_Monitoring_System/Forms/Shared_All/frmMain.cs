@@ -87,6 +87,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             switch (target)
             {
                 case NavTarget.Dashboard: return btnNavDashboard;
+                case NavTarget.FacultySchedule: return btnNavRooms;
                 case NavTarget.Subjects: return btnNavSubjects;
                 case NavTarget.SubjectOfferings: return btnNavSubjectOfferings;
                 case NavTarget.FacultyLoading: return btnNavFaculty;
@@ -112,6 +113,14 @@ namespace IT13_Room_Assignment_Monitoring_System
                     continue;
 
                 bool allowed = SessionManager.CanAccess(target);
+
+                // Faculty don't get Room Availability; that slot becomes "View Schedule",
+                // which opens their teaching schedule calendar.
+                if (target == NavTarget.Rooms && SessionManager.IsFaculty())
+                {
+                    button.Text = "  View Schedule";
+                    allowed = true;
+                }
 
                 button.Visible = allowed;
 
@@ -155,6 +164,12 @@ namespace IT13_Room_Assignment_Monitoring_System
                     title = "Subject Management";
                     subtitle = "Manage course catalog, units, and lec/lab components";
                     view = new ucSubjects();
+                    break;
+
+                case NavTarget.FacultySchedule:
+                    title = "My Teaching Schedule";
+                    subtitle = "Your assigned classes for the selected academic semester";
+                    view = new ucFacultySchedule();
                     break;
 
                 case NavTarget.SubjectOfferings:
@@ -256,6 +271,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 control.Dispose();
 
             view.Dock = DockStyle.Fill;
+            Theme.ApplyGridSelection(view);
             pnlContentHost.Controls.Add(view);
         }
 
@@ -289,7 +305,13 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void btnNavSubjects_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Subjects); }
         private void btnNavSubjectOfferings_Click(object sender, EventArgs e) { NavigateTo(NavTarget.SubjectOfferings); }
         private void btnNavFaculty_Click(object sender, EventArgs e) { NavigateTo(NavTarget.FacultyLoading); }
-        private void btnNavRooms_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Rooms); }
+        private void btnNavRooms_Click(object sender, EventArgs e)
+        {
+            if (SessionManager.IsFaculty())
+                NavigateTo(NavTarget.FacultySchedule);
+            else
+                NavigateTo(NavTarget.Rooms);
+        }
         private void btnNavSchedules_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Schedules); }
         private void btnNavSemesterHistory_Click(object sender, EventArgs e) { NavigateTo(NavTarget.SemHistory); }
         private void btnNavReports_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Reports); }

@@ -59,6 +59,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             cmbSubjectCodeFilter.SelectedIndex = 0;
 
             dgvSchedules.SelectionChanged += (s, e) => UpdateActionButtons();
+
         }
 
         private void ConfigureMeridiemFilter()
@@ -287,8 +288,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                 if (_faculty.AssignFacultyToOffering(selectedFaculty.UserProfileID, selectedOffering.OfferID))
                 {
                     ResetFiltersAndReload();
-                    MessageBox.Show("Faculty assigned to all meetings for this offering.",
-                        "Assignment Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("The assignment request was sent to " + selectedFaculty.FacultyName + ".",
+                        "Request Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }

@@ -164,6 +164,30 @@ namespace IT13_Room_Assignment_Monitoring_System
                 entries);
         }
 
+        /// <summary>Opens the teaching schedule calendar for the logged-in faculty member.</summary>
+        public static void ShowForCurrentFaculty(IWin32Window owner)
+        {
+            var user = SessionManager.CurrentUser;
+            if (user == null) return;
+
+            var profile = new DBConnection.Context.UserContext().GetUserProfile(user.userID) ?? SessionManager.CurrentProfile;
+            if (profile == null)
+            {
+                MessageBox.Show("Schedule view is only available for faculty accounts with an assigned profile.",
+                    "Teaching Schedule", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var dept = System.Linq.Enumerable.FirstOrDefault(
+                new DBConnection.Context.AcademicContext().GetDepartments(),
+                d => d.departmentID == profile.departmentID);
+            string deptDisplay = dept != null
+                ? dept.department_code + " \u2014 " + dept.department_name
+                : "Department #" + profile.departmentID;
+
+            ShowForFaculty(owner, profile.userProfileID, user.GetFullName(), deptDisplay);
+        }
+
         public static void ShowForFaculty(IWin32Window owner, int userProfileID, string facultyName, string departmentName, int semID = 0)
         {
             const string sql = @"
@@ -177,6 +201,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 INNER JOIN offering_meeting m ON m.meetingID = sc.meetingID
                 INNER JOIN room r ON r.roomID = m.roomID
                 WHERE fl.userProfileID = @profileID
+                  AND fl.approval_status = 'Approved'
                   AND so.semID = COALESCE(NULLIF(@semID, 0),
                       (SELECT semID FROM acad_sem WHERE is_available = 1 ORDER BY semID DESC LIMIT 1))
                 ORDER BY FIELD(m.day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), m.start_time;";

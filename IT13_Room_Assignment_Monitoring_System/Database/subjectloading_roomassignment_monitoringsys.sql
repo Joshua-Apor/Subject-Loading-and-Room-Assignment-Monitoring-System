@@ -154,3 +154,15 @@ CREATE TABLE `schedule` (
     CONSTRAINT `fk_sched_load` FOREIGN KEY (`loadID`) REFERENCES `faculty_load`(`loadID`) ON DELETE CASCADE,
     CONSTRAINT `fk_sched_meeting` FOREIGN KEY (`meetingID`) REFERENCES `offering_meeting`(`meetingID`) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- 14. schedule_rejection records faculty members who rejected an assigned (pending) schedule,
+--     so the admin can be told and reassign the offering. The application also creates this
+--     table on demand (CREATE TABLE IF NOT EXISTS) the first time a schedule is rejected.
+CREATE TABLE IF NOT EXISTS `schedule_rejection` (
+    `rejectionID` INT AUTO_INCREMENT PRIMARY KEY,
+    `userProfileID` INT NOT NULL,
+    `offerID` INT NOT NULL,
+    `rejected_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_rejection_profile` FOREIGN KEY (`userProfileID`) REFERENCES `user_profile`(`userProfileID`) ON DELETE CASCADE,
+    CONSTRAINT `fk_rejection_offer` FOREIGN KEY (`offerID`) REFERENCES `subject_offer`(`offerID`) ON DELETE CASCADE
+) ENGINE=InnoDB;

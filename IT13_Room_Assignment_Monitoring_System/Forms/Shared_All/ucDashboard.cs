@@ -1,4 +1,5 @@
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.Forms.Shared_All;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -135,13 +136,13 @@ namespace IT13_Room_Assignment_Monitoring_System
             {
                 lblStat1Title.Text = "MY ASSIGNED SUBJECTS";
                 lblStat2Title.Text = "MY TEACHING LOAD (UNITS)";
-                lblStat3Title.Text = "AVAILABLE ROOMS";
+                lblStat3Title.Text = "VIEW SCHEDULE";
                 lblStat4Title.Text = "MY SCHEDULED CLASSES";
                 lblStat5Title.Text = "MY NOTIFICATIONS";
 
                 _cardTargets[0] = NavTarget.Schedules;
                 _cardTargets[1] = NavTarget.Schedules;
-                _cardTargets[2] = NavTarget.Rooms;
+                _cardTargets[2] = NavTarget.Schedules; // overridden: opens the teaching schedule calendar
                 _cardTargets[3] = NavTarget.Schedules;
                 _cardTargets[4] = NavTarget.Schedules;
 
@@ -186,7 +187,10 @@ namespace IT13_Room_Assignment_Monitoring_System
                     if (!allowed) continue;
 
                     part.Cursor = Cursors.Hand;
-                    part.Click += (s, e) => Navigate(target);
+                    if (_facultyView && i == 2)
+                        part.Click += (s, e) => Navigate(NavTarget.FacultySchedule);
+                    else
+                        part.Click += (s, e) => Navigate(target);
                 }
             }
         }
@@ -274,8 +278,16 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void BindStats(DashboardContext.DashboardSnapshot snap)
         {
             lblStat1Val.Text = snap.TotalSubjects.ToString();
-            lblStat3Val.Text = snap.AvailableRooms.ToString();
-            lblStat3Sub.Text = "of " + snap.TotalRooms + " total rooms";
+            if (_facultyView)
+            {
+                lblStat3Val.Text = "Open";
+                lblStat3Sub.Text = "opens your teaching schedule calendar";
+            }
+            else
+            {
+                lblStat3Val.Text = snap.AvailableRooms.ToString();
+                lblStat3Sub.Text = "of " + snap.TotalRooms + " total rooms";
+            }
             lblStat4Val.Text = snap.ScheduledClasses.ToString();
             lblStat4Sub.Text = snap.TodayClasses.Count + " today \u2022 " + snap.ClassesInSession + " ongoing";
 

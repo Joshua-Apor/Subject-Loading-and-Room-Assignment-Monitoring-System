@@ -521,7 +521,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         INNER JOIN subject_offer so ON so.offerID = fl.offerID
                         INNER JOIN acad_sem s ON s.semID = so.semID
                         WHERE fl.userProfileID = @pid
-                          AND s.is_available = 1;";
+                          AND s.is_available = 1
+                          AND fl.approval_status = 'Approved';";
 
                     using (MySqlCommand cmd = new MySqlCommand(sql, conn))
                     {

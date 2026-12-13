@@ -137,12 +137,12 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             snap.TotalSubjects = ScalarInt(conn,
                                 "SELECT COUNT(DISTINCT fl.offerID) FROM faculty_load fl " +
                                 "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
-                                "WHERE so.semID = @t" + flFilter + ";", semID, profileID);
+                                "WHERE so.semID = @t AND fl.approval_status = 'Approved'" + flFilter + ";", semID, profileID);
 
                             snap.MyAssignedUnits = ScalarInt(conn,
                                 "SELECT COALESCE(SUM(fl.assigned_unit), 0) FROM faculty_load fl " +
                                 "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
-                                "WHERE so.semID = @t" + flFilter + ";", semID, profileID);
+                                "WHERE so.semID = @t AND fl.approval_status = 'Approved'" + flFilter + ";", semID, profileID);
                         }
                     }
                     else
@@ -159,7 +159,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             snap.FacultyWithLoad = ScalarInt(conn,
                                 "SELECT COUNT(DISTINCT fl.userProfileID) FROM faculty_load fl " +
                                 "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
-                                "WHERE so.semID = @t;", semID, 0);
+                                "WHERE so.semID = @t AND fl.approval_status = 'Approved';", semID, 0);
                         }
                     }
 
@@ -169,7 +169,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             "SELECT COUNT(*) FROM schedule sc " +
                             "INNER JOIN faculty_load fl ON fl.loadID = sc.loadID " +
                             "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
-                            "WHERE so.semID = @t" + flFilter + ";", semID, profileID);
+                            "WHERE so.semID = @t AND fl.approval_status = 'Approved'" + flFilter + ";", semID, profileID);
 
                         LoadTodayClasses(conn, snap, semID, profileID, flFilter);
                         LoadNotifications(conn, snap, semID, profileID, facultyOnly, flFilter);
@@ -219,8 +219,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 "INNER JOIN subject_offer so ON so.offerID = m.offerID " +
                 "INNER JOIN subject s ON s.subjectID = so.subjectID " +
                 "INNER JOIN room r ON r.roomID = m.roomID " +
-                "LEFT JOIN schedule sc ON sc.meetingID = m.meetingID " +
-                "LEFT JOIN faculty_load fl ON fl.loadID = sc.loadID " +
+                "LEFT JOIN faculty_load fl ON fl.offerID = m.offerID AND fl.approval_status = 'Approved' " +
+                "LEFT JOIN schedule sc ON sc.meetingID = m.meetingID AND sc.loadID = fl.loadID " +
                 "LEFT JOIN user_profile up ON up.userProfileID = fl.userProfileID " +
                 "LEFT JOIN `user` u ON u.userID = up.userID " +
                 "WHERE so.semID = @t AND m.day_of_week = @day" + flFilter + " " +
@@ -302,11 +302,13 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
                     snap.Notifications.Add(new NotificationItem
                     {
-                        Title = overload ? "Overload Request" : "Load Approval Pending",
-                        Description = r["faculty_name"] + " \u2022 " + r["subject_code"] +
-                                      " (" + r["assigned_unit"] + " units) awaiting approval",
+                        Title = facultyOnly ? "Schedule Invitation" : overload ? "Overload Request" : "Faculty Response Pending",
+                        Description = facultyOnly
+                            ? r["subject_code"] + " (" + r["assigned_unit"] + " units) is awaiting your response"
+                            : r["faculty_name"] + " \u2022 " + r["subject_code"] +
+                              " (" + r["assigned_unit"] + " units) is awaiting a response",
                         IsWarning = true,
-                        Target = NavTarget.FacultyLoading
+                        Target = facultyOnly ? NavTarget.FacultySchedule : NavTarget.FacultyLoading
                     });
                 }
             }
@@ -319,7 +321,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 "INNER JOIN subject_offer so ON so.offerID = fl.offerID " +
                 "INNER JOIN user_profile up ON up.userProfileID = fl.userProfileID " +
                 "INNER JOIN `user` u ON u.userID = up.userID " +
-                "WHERE so.semID = @t AND u.is_active = 1" + flFilter + " " +
+                "WHERE so.semID = @t AND u.is_active = 1 AND fl.approval_status = 'Approved'" + flFilter + " " +
                 "GROUP BY up.userProfileID, u.first_name, u.last_name, up.max_unit " +
                 "HAVING SUM(fl.assigned_unit) > up.max_unit " +
                 "ORDER BY u.last_name, u.first_name;";
@@ -343,6 +345,44 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             // 3) Offered subjects nobody teaches yet (staff only).
             if (facultyOnly)
                 return;
+
+            // 3a) Schedules a faculty member rejected that have not been reassigned yet (staff only).
+            //     Disappears on its own once the offering is assigned to someone again.
+            string rejectedQuery =
+                "SELECT CONCAT(u.first_name, ' ', u.last_name) AS faculty_name, " +
+                "       so.subject_code, s.title " +
+                "FROM schedule_rejection rj " +
+                "INNER JOIN subject_offer so ON so.offerID = rj.offerID " +
+                "INNER JOIN subject s ON s.subjectID = so.subjectID " +
+                "INNER JOIN user_profile up ON up.userProfileID = rj.userProfileID " +
+                "INNER JOIN `user` u ON u.userID = up.userID " +
+                "WHERE so.semID = @t " +
+                "AND rj.rejectionID = (SELECT MAX(r2.rejectionID) FROM schedule_rejection r2 WHERE r2.offerID = rj.offerID) " +
+                "AND NOT EXISTS (SELECT 1 FROM faculty_load fl WHERE fl.offerID = rj.offerID) " +
+                "ORDER BY rj.rejected_at DESC;";
+
+            try
+            {
+                using (MySqlCommand cmd = Cmd(conn, rejectedQuery, semID, 0, null, 0))
+                using (MySqlDataReader r = cmd.ExecuteReader())
+                {
+                    while (r.Read())
+                    {
+                        snap.Notifications.Add(new NotificationItem
+                        {
+                            Title = "Schedule Rejected",
+                            Description = r["faculty_name"] + " rejected " + r["subject_code"] + " - " + r["title"] +
+                                          " \u2022 needs reassignment",
+                            IsWarning = true,
+                            Target = NavTarget.FacultyLoading
+                        });
+                    }
+                }
+            }
+            catch (MySqlException ex) when (ex.Number == 1146)
+            {
+                // schedule_rejection is created the first time a faculty member rejects a schedule.
+            }
 
             string unassignedQuery =
                 "SELECT so.subject_code, s.title FROM subject_offer so " +

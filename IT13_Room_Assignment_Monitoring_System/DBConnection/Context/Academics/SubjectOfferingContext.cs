@@ -38,6 +38,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             public string LaboratoryRoom { get; set; }
             public string LaboratoryDays { get; set; }
             public string Faculty { get; set; }
+            public string FacultyAssignmentStatus { get; set; }
             public string Description { get; set; }
             public string Department { get; set; }
             public string Category { get; set; }
@@ -191,6 +192,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             ORDER BY m.component_type SEPARATOR ' / ') AS room_name,
                         GROUP_CONCAT(DISTINCT CONCAT(u.first_name, ' ', u.last_name)
                             ORDER BY u.last_name, u.first_name SEPARATOR ', ') AS faculty_names,
+                        MAX(CASE WHEN fl.approval_status = 'Pending' THEN 1 ELSE 0 END) AS faculty_pending,
                         GROUP_CONCAT(DISTINCT CONCAT(m.day_of_week, ' ',
                             TIME_FORMAT(m.start_time, '%h:%i %p'), ' - ',
                             TIME_FORMAT(m.end_time, '%h:%i %p'))
@@ -256,6 +258,9 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                                     Category = reader["subject_category"].ToString(),
                                     Program = reader["program"].ToString(),
                                     Faculty = reader["faculty_names"] == DBNull.Value ? "" : reader["faculty_names"].ToString(),
+                                    FacultyAssignmentStatus = Convert.ToInt32(reader["faculty_pending"]) == 1
+                                        ? "Pending"
+                                        : reader["faculty_names"] == DBNull.Value ? "Unassigned" : "Approved",
                                     SchoolYear = reader["school_year"].ToString(),
                                     Semester = reader["semester"].ToString(),
                                     Room = reader["room_name"] == DBNull.Value ? "" : reader["room_name"].ToString(),

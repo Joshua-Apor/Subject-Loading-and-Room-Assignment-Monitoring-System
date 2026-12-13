@@ -18,7 +18,6 @@
         private System.Windows.Forms.Label lblQuickStatSub;
         private System.Windows.Forms.Button btnEditProfile;
         private System.Windows.Forms.Button btnChangePassword;
-        private System.Windows.Forms.Button btnViewSchedule;
 
         private System.Windows.Forms.Panel pnlRightColumn;
         private System.Windows.Forms.Panel pnlPersonalCard;
@@ -76,7 +75,6 @@
             this.lblQuickStatSub = new System.Windows.Forms.Label();
             this.btnEditProfile = new System.Windows.Forms.Button();
             this.btnChangePassword = new System.Windows.Forms.Button();
-            this.btnViewSchedule = new System.Windows.Forms.Button();
 
             this.pnlRightColumn = new System.Windows.Forms.Panel();
             this.pnlPersonalCard = new System.Windows.Forms.Panel();
@@ -130,7 +128,6 @@
             this.pnlLeftCard.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlLeftCard.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlLeftCard.Width = 360;
-            this.pnlLeftCard.Controls.Add(this.btnViewSchedule);
             this.pnlLeftCard.Controls.Add(this.btnChangePassword);
             this.pnlLeftCard.Controls.Add(this.btnEditProfile);
             this.pnlLeftCard.Controls.Add(this.pnlQuickStatBox);
@@ -253,21 +250,6 @@
             this.btnChangePassword.Text = "Change Password";
             this.btnChangePassword.UseVisualStyleBackColor = false;
             this.btnChangePassword.Click += new System.EventHandler(this.BtnChangePassword_Click);
-
-            // btnViewSchedule
-            this.btnViewSchedule.BackColor = System.Drawing.Color.FromArgb(240, 249, 244);
-            this.btnViewSchedule.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnViewSchedule.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(22, 101, 69);
-            this.btnViewSchedule.FlatAppearance.BorderSize = 1;
-            this.btnViewSchedule.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnViewSchedule.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.btnViewSchedule.ForeColor = System.Drawing.Color.FromArgb(22, 101, 69);
-            this.btnViewSchedule.Location = new System.Drawing.Point(28, 470);
-            this.btnViewSchedule.Name = "btnViewSchedule";
-            this.btnViewSchedule.Size = new System.Drawing.Size(302, 42);
-            this.btnViewSchedule.Text = "View Schedule";
-            this.btnViewSchedule.UseVisualStyleBackColor = false;
-            this.btnViewSchedule.Click += new System.EventHandler(this.BtnViewSchedule_Click);
 
             // pnlRightColumn
             this.pnlRightColumn.Dock = System.Windows.Forms.DockStyle.Fill;

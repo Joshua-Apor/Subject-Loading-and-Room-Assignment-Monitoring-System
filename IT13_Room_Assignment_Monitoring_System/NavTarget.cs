@@ -7,6 +7,7 @@
     public enum NavTarget
     {
         Dashboard,
+        FacultySchedule,
         Subjects,
         SubjectOfferings,
         FacultyLoading,
