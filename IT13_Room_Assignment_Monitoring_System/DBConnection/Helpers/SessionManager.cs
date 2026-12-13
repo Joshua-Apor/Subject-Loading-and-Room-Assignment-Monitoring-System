@@ -62,10 +62,14 @@ namespace IT13_Room_Assignment_Monitoring_System
             switch (target)
             {
                 case NavTarget.Dashboard:
-                case NavTarget.Rooms:
                 case NavTarget.Schedules:
                 case NavTarget.Profile:
                     return true;
+
+                // Room availability is not shown to faculty accounts; they
+                // view their teaching schedule from their profile instead.
+                case NavTarget.Rooms:
+                    return !IsFaculty();
 
                 case NavTarget.Subjects:
                     return IsAdmin();

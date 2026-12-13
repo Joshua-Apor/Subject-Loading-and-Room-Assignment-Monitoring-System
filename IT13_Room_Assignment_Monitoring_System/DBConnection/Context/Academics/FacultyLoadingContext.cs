@@ -441,7 +441,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
                     const string insertLoad = @"INSERT INTO faculty_load
                         (userProfileID, offerID, assigned_unit, is_overload, approval_status)
-                        VALUES (@profileID, @offerID, @units, 0, 'Approved')";
+                        VALUES (@profileID, @offerID, @units, 0, 'Pending')";
                     using (MySqlCommand cmd = new MySqlCommand(insertLoad, conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
@@ -472,6 +472,188 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 return false;
             }
             finally { if (transaction != null) transaction.Dispose(); }
+        }
+
+        // ---------------------------------------------------------------
+        //  Faculty acceptance of assigned (pending) schedules
+        // ---------------------------------------------------------------
+
+        public class PendingLoad
+        {
+            public int LoadID { get; set; }
+            public string SubjectCode { get; set; }
+            public string SubjectTitle { get; set; }
+            public int Units { get; set; }
+            public bool IsOverload { get; set; }
+            public string Meetings { get; set; }
+        }
+
+        public int GetPendingLoadCount(int userProfileID, int semID)
+        {
+            if (userProfileID <= 0 || semID <= 0) return 0;
+
+            try
+            {
+                using (MySqlConnection conn = GetConnection())
+                using (MySqlCommand cmd = new MySqlCommand(@"SELECT COUNT(*)
+                    FROM faculty_load fl
+                    INNER JOIN subject_offer so ON so.offerID = fl.offerID
+                    WHERE fl.userProfileID = @profileID
+                      AND fl.approval_status = 'Pending'
+                      AND so.semID = @semID", conn))
+                {
+                    cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                    cmd.Parameters.AddWithValue("@semID", semID);
+                    conn.Open();
+                    return Convert.ToInt32(cmd.ExecuteScalar());
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowDbWarning("counting pending schedules", ex);
+                return 0;
+            }
+        }
+
+        public List<PendingLoad> GetPendingLoadsForFaculty(int userProfileID, int semID)
+        {
+            const string query = @"
+                SELECT fl.loadID, so.subject_code, s.title, fl.assigned_unit, fl.is_overload,
+                       GROUP_CONCAT(
+                           CONCAT(LEFT(m.day_of_week, 3), ' ',
+                                  TIME_FORMAT(m.start_time, '%h:%i %p'), ' - ',
+                                  TIME_FORMAT(m.end_time, '%h:%i %p'), ', Room ',
+                                  r.room_number, ' (', m.component_type, ')')
+                           ORDER BY FIELD(m.day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'),
+                                    m.start_time
+                           SEPARATOR ' || ') AS meetings
+                FROM faculty_load fl
+                INNER JOIN subject_offer so ON so.offerID = fl.offerID
+                INNER JOIN subject s ON s.subjectID = so.subjectID
+                LEFT JOIN schedule sc ON sc.loadID = fl.loadID
+                LEFT JOIN offering_meeting m ON m.meetingID = sc.meetingID
+                LEFT JOIN room r ON r.roomID = m.roomID
+                WHERE fl.userProfileID = @profileID
+                  AND fl.approval_status = 'Pending'
+                  AND so.semID = @semID
+                GROUP BY fl.loadID, so.subject_code, s.title, fl.assigned_unit, fl.is_overload
+                ORDER BY fl.loadID;";
+
+            return QueryList(query, "loading pending schedules",
+                cmd =>
+                {
+                    cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                    cmd.Parameters.AddWithValue("@semID", semID);
+                },
+                reader => new PendingLoad
+                {
+                    LoadID = Convert.ToInt32(reader["loadID"]),
+                    SubjectCode = reader["subject_code"].ToString(),
+                    SubjectTitle = reader["title"].ToString(),
+                    Units = Convert.ToInt32(reader["assigned_unit"]),
+                    IsOverload = Convert.ToBoolean(reader["is_overload"]),
+                    Meetings = reader["meetings"] == DBNull.Value ? "" : reader["meetings"].ToString()
+                });
+        }
+
+        /// <summary>
+        /// Accepting marks the load Approved. Rejecting removes the load (and its schedule rows) so the
+        /// subject offering returns to the unassigned pool, and logs the rejection so the admin is notified.
+        /// Only the faculty member who owns a still-pending load can answer it.
+        /// </summary>
+        public bool RespondToPendingLoad(int loadID, int userProfileID, bool accept)
+        {
+            MySqlTransaction transaction = null;
+            try
+            {
+                using (MySqlConnection conn = GetConnection())
+                {
+                    conn.Open();
+
+                    // DDL commits implicitly, so make sure the rejection log exists before the transaction starts.
+                    if (!accept) EnsureRejectionTable(conn);
+
+                    transaction = conn.BeginTransaction();
+
+                    int affected;
+                    if (accept)
+                    {
+                        using (MySqlCommand cmd = new MySqlCommand(@"UPDATE faculty_load
+                            SET approval_status = 'Approved'
+                            WHERE loadID = @loadID AND userProfileID = @profileID AND approval_status = 'Pending'",
+                            conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@loadID", loadID);
+                            cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                            affected = cmd.ExecuteNonQuery();
+                        }
+                    }
+                    else
+                    {
+                        // Remember which offering was rejected so the admin can be notified.
+                        using (MySqlCommand cmd = new MySqlCommand(@"INSERT INTO schedule_rejection (userProfileID, offerID)
+                            SELECT userProfileID, offerID FROM faculty_load
+                            WHERE loadID = @loadID AND userProfileID = @profileID AND approval_status = 'Pending'",
+                            conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@loadID", loadID);
+                            cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        using (MySqlCommand cmd = new MySqlCommand(@"DELETE FROM schedule
+                            WHERE loadID IN (SELECT loadID FROM faculty_load
+                                             WHERE loadID = @loadID AND userProfileID = @profileID
+                                               AND approval_status = 'Pending')",
+                            conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@loadID", loadID);
+                            cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        using (MySqlCommand cmd = new MySqlCommand(@"DELETE FROM faculty_load
+                            WHERE loadID = @loadID AND userProfileID = @profileID AND approval_status = 'Pending'",
+                            conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@loadID", loadID);
+                            cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                            affected = cmd.ExecuteNonQuery();
+                        }
+                    }
+
+                    if (affected == 0)
+                    {
+                        transaction.Rollback();
+                        MessageBox.Show("This schedule is no longer pending (it may have already been handled).",
+                            "Pending Schedules", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return false;
+                    }
+
+                    transaction.Commit();
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                if (transaction != null) { try { transaction.Rollback(); } catch { } }
+                ShowDbWarning(accept ? "accepting the schedule" : "rejecting the schedule", ex);
+                return false;
+            }
+            finally { if (transaction != null) transaction.Dispose(); }
+        }
+
+        private static void EnsureRejectionTable(MySqlConnection conn)
+        {
+            using (MySqlCommand cmd = new MySqlCommand(@"CREATE TABLE IF NOT EXISTS schedule_rejection (
+                    rejectionID INT AUTO_INCREMENT PRIMARY KEY,
+                    userProfileID INT NOT NULL,
+                    offerID INT NOT NULL,
+                    rejected_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    CONSTRAINT fk_rejection_profile FOREIGN KEY (userProfileID) REFERENCES user_profile(userProfileID) ON DELETE CASCADE,
+                    CONSTRAINT fk_rejection_offer FOREIGN KEY (offerID) REFERENCES subject_offer(offerID) ON DELETE CASCADE
+                ) ENGINE=InnoDB;", conn))
+                cmd.ExecuteNonQuery();
         }
 
         private static bool HasOfferingMeetings(MySqlConnection conn, MySqlTransaction transaction, int offerID, string componentType)

@@ -344,6 +344,44 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             if (facultyOnly)
                 return;
 
+            // 3a) Schedules a faculty member rejected that have not been reassigned yet (staff only).
+            //     Disappears on its own once the offering is assigned to someone again.
+            string rejectedQuery =
+                "SELECT CONCAT(u.first_name, ' ', u.last_name) AS faculty_name, " +
+                "       so.subject_code, s.title " +
+                "FROM schedule_rejection rj " +
+                "INNER JOIN subject_offer so ON so.offerID = rj.offerID " +
+                "INNER JOIN subject s ON s.subjectID = so.subjectID " +
+                "INNER JOIN user_profile up ON up.userProfileID = rj.userProfileID " +
+                "INNER JOIN `user` u ON u.userID = up.userID " +
+                "WHERE so.semID = @t " +
+                "AND rj.rejectionID = (SELECT MAX(r2.rejectionID) FROM schedule_rejection r2 WHERE r2.offerID = rj.offerID) " +
+                "AND NOT EXISTS (SELECT 1 FROM faculty_load fl WHERE fl.offerID = rj.offerID) " +
+                "ORDER BY rj.rejected_at DESC;";
+
+            try
+            {
+                using (MySqlCommand cmd = Cmd(conn, rejectedQuery, semID, 0, null, 0))
+                using (MySqlDataReader r = cmd.ExecuteReader())
+                {
+                    while (r.Read())
+                    {
+                        snap.Notifications.Add(new NotificationItem
+                        {
+                            Title = "Schedule Rejected",
+                            Description = r["faculty_name"] + " rejected " + r["subject_code"] + " - " + r["title"] +
+                                          " \u2022 needs reassignment",
+                            IsWarning = true,
+                            Target = NavTarget.FacultyLoading
+                        });
+                    }
+                }
+            }
+            catch (MySqlException ex) when (ex.Number == 1146)
+            {
+                // schedule_rejection is created the first time a faculty member rejects a schedule.
+            }
+
             string unassignedQuery =
                 "SELECT so.subject_code, s.title FROM subject_offer so " +
                 "INNER JOIN subject s ON s.subjectID = so.subjectID " +
