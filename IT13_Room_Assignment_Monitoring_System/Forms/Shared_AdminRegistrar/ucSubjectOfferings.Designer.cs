@@ -1,4 +1,3 @@
-
 namespace IT13_Room_Assignment_Monitoring_System
 {
     partial class ucSubjectOfferings
@@ -50,9 +49,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             ((System.ComponentModel.ISupportInitialize)(this.dgvOfferings)).BeginInit();
             this.pnlToolbar.SuspendLayout();
             this.SuspendLayout();
-            //
+            // 
             // cardMain
-            //
+            // 
             this.cardMain.BackColor = System.Drawing.Color.White;
             this.cardMain.Controls.Add(this.dgvOfferings);
             this.cardMain.Controls.Add(this.pnlToolbar);
@@ -62,9 +61,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.cardMain.Padding = new System.Windows.Forms.Padding(20);
             this.cardMain.Size = new System.Drawing.Size(1222, 600);
             this.cardMain.TabIndex = 0;
-            //
+            // 
             // dgvOfferings
-            //
+            // 
             this.dgvOfferings.AllowUserToAddRows = false;
             this.dgvOfferings.AllowUserToDeleteRows = false;
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(250)))), ((int)(((byte)(247)))));
@@ -110,9 +109,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.dgvOfferings.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvOfferings.Size = new System.Drawing.Size(1182, 516);
             this.dgvOfferings.TabIndex = 0;
-            //
+            // 
             // offerID
-            //
+            // 
             this.offerID.HeaderText = "Offering ID";
             this.offerID.MinimumWidth = 8;
             this.offerID.Name = "offerID";
@@ -139,7 +138,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.room.MinimumWidth = 8;
             this.room.Name = "room";
             this.room.ReadOnly = true;
-            //
+            // 
             // faculty
             // 
             this.faculty.HeaderText = "Faculty";
@@ -165,116 +164,126 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.pnlToolbar.Size = new System.Drawing.Size(1182, 44);
             this.pnlToolbar.TabIndex = 2;
             // 
-            // btnRemoveOffering
-            // 
-            this.btnRemoveOffering.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(170)))), ((int)(((byte)(65)))), ((int)(((byte)(65)))));
-            this.btnRemoveOffering.FlatAppearance.BorderSize = 0;
-            this.btnRemoveOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRemoveOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnRemoveOffering.ForeColor = System.Drawing.Color.White;
-            this.btnRemoveOffering.Location = new System.Drawing.Point(1065, 5);
-            this.btnRemoveOffering.Name = "btnRemoveOffering";
-            this.btnRemoveOffering.Size = new System.Drawing.Size(90, 34);
-            this.btnRemoveOffering.TabIndex = 2;
-            this.btnRemoveOffering.Text = "Remove";
-            this.btnRemoveOffering.UseVisualStyleBackColor = false;
-            this.btnRemoveOffering.Click += new System.EventHandler(this.btnRemoveOffering_Click);
-            // 
-            // btnAddOffering
-            // 
-            this.btnAddOffering.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
-            this.btnAddOffering.FlatAppearance.BorderSize = 0;
-            this.btnAddOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAddOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnAddOffering.ForeColor = System.Drawing.Color.White;
-            this.btnAddOffering.Location = new System.Drawing.Point(969, 5);
-            this.btnAddOffering.Name = "btnAddOffering";
-            this.btnAddOffering.Size = new System.Drawing.Size(90, 34);
-            this.btnAddOffering.TabIndex = 3;
-            this.btnAddOffering.Text = "Add";
-            this.btnAddOffering.UseVisualStyleBackColor = false;
-            //
-            // txtSearch
-            //
-            this.txtSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.txtSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
-            this.txtSearch.Location = new System.Drawing.Point(78, 8);
-            this.txtSearch.Margin = new System.Windows.Forms.Padding(4);
-            this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(346, 29);
-            this.txtSearch.TabIndex = 4;
-            this.txtSearch.Text = "Search title, faculty, or room...";
-            //
             // label1
-            //
+            // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(15, 14);
+            this.label1.Location = new System.Drawing.Point(4, 14);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(56, 16);
             this.label1.TabIndex = 5;
             this.label1.Text = "Search: ";
-            //
+            // 
+            // txtSearch
+            // 
+            this.txtSearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.txtSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.txtSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
+            this.txtSearch.Location = new System.Drawing.Point(64, 8);
+            this.txtSearch.Margin = new System.Windows.Forms.Padding(4);
+            this.txtSearch.Name = "txtSearch";
+            this.txtSearch.Size = new System.Drawing.Size(442, 29);
+            this.txtSearch.TabIndex = 4;
+            this.txtSearch.Text = "Search title, faculty, or room...";
+            // 
             // lblAssignmentStatus
-            //
+            // 
+            this.lblAssignmentStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblAssignmentStatus.AutoSize = true;
-            this.lblAssignmentStatus.Location = new System.Drawing.Point(442, 14);
+            this.lblAssignmentStatus.Location = new System.Drawing.Point(516, 14);
             this.lblAssignmentStatus.Name = "lblAssignmentStatus";
             this.lblAssignmentStatus.Size = new System.Drawing.Size(65, 16);
             this.lblAssignmentStatus.TabIndex = 8;
             this.lblAssignmentStatus.Text = "Faculty: ";
-            //
+            // 
             // cmbAssignmentStatus
-            //
+            // 
+            this.cmbAssignmentStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.cmbAssignmentStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbAssignmentStatus.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.cmbAssignmentStatus.FormattingEnabled = true;
-            this.cmbAssignmentStatus.Location = new System.Drawing.Point(507, 8);
+            this.cmbAssignmentStatus.Location = new System.Drawing.Point(574, 8);
             this.cmbAssignmentStatus.Name = "cmbAssignmentStatus";
-            this.cmbAssignmentStatus.Size = new System.Drawing.Size(142, 28);
+            this.cmbAssignmentStatus.Size = new System.Drawing.Size(130, 28);
             this.cmbAssignmentStatus.TabIndex = 9;
-            //
+            // 
+            // btnView
+            // 
+            this.btnView.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnView.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
+            this.btnView.FlatAppearance.BorderSize = 0;
+            this.btnView.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnView.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnView.ForeColor = System.Drawing.Color.White;
+            this.btnView.Location = new System.Drawing.Point(714, 5);
+            this.btnView.Name = "btnView";
+            this.btnView.Size = new System.Drawing.Size(74, 34);
+            this.btnView.TabIndex = 7;
+            this.btnView.Text = "View";
+            this.btnView.UseVisualStyleBackColor = false;
+            // 
+            // btnEdit
+            // 
+            this.btnEdit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnEdit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
+            this.btnEdit.FlatAppearance.BorderSize = 0;
+            this.btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnEdit.ForeColor = System.Drawing.Color.White;
+            this.btnEdit.Location = new System.Drawing.Point(794, 5);
+            this.btnEdit.Name = "btnEdit";
+            this.btnEdit.Size = new System.Drawing.Size(74, 34);
+            this.btnEdit.TabIndex = 6;
+            this.btnEdit.Text = "Edit";
+            this.btnEdit.UseVisualStyleBackColor = false;
+            // 
             // btnAssignFaculty
-            //
+            // 
+            this.btnAssignFaculty.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnAssignFaculty.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
             this.btnAssignFaculty.Enabled = false;
             this.btnAssignFaculty.FlatAppearance.BorderSize = 0;
             this.btnAssignFaculty.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAssignFaculty.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnAssignFaculty.ForeColor = System.Drawing.Color.White;
-            this.btnAssignFaculty.Location = new System.Drawing.Point(833, 5);
+            this.btnAssignFaculty.Location = new System.Drawing.Point(874, 5);
             this.btnAssignFaculty.Name = "btnAssignFaculty";
-            this.btnAssignFaculty.Size = new System.Drawing.Size(130, 34);
+            this.btnAssignFaculty.Size = new System.Drawing.Size(124, 34);
             this.btnAssignFaculty.TabIndex = 10;
             this.btnAssignFaculty.Text = "Assign Faculty";
             this.btnAssignFaculty.UseVisualStyleBackColor = false;
             // 
-            // btnView
+            // btnAddOffering
             // 
-            this.btnView.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
-            this.btnView.FlatAppearance.BorderSize = 0;
-            this.btnView.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnView.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnView.ForeColor = System.Drawing.Color.White;
-            this.btnView.Location = new System.Drawing.Point(661, 5);
-            this.btnView.Name = "btnView";
-            this.btnView.Size = new System.Drawing.Size(80, 34);
-            this.btnView.TabIndex = 7;
-            this.btnView.Text = "View";
-            this.btnView.UseVisualStyleBackColor = false;
-            //
-            // btnEdit
-            this.btnEdit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
-            this.btnEdit.FlatAppearance.BorderSize = 0;
-            this.btnEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnEdit.ForeColor = System.Drawing.Color.White;
-            this.btnEdit.Location = new System.Drawing.Point(747, 5);
-            this.btnEdit.Name = "btnEdit";
-            this.btnEdit.Size = new System.Drawing.Size(80, 34);
-            this.btnEdit.TabIndex = 6;
-            this.btnEdit.Text = "Edit";
-            this.btnEdit.UseVisualStyleBackColor = false;
+            this.btnAddOffering.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAddOffering.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(125)))), ((int)(((byte)(75)))));
+            this.btnAddOffering.FlatAppearance.BorderSize = 0;
+            this.btnAddOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAddOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnAddOffering.ForeColor = System.Drawing.Color.White;
+            this.btnAddOffering.Location = new System.Drawing.Point(1004, 5);
+            this.btnAddOffering.Name = "btnAddOffering";
+            this.btnAddOffering.Size = new System.Drawing.Size(82, 34);
+            this.btnAddOffering.TabIndex = 3;
+            this.btnAddOffering.Text = "Add";
+            this.btnAddOffering.UseVisualStyleBackColor = false;
+            // 
+            // btnRemoveOffering
+            // 
+            this.btnRemoveOffering.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnRemoveOffering.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(170)))), ((int)(((byte)(65)))), ((int)(((byte)(65)))));
+            this.btnRemoveOffering.FlatAppearance.BorderSize = 0;
+            this.btnRemoveOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRemoveOffering.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnRemoveOffering.ForeColor = System.Drawing.Color.White;
+            this.btnRemoveOffering.Location = new System.Drawing.Point(1092, 5);
+            this.btnRemoveOffering.Name = "btnRemoveOffering";
+            this.btnRemoveOffering.Size = new System.Drawing.Size(86, 34);
+            this.btnRemoveOffering.TabIndex = 2;
+            this.btnRemoveOffering.Text = "Remove";
+            this.btnRemoveOffering.UseVisualStyleBackColor = false;
+            this.btnRemoveOffering.Click += new System.EventHandler(this.btnRemoveOffering_Click);
             // 
             // frmSubjectOfferings
             // 

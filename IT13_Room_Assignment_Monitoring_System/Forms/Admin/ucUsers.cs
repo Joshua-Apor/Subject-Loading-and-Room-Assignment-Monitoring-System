@@ -204,6 +204,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                     ("Max Teaching Units", "24", (string[])null)
                 }))
             {
+                dlg.BindRoleDepartmentToggle("System Role", "Department");
+
                 dlg.SetValidator(vals =>
                 {
                     if (string.IsNullOrWhiteSpace(vals["First Name"]) ||
@@ -218,7 +220,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                     if (vals["Password (Min 8 chars)"].Length < 8)
                         return "Password must be at least 8 characters long.";
 
-                    if (!int.TryParse(vals["Max Teaching Units"], out int units) || units < 0 || units > 48)
+                    bool isFaculty = string.Equals(vals["System Role"], "Faculty", StringComparison.OrdinalIgnoreCase);
+                    if (isFaculty && (!int.TryParse(vals["Max Teaching Units"], out int units) || units < 0 || units > 48))
                         return "Max Teaching Units must be a number between 0 and 48.";
 
                     return null;
@@ -228,14 +231,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                     return;
 
                 string role = dlg.Values["System Role"];
-                string empType = dlg.Values["Employment Type"];
-                int maxUnits = int.Parse(dlg.Values["Max Teaching Units"]);
+                bool isAdmin = role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+                bool isFacultyRole = role.Equals("Faculty", StringComparison.OrdinalIgnoreCase);
 
-                if (!role.Equals("Faculty", StringComparison.OrdinalIgnoreCase))
-                {
-                    empType = "Staff";
-                    maxUnits = 0;
-                }
+                string empType = isFacultyRole ? dlg.Values["Employment Type"] : "Staff";
+                int maxUnits = isFacultyRole ? int.Parse(dlg.Values["Max Teaching Units"]) : 0;
 
                 User newUser = new User
                 {
@@ -248,12 +248,14 @@ namespace IT13_Room_Assignment_Monitoring_System
                     is_active = true
                 };
 
-                var profile = new UserProfile
-                {
-                    departmentID = ParseSelectedDepartmentId(dlg.Values["Department"]),
-                    employee_type = empType,
-                    max_unit = maxUnits
-                };
+                UserProfile profile = isAdmin
+                    ? null
+                    : new UserProfile
+                    {
+                        departmentID = ParseSelectedDepartmentId(dlg.Values["Department"]),
+                        employee_type = empType,
+                        max_unit = maxUnits
+                    };
 
                 btnAddUser.Enabled = false;
                 Cursor = Cursors.WaitCursor;
@@ -335,6 +337,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                     ("Max Teaching Units", existingProfile.max_unit.ToString(), (string[])null)
                 }))
             {
+                dlg.BindRoleDepartmentToggle("System Role", "Department");
+
                 dlg.SetValidator(vals =>
                 {
                     if (string.IsNullOrWhiteSpace(vals["First Name"]) ||
@@ -349,7 +353,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                     if (!string.IsNullOrWhiteSpace(newPass) && newPass.Length < 8)
                         return "New password must be at least 8 characters long.";
 
-                    if (!int.TryParse(vals["Max Teaching Units"], out int units) || units < 0 || units > 48)
+                    bool isFaculty = string.Equals(vals["System Role"], "Faculty", StringComparison.OrdinalIgnoreCase);
+                    if (isFaculty && (!int.TryParse(vals["Max Teaching Units"], out int units) || units < 0 || units > 48))
                         return "Max Teaching Units must be a number between 0 and 48.";
 
                     return null;
@@ -359,14 +364,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                     return;
 
                 string role = dlg.Values["System Role"];
-                string empType = dlg.Values["Employment Type"];
-                int maxUnits = int.Parse(dlg.Values["Max Teaching Units"]);
+                bool isAdmin = role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+                bool isFacultyRole = role.Equals("Faculty", StringComparison.OrdinalIgnoreCase);
 
-                if (!role.Equals("Faculty", StringComparison.OrdinalIgnoreCase))
-                {
-                    empType = "Staff";
-                    maxUnits = 0;
-                }
+                string empType = isFacultyRole ? dlg.Values["Employment Type"] : "Staff";
+                int maxUnits = isFacultyRole ? int.Parse(dlg.Values["Max Teaching Units"]) : 0;
 
                 selectedUser.Fname = dlg.Values["First Name"].Trim();
                 selectedUser.Mname = dlg.Values["Middle Name (Optional)"].Trim();
@@ -381,10 +383,13 @@ namespace IT13_Room_Assignment_Monitoring_System
 
                 if (userContext.UpdateUser(selectedUser, updatePassword))
                 {
-                    existingProfile.departmentID = ParseSelectedDepartmentId(dlg.Values["Department"], existingProfile.departmentID);
-                    existingProfile.employee_type = empType;
-                    existingProfile.max_unit = maxUnits;
-                    userContext.SaveOrUpdateUserProfile(existingProfile);
+                    if (!isAdmin)
+                    {
+                        existingProfile.departmentID = ParseSelectedDepartmentId(dlg.Values["Department"], existingProfile.departmentID);
+                        existingProfile.employee_type = empType;
+                        existingProfile.max_unit = maxUnits;
+                        userContext.SaveOrUpdateUserProfile(existingProfile);
+                    }
 
                     MessageBox.Show("User account updated successfully!");
                     LoadUsers();
@@ -476,4 +481,4 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
         }
     }
-}
+}   

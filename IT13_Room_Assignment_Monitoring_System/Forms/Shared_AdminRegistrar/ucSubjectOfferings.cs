@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System
@@ -287,6 +286,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 }
             }
         }
+
         private void btnView_Click(object sender, EventArgs e)
         {
             if (dgvOfferings.SelectedRows.Count == 0)
@@ -300,42 +300,14 @@ namespace IT13_Room_Assignment_Monitoring_System
             OfferingRowItem item = _allOfferings.FirstOrDefault(x => x.OfferID == offerID);
             if (item == null) return;
 
-            StringBuilder details = new StringBuilder();
-            details.AppendLine("Subject: " + item.SubjectCode + " - " + item.SubjectTitle);
-            details.AppendLine("Semester: " + item.SemesterDisplay);
-            details.AppendLine("Department: " + (string.IsNullOrWhiteSpace(item.Department) ? "Not specified" : item.Department));
-            details.AppendLine("Category: " + (string.IsNullOrWhiteSpace(item.Category) ? "Not specified" : item.Category));
-            details.AppendLine("Program: " + (string.IsNullOrWhiteSpace(item.Program) ? "Not specified" : item.Program));
-            details.AppendLine("Units: " + item.LectureUnit + " Lecture / " + item.LabUnit + " Laboratory");
-            details.AppendLine();
-
-            if (item.LectureUnit > 0)
-            {
-                details.AppendLine("Time: " + (string.IsNullOrWhiteSpace(item.LectureTime) ? "Not scheduled" : item.LectureTime));
-                details.AppendLine("Lecture Room: " + (string.IsNullOrWhiteSpace(item.LectureRoom) ? "Not scheduled" : item.LectureRoom));
-                details.AppendLine("Day: " + (string.IsNullOrWhiteSpace(item.LectureDays) ? "Not scheduled" : item.LectureDays));
-                details.AppendLine();
-            }
-
-            if (item.LabUnit > 0)
-            {
-                details.AppendLine("Time: " + (string.IsNullOrWhiteSpace(item.LaboratoryTime) ? "Not scheduled" : item.LaboratoryTime));
-                details.AppendLine("Laboratory Room: " + (string.IsNullOrWhiteSpace(item.LaboratoryRoom) ? "Not scheduled" : item.LaboratoryRoom));
-                details.AppendLine("Day: " + (string.IsNullOrWhiteSpace(item.LaboratoryDays) ? "Not scheduled" : item.LaboratoryDays));
-                details.AppendLine();
-            }
-
-            details.AppendLine("Faculty: " + item.Faculty);
-            if (!string.IsNullOrWhiteSpace(item.Description))
-            {
-                details.AppendLine();
-                details.AppendLine("Description:");
-                details.AppendLine(item.Description);
-            }
-
-            MessageBox.Show(this, details.ToString(), "Subject Offering Details",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ScheduleCalendarDialog.ShowForOffering(
+                FindForm(),
+                item.OfferID,
+                item.SubjectCode,
+                item.SubjectTitle,
+                item.Faculty);
         }
+
         private void btnEdit_Click(object sender, EventArgs e)
         {
             if (dgvOfferings.SelectedRows.Count == 0)
@@ -358,7 +330,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            // Load existing offering_meeting rows for this offerID
             List<MeetingEditRow> meetings = LoadOfferingMeetings(offerID);
             if (meetings.Count == 0)
             {
@@ -481,7 +452,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                     {
                         foreach (var m in meetings)
                         {
-                            // Check room/day/time conflict excluding this meetingID
                             const string conflictSql = @"
                                 SELECT COUNT(*) FROM offering_meeting
                                 WHERE roomID = @rid

@@ -1,4 +1,3 @@
-
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using System;
 using System.Collections.Generic;
@@ -22,51 +21,46 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             InitializeComponent();
 
-            AddTeachingHoursColumn();
-            AddMaximumUnitsButton();
+            dgvFacultyLoad.SelectionChanged += (s, e) => UpdateViewButtonState();
+            dgvFacultyLoad.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) OpenSelectedFacultySchedule(); };
             VisibleChanged += (s, e) => { if (Visible) LoadFacultyLoading(false); };
             LoadFacultyLoading();
         }
 
-        private void AddTeachingHoursColumn()
+        private void UpdateViewButtonState()
         {
-            if (dgvFacultyLoad.Columns.Contains("colHours"))
-                return;
-
-            DataGridViewTextBoxColumn column =
-                new DataGridViewTextBoxColumn();
-
-            column.Name = "colHours";
-            column.HeaderText = "Teaching Hours";
-            column.Width = 110;
-            column.ReadOnly = true;
-            column.SortMode = DataGridViewColumnSortMode.NotSortable;
-
-            dgvFacultyLoad.Columns.Add(column);
+            bool hasSelection = dgvFacultyLoad.SelectedRows.Count > 0 && dgvFacultyLoad.SelectedRows[0].Tag != null;
+            btnViewSchedule.Enabled = hasSelection;
+            btnViewSchedule.BackColor = hasSelection ? Theme.Primary : Color.FromArgb(229, 233, 231);
+            btnViewSchedule.ForeColor = hasSelection ? Color.White : Theme.TextSecondary;
+            btnViewSchedule.Cursor = hasSelection ? Cursors.Hand : Cursors.Default;
         }
 
-        private void AddMaximumUnitsButton()
+        private void btnViewSchedule_Click(object sender, EventArgs e)
         {
-            if (pnlToolbar.Controls.ContainsKey("btnMaxUnits")) return;
+            OpenSelectedFacultySchedule();
+        }
 
-            Button btnMaxUnits = new Button
+        private void OpenSelectedFacultySchedule()
+        {
+            if (dgvFacultyLoad.SelectedRows.Count == 0 || dgvFacultyLoad.SelectedRows[0].Tag == null)
             {
-                Name = "btnMaxUnits",
-                Text = "Set Max Units",
-                Size = new Size(125, 34),
-                Location = new Point(705, 4),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                BackColor = Color.FromArgb(22, 101, 69),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
-            };
-            btnMaxUnits.FlatAppearance.BorderSize = 0;
-            btnMaxUnits.Click += btnMaxUnits_Click;
+                MessageBox.Show(this, "Select a faculty member from the list first.",
+                    "Select Faculty", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
-            pnlToolbar.Controls.Add(btnMaxUnits);
-            btnMaxUnits.BringToFront();
+            DataGridViewRow row = dgvFacultyLoad.SelectedRows[0];
+            int userProfileID = Convert.ToInt32(row.Tag);
+            string facultyName = Convert.ToString(row.Cells["colFaculty"].Value);
+            string departmentName = Convert.ToString(row.Cells["colDept"].Value);
+
+            ScheduleCalendarDialog.ShowForFaculty(
+                FindForm(),
+                userProfileID,
+                facultyName,
+                departmentName,
+                _currentSemID);
         }
 
         private void LoadFacultyLoading(bool showMissingSemesterNotice = true)
@@ -78,6 +72,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             {
                 _currentSemID = 0;
                 dgvFacultyLoad.Rows.Clear();
+                UpdateViewButtonState();
 
                 lblInfo.Text = "No available academic semester";
 
@@ -125,7 +120,10 @@ namespace IT13_Room_Assignment_Monitoring_System
                 dgvFacultyLoad.Rows[rowIndex].Tag =
                     record.UserProfileID;
             }
+
+            UpdateViewButtonState();
         }
+
         private void btnAssignSubject_Click(object sender, EventArgs e)
         {
             if (_currentSemID <= 0)
