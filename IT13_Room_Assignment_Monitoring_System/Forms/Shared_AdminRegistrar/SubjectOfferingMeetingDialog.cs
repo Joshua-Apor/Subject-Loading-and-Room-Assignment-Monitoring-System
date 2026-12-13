@@ -302,6 +302,18 @@ namespace IT13_Room_Assignment_Monitoring_System
             public SubjectOption(Subject subject) { Subject = subject; }
             public override string ToString() { return Subject.Title + "  ·  " + Subject.DepartmentName + "  ·  " + Subject.LectureUnit + " Lec / " + Subject.LabUnit + " Lab"; }
         }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            // 
+            // SubjectOfferingMeetingDialog
+            // 
+            this.ClientSize = new System.Drawing.Size(278, 244);
+            this.Name = "SubjectOfferingMeetingDialog";
+            this.ResumeLayout(false);
+
+        }
     }
 
     internal sealed class MeetingDaysPickerDialog : Form

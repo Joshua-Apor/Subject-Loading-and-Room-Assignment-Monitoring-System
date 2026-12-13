@@ -1,4 +1,5 @@
-﻿using IT13_Room_Assignment_Monitoring_System.Models;
+﻿
+using IT13_Room_Assignment_Monitoring_System.Models;
 using IT13_Room_Assignment_Monitoring_System.Models.User;
 using IT13_Room_Assignment_Monitoring_System.Models.Users;
 using System;
@@ -41,19 +42,22 @@ namespace IT13_Room_Assignment_Monitoring_System
         }
 
         public static bool IsAdmin() =>
-            CurrentUser != null && CurrentUser.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+            CurrentUser != null &&
+            CurrentUser.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
 
         public static bool IsRegistrar() =>
-            CurrentUser != null && CurrentUser.Role.Equals("Registrar", StringComparison.OrdinalIgnoreCase);
+            CurrentUser != null &&
+            CurrentUser.Role.Equals("Registrar", StringComparison.OrdinalIgnoreCase);
 
         public static bool IsFaculty() =>
-            CurrentUser != null && CurrentUser.Role.Equals("Faculty", StringComparison.OrdinalIgnoreCase);
+            CurrentUser != null &&
+            CurrentUser.Role.Equals("Faculty", StringComparison.OrdinalIgnoreCase);
 
-
-        // Role based login based on user role
+        // Role-based access control
         public static bool CanAccess(NavTarget target)
         {
-            if (!IsLoggedIn) return false;
+            if (!IsLoggedIn)
+                return false;
 
             switch (target)
             {
@@ -64,6 +68,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                     return true;
 
                 case NavTarget.Subjects:
+                    return IsAdmin();
+
                 case NavTarget.SubjectOfferings:
                 case NavTarget.FacultyLoading:
                 case NavTarget.Reports:

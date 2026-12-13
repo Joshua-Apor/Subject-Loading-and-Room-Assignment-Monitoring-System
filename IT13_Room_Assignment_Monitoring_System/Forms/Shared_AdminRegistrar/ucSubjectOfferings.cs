@@ -1,3 +1,4 @@
+
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 using IT13_Room_Assignment_Monitoring_System.Models.Facilities;
@@ -317,57 +318,81 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            int offerID = Convert.ToInt32(dgvOfferings.SelectedRows[0].Cells["offerID"].Value);
-            OfferingRowItem currentItem = _allOfferings.FirstOrDefault(x => x.OfferID == offerID);
+            int offerID = Convert.ToInt32(
+                dgvOfferings.SelectedRows[0].Cells["offerID"].Value);
+
+            OfferingRowItem currentItem =
+                _allOfferings.FirstOrDefault(x => x.OfferID == offerID);
+
             if (currentItem == null)
                 return;
 
-            List<Room> rooms = facilityContext.GetRooms().Where(r => r.is_available).ToList();
-            if (rooms.Count == 0)
-            {
-                MessageBox.Show("No operational rooms are available for editing.", "No Rooms Available",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
             List<MeetingEditRow> meetings = LoadOfferingMeetings(offerID);
+
             if (meetings.Count == 0)
             {
-                MessageBox.Show("No meeting schedule rows were found for this offering.", "Edit Offering",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("No meeting schedule rows were found for this offering.",
+                    "Edit Offering", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string[] roomOptions = rooms.Select(r => $"{r.roomID} - {r.room_number} ({r.room_type})").ToArray();
-            string[] dayOptions = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+            string[] dayOptions =
+            {
+                "Monday", "Tuesday", "Wednesday",
+                "Thursday", "Friday", "Saturday"
+            };
 
             var fields = new List<(string Label, string DefaultValue, string[] Options)>();
+
             for (int i = 0; i < meetings.Count; i++)
             {
                 MeetingEditRow m = meetings[i];
-                string prefix = meetings.Count > 1 ? $"{m.ComponentType} " : string.Empty;
-                string defaultRoom = roomOptions.FirstOrDefault(r => r.StartsWith(m.RoomID + " - ")) ?? roomOptions[0];
+
+                string prefix = meetings.Count > 1
+                    ? $"{m.ComponentType} "
+                    : string.Empty;
 
                 fields.Add(($"{prefix}Day", m.DayOfWeek, dayOptions));
-                fields.Add(($"{prefix}Start Time (HH:mm)", m.StartTime.ToString(@"hh\:mm"), null));
-                fields.Add(($"{prefix}End Time (HH:mm)", m.EndTime.ToString(@"hh\:mm"), null));
-                fields.Add(($"{prefix}Room", defaultRoom, roomOptions));
+
+                fields.Add((
+                    $"{prefix}Start Time (HH:mm)",
+                    m.StartTime.ToString(@"hh\:mm"),
+                    null));
+
+                fields.Add((
+                    $"{prefix}End Time (HH:mm)",
+                    m.EndTime.ToString(@"hh\:mm"),
+                    null));
             }
 
-            using (var dlg = new SampleEntryDialog($"Edit Offering ({currentItem.SubjectCode} - {currentItem.SubjectTitle})", fields.ToArray()))
+            using (var dlg = new SampleEntryDialog(
+                $"Edit Offering ({currentItem.SubjectCode} - {currentItem.SubjectTitle})",
+                fields.ToArray()))
             {
                 dlg.SetValidator(vals =>
                 {
                     for (int i = 0; i < meetings.Count; i++)
                     {
-                        string prefix = meetings.Count > 1 ? $"{meetings[i].ComponentType} " : string.Empty;
-                        if (!TimeSpan.TryParse(vals[$"{prefix}Start Time (HH:mm)"], out TimeSpan start) ||
-                            !TimeSpan.TryParse(vals[$"{prefix}End Time (HH:mm)"], out TimeSpan end))
+                        string prefix = meetings.Count > 1
+                            ? $"{meetings[i].ComponentType} "
+                            : string.Empty;
+
+                        if (!TimeSpan.TryParse(
+                                vals[$"{prefix}Start Time (HH:mm)"],
+                                out TimeSpan start) ||
+                            !TimeSpan.TryParse(
+                                vals[$"{prefix}End Time (HH:mm)"],
+                                out TimeSpan end))
+                        {
                             return $"Invalid time format for {prefix}meeting. Use HH:mm (e.g., 08:00).";
+                        }
 
                         if (end <= start)
+                        {
                             return $"{prefix}End Time must be later than Start Time.";
+                        }
                     }
+
                     return null;
                 });
 
@@ -376,22 +401,28 @@ namespace IT13_Room_Assignment_Monitoring_System
 
                 for (int i = 0; i < meetings.Count; i++)
                 {
-                    string prefix = meetings.Count > 1 ? $"{meetings[i].ComponentType} " : string.Empty;
-                    meetings[i].DayOfWeek = dlg.Values[$"{prefix}Day"];
-                    meetings[i].StartTime = TimeSpan.Parse(dlg.Values[$"{prefix}Start Time (HH:mm)"]);
-                    meetings[i].EndTime = TimeSpan.Parse(dlg.Values[$"{prefix}End Time (HH:mm)"]);
+                    string prefix = meetings.Count > 1
+                        ? $"{meetings[i].ComponentType} "
+                        : string.Empty;
 
-                    string selectedRoom = dlg.Values[$"{prefix}Room"];
-                    int dashIdx = selectedRoom.IndexOf(" - ", StringComparison.Ordinal);
-                    if (dashIdx > 0 && int.TryParse(selectedRoom.Substring(0, dashIdx), out int parsedRoomId))
-                        meetings[i].RoomID = parsedRoomId;
+                    meetings[i].DayOfWeek = dlg.Values[$"{prefix}Day"];
+
+                    meetings[i].StartTime =
+                        TimeSpan.Parse(dlg.Values[$"{prefix}Start Time (HH:mm)"]);
+
+                    meetings[i].EndTime =
+                        TimeSpan.Parse(dlg.Values[$"{prefix}End Time (HH:mm)"]);
                 }
 
                 if (SaveOfferingMeetings(meetings))
                 {
                     LoadOfferings();
-                    MessageBox.Show("Subject offering schedule updated successfully.", "Subject Offerings",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    MessageBox.Show(
+                        "Subject offering schedule updated successfully. The assigned rooms were preserved.",
+                        "Subject Offerings",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
                 }
             }
         }
@@ -409,9 +440,11 @@ namespace IT13_Room_Assignment_Monitoring_System
         private static List<MeetingEditRow> LoadOfferingMeetings(int offerID)
         {
             var list = new List<MeetingEditRow>();
+
             using (var conn = new MySqlConnection(MySQLConnection.GetConnectionString()))
             {
                 conn.Open();
+
                 const string sql = @"
                     SELECT meetingID, component_type, day_of_week, start_time, end_time, roomID
                     FROM offering_meeting
@@ -421,6 +454,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@oid", offerID);
+
                     using (var r = cmd.ExecuteReader())
                     {
                         while (r.Read())
@@ -438,6 +472,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     }
                 }
             }
+
             return list;
         }
 
@@ -448,12 +483,14 @@ namespace IT13_Room_Assignment_Monitoring_System
                 using (var conn = new MySqlConnection(MySQLConnection.GetConnectionString()))
                 {
                     conn.Open();
+
                     using (var tx = conn.BeginTransaction())
                     {
                         foreach (var m in meetings)
                         {
                             const string conflictSql = @"
-                                SELECT COUNT(*) FROM offering_meeting
+                                SELECT COUNT(*)
+                                FROM offering_meeting
                                 WHERE roomID = @rid
                                   AND day_of_week = @day
                                   AND meetingID <> @mid
@@ -471,9 +508,13 @@ namespace IT13_Room_Assignment_Monitoring_System
                                 if (Convert.ToInt32(chk.ExecuteScalar()) > 0)
                                 {
                                     tx.Rollback();
+
                                     MessageBox.Show(
-                                        $"Room conflict detected for {m.ComponentType} on {m.DayOfWeek} ({m.StartTime:hh\\:mm} - {m.EndTime:hh\\:mm}).",
-                                        "Schedule Conflict", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                        $"Room conflict detected for {m.ComponentType} on {m.DayOfWeek} ({m.StartTime:hh\\:mm} - {m.EndTime:hh\\:mm}). Choose another day or time.",
+                                        "Schedule Conflict",
+                                        MessageBoxButtons.OK,
+                                        MessageBoxIcon.Warning);
+
                                     return false;
                                 }
                             }
@@ -482,8 +523,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                                 UPDATE offering_meeting
                                 SET day_of_week = @day,
                                     start_time = @start,
-                                    end_time = @end,
-                                    roomID = @rid
+                                    end_time = @end
                                 WHERE meetingID = @mid;";
 
                             using (var upd = new MySqlCommand(updateSql, conn, tx))
@@ -491,8 +531,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                                 upd.Parameters.AddWithValue("@day", m.DayOfWeek);
                                 upd.Parameters.AddWithValue("@start", m.StartTime);
                                 upd.Parameters.AddWithValue("@end", m.EndTime);
-                                upd.Parameters.AddWithValue("@rid", m.RoomID);
                                 upd.Parameters.AddWithValue("@mid", m.MeetingID);
+
                                 upd.ExecuteNonQuery();
                             }
                         }
@@ -504,8 +544,12 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Failed to update offering schedule:\n" + ex.Message,
-                    "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "Failed to update offering schedule:\n" + ex.Message,
+                    "Database Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+
                 return false;
             }
         }
