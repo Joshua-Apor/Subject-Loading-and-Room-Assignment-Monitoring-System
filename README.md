@@ -21,49 +21,11 @@
 4. **Seed the `department` table** (required so user registration does not trigger a foreign key constraint error on `fk_userprofile_dept`):
 
 ## TO DO:
-
-### Validation and Error Handling:
-- Validate required input fields.
-- Validate numeric fields.
-- Validate time slot selections.
-- Prevent invalid schedule assignments.
-- Implement database exception handling.
-- Implement confirmation dialogs for deleting records.
-- Display appropriate success and error messages.
-- Prevent application crashes caused by invalid input.
-- Test all CRUD operations.
-
-### Optional Tasks:
-
-#### User Management Module
-- **Faculty Account**
-  - View personal schedule.
-  - View room assignments.
-  - Request schedule changes.
-- **Registrar Account**
-  - Manage subject loading.
-  - Assign rooms.
-  - Generate reports.
-
-#### Faculty Loading Module
-- Handle overload assignments with approval workflow.
-
-#### Schedule Management Module
-- Schedule templates.
-
-#### Reporting Module
-- Faculty loading reports (per faculty, per department).
-- Room utilization reports.
-- Master schedule (per program, per year level).
-- Conflict reports.
-- Export to PDF/Excel.
-
 ---
 
 ## IN PROGRESS:
 
-[Joshua-Apor]
-- Cleanup of commits, hardcoded and repetitive codes 
+- Improvements
 
 ---
 
@@ -213,3 +175,6 @@
 - Added current sem decision
 - Error validation for duplicate sem [Joshua-Apor]
 
+### Updated Faculty Functions:
+- Added View Schedule for faculty member
+- Added Acceptance and Rejection for subject offered
