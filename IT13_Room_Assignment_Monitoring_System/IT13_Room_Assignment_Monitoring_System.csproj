@@ -219,6 +219,9 @@
       <DependentUpon>ucUsers.cs</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="Forms\Shared_AdminRegistrar\SubjectOfferingMeetingDialog.resx">
+      <DependentUpon>SubjectOfferingMeetingDialog.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\Shared_All\ucAccountProfile.resx">
       <DependentUpon>ucAccountProfile.cs</DependentUpon>
     </EmbeddedResource>
