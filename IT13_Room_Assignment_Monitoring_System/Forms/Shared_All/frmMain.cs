@@ -16,7 +16,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly Label _historicalSemesterMessage;
         private NavTarget _currentTarget = NavTarget.Dashboard;
 
-        // Sidebar order. Visible buttons are stacked in this order.
         private static readonly NavTarget[] NavOrder =
         {
             NavTarget.Dashboard,
@@ -44,6 +43,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 Padding = new Padding(10, 6, 10, 6),
                 Visible = false
             };
+
             pnlTopBar.Controls.Add(_historicalSemesterMessage);
 
             picLogo.Image = Properties.Resources.Classify_Logo;
@@ -61,11 +61,16 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
 
             _role = SessionManager.CurrentUser.Role;
-            _username = SessionManager.CurrentUser.Email;
-            SessionManager.AcademicSemesterChanged += AcademicSemesterChanged;
-            FormClosed += (s, e) => SessionManager.AcademicSemesterChanged -= AcademicSemesterChanged;
 
-            lblUserInfo.Text = _username + "\nRole: " + _role;
+            _username = GetCurrentUserFullName();
+
+            SessionManager.AcademicSemesterChanged += AcademicSemesterChanged;
+
+            FormClosed += (s, e) =>
+                SessionManager.AcademicSemesterChanged -= AcademicSemesterChanged;
+
+            UpdateSidebarUserInfo();
+
             lnkProfile.Visible = true;
             lnkProfile.BringToFront();
 
@@ -74,33 +79,67 @@ namespace IT13_Room_Assignment_Monitoring_System
             NavigateTo(NavTarget.Dashboard);
         }
 
-        public frmMain(string role, string username) : this()
+        private string GetCurrentUserFullName()
         {
+            if (SessionManager.CurrentUser == null)
+                return string.Empty;
+
+            string firstName = SessionManager.CurrentUser.Fname ?? "";
+            string lastName = SessionManager.CurrentUser.Lname ?? "";
+
+            return (firstName + " " + lastName).Trim();
         }
 
-        // ---------------------------------------------------------------
-        //  Role-based sidebar
-        // ---------------------------------------------------------------
+        private void UpdateSidebarUserInfo()
+        {
+            if (SessionManager.CurrentUser == null)
+                return;
+
+            string fullName = GetCurrentUserFullName();
+            string role = SessionManager.CurrentUser.Role ?? "";
+
+            lblUserInfo.Text = fullName + "\n" + role;
+        }
 
         private Button GetNavButton(NavTarget target)
         {
             switch (target)
             {
-                case NavTarget.Dashboard: return btnNavDashboard;
-                case NavTarget.FacultySchedule: return btnNavRooms;
-                case NavTarget.Subjects: return btnNavSubjects;
-                case NavTarget.SubjectOfferings: return btnNavSubjectOfferings;
-                case NavTarget.FacultyLoading: return btnNavFaculty;
-                case NavTarget.Rooms: return btnNavRooms;
-                case NavTarget.Schedules: return btnNavSchedules;
-                case NavTarget.Reports: return btnNavReports;
-                case NavTarget.SemHistory: return btnNavSemesterHistory;
-                case NavTarget.Users: return btnNavUsers;
-                default: return null;
+                case NavTarget.Dashboard:
+                    return btnNavDashboard;
+
+                case NavTarget.FacultySchedule:
+                    return btnNavRooms;
+
+                case NavTarget.Subjects:
+                    return btnNavSubjects;
+
+                case NavTarget.SubjectOfferings:
+                    return btnNavSubjectOfferings;
+
+                case NavTarget.FacultyLoading:
+                    return btnNavFaculty;
+
+                case NavTarget.Rooms:
+                    return btnNavRooms;
+
+                case NavTarget.Schedules:
+                    return btnNavSchedules;
+
+                case NavTarget.Reports:
+                    return btnNavReports;
+
+                case NavTarget.SemHistory:
+                    return btnNavSemesterHistory;
+
+                case NavTarget.Users:
+                    return btnNavUsers;
+
+                default:
+                    return null;
             }
         }
 
-        // Shows only the modules the current role may open and closes the gaps.
         private void ApplyRoleNavigation()
         {
             int y = btnNavDashboard.Top;
@@ -109,13 +148,12 @@ namespace IT13_Room_Assignment_Monitoring_System
             foreach (NavTarget target in NavOrder)
             {
                 Button button = GetNavButton(target);
+
                 if (button == null)
                     continue;
 
                 bool allowed = SessionManager.CanAccess(target);
 
-                // Faculty don't get Room Availability; that slot becomes "View Schedule",
-                // which opens their teaching schedule calendar.
                 if (target == NavTarget.Rooms && SessionManager.IsFaculty())
                 {
                     button.Text = "  View Schedule";
@@ -132,10 +170,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
         }
 
-        // ---------------------------------------------------------------
-        //  Navigation
-        // ---------------------------------------------------------------
-
         public void NavigateTo(NavTarget target)
         {
             if (!SessionManager.IsLoggedIn)
@@ -144,7 +178,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             if (!SessionManager.CanAccess(target))
             {
                 MessageBox.Show(
-                    "Your account role (" + _role + ") does not have access to this module.",
+                    "Your account role (" + _role +
+                    ") does not have access to this module.",
                     "Access Denied",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -217,17 +252,23 @@ namespace IT13_Room_Assignment_Monitoring_System
                 case NavTarget.Profile:
                     title = "Account Profile";
                     subtitle = "View and manage your academic profile and credentials";
+
                     ucAccountProfile profileView = new ucAccountProfile();
+
                     profileView.ProfileUpdated += (s, args) =>
                     {
                         if (SessionManager.CurrentUser != null)
-                            lblUserInfo.Text = SessionManager.CurrentUser.Email + "\nRole: " + SessionManager.CurrentUser.Role;
+                        {
+                            UpdateSidebarUserInfo();
+                        }
                     };
+
                     view = profileView;
                     break;
 
                 default:
                     title = "Dashboard";
+
                     subtitle = SessionManager.IsFaculty()
                         ? "Your teaching load, classes today, and notifications"
                         : "Live overview of active classes, room occupancy, and faculty load";
@@ -241,11 +282,16 @@ namespace IT13_Room_Assignment_Monitoring_System
             ShowView(GetNavButton(target), title, subtitle, view);
         }
 
-        private void ShowView(Button activeBtn, string title, string subtitle, UserControl view)
+        private void ShowView(
+            Button activeBtn,
+            string title,
+            string subtitle,
+            UserControl view)
         {
             foreach (NavTarget target in NavOrder)
             {
                 Button button = GetNavButton(target);
+
                 if (button != null)
                 {
                     button.BackColor = Theme.PrimaryDark;
@@ -264,9 +310,11 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             UpdateTermBadge();
 
-            // Dispose the previous view so its timers stop running in the background.
-            List<Control> previous = pnlContentHost.Controls.Cast<Control>().ToList();
+            List<Control> previous =
+                pnlContentHost.Controls.Cast<Control>().ToList();
+
             pnlContentHost.Controls.Clear();
+
             foreach (Control control in previous)
                 control.Dispose();
 
@@ -278,33 +326,64 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void UpdateTermBadge()
         {
             string label = _dashboardContext.GetActiveSemesterLabel();
+
             if (string.IsNullOrEmpty(label))
                 label = "No active academic semester";
 
-            // The badge is auto-sized and right-anchored; keep its right edge in place.
-            int rightGap = lblTermBadge.Parent.ClientSize.Width - lblTermBadge.Right;
+            int rightGap =
+                lblTermBadge.Parent.ClientSize.Width - lblTermBadge.Right;
+
             lblTermBadge.Text = label;
-            lblTermBadge.Left = lblTermBadge.Parent.ClientSize.Width - lblTermBadge.Width - rightGap;
-            _historicalSemesterMessage.Visible = SessionManager.IsViewingHistoricalSemester;
-            _historicalSemesterMessage.Left = lblTermBadge.Left - _historicalSemesterMessage.Width - 12;
+
+            lblTermBadge.Left =
+                lblTermBadge.Parent.ClientSize.Width -
+                lblTermBadge.Width - rightGap;
+
+            _historicalSemesterMessage.Visible =
+                SessionManager.IsViewingHistoricalSemester;
+
+            _historicalSemesterMessage.Left =
+                lblTermBadge.Left -
+                _historicalSemesterMessage.Width - 12;
+
             _historicalSemesterMessage.Top = lblTermBadge.Top;
         }
 
         private void AcademicSemesterChanged(object sender, EventArgs e)
         {
-            if (IsDisposed || !IsHandleCreated) return;
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
             BeginInvoke(new Action(() =>
             {
-                if (IsDisposed) return;
+                if (IsDisposed)
+                    return;
+
                 UpdateTermBadge();
                 NavigateTo(_currentTarget);
             }));
         }
 
-        private void btnNavDashboard_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Dashboard); }
-        private void btnNavSubjects_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Subjects); }
-        private void btnNavSubjectOfferings_Click(object sender, EventArgs e) { NavigateTo(NavTarget.SubjectOfferings); }
-        private void btnNavFaculty_Click(object sender, EventArgs e) { NavigateTo(NavTarget.FacultyLoading); }
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            NavigateTo(NavTarget.Dashboard);
+        }
+
+        private void btnNavSubjects_Click(object sender, EventArgs e)
+        {
+            NavigateTo(NavTarget.Subjects);
+        }
+
+        private void btnNavSubjectOfferings_Click(object sender, EventArgs e)
+        {
+            NavigateTo(NavTarget.SubjectOfferings);
+        }
+
+        private void btnNavFaculty_Click(object sender, EventArgs e)
+        {
+            NavigateTo(NavTarget.FacultyLoading);
+        }
+
         private void btnNavRooms_Click(object sender, EventArgs e)
         {
             if (SessionManager.IsFaculty())
@@ -312,20 +391,45 @@ namespace IT13_Room_Assignment_Monitoring_System
             else
                 NavigateTo(NavTarget.Rooms);
         }
-        private void btnNavSchedules_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Schedules); }
-        private void btnNavSemesterHistory_Click(object sender, EventArgs e) { NavigateTo(NavTarget.SemHistory); }
-        private void btnNavReports_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Reports); }
-        private void btnNavUsers_Click(object sender, EventArgs e) { NavigateTo(NavTarget.Users); }
 
-        private void lnkProfile_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void btnNavSchedules_Click(object sender, EventArgs e)
+        {
+            NavigateTo(NavTarget.Schedules);
+        }
+
+        private void btnNavSemesterHistory_Click(object sender, EventArgs e)
+        {
+            NavigateTo(NavTarget.SemHistory);
+        }
+
+        private void btnNavReports_Click(object sender, EventArgs e)
+        {
+            NavigateTo(NavTarget.Reports);
+        }
+
+        private void btnNavUsers_Click(object sender, EventArgs e)
+        {
+            NavigateTo(NavTarget.Users);
+        }
+
+        private void lnkProfile_LinkClicked(
+            object sender,
+            LinkLabelLinkClickedEventArgs e)
         {
             NavigateTo(NavTarget.Profile);
         }
 
-        private void lnkSignOut_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void lnkSignOut_LinkClicked(
+            object sender,
+            LinkLabelLinkClickedEventArgs e)
         {
             SessionManager.Logout();
             Application.Restart();
+        }
+
+        private void lblUserInfo_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

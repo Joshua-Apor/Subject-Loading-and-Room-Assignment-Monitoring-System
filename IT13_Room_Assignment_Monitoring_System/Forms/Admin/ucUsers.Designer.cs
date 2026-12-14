@@ -111,6 +111,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.dgvUsers.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvUsers.Size = new System.Drawing.Size(860, 453);
             this.dgvUsers.TabIndex = 0;
+            this.dgvUsers.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvUsers_CellContentClick);
             // 
             // dataGridViewTextBoxColumn1
             // 
@@ -128,7 +129,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             // 
             // dataGridViewTextBoxColumn3
             // 
-            this.dataGridViewTextBoxColumn3.HeaderText = "Username";
+            this.dataGridViewTextBoxColumn3.HeaderText = "Email";
             this.dataGridViewTextBoxColumn3.MinimumWidth = 8;
             this.dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
             this.dataGridViewTextBoxColumn3.ReadOnly = true;
@@ -169,7 +170,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             "Inactive"});
             this.cmbStatusFilter.Location = new System.Drawing.Point(530, 10);
             this.cmbStatusFilter.Name = "cmbStatusFilter";
-            this.cmbStatusFilter.Size = new System.Drawing.Size(150, 29);
+            this.cmbStatusFilter.Size = new System.Drawing.Size(150, 33);
             this.cmbStatusFilter.TabIndex = 0;
             this.cmbStatusFilter.SelectedIndexChanged += new System.EventHandler(this.cmbStatusFilter_SelectedIndexChanged);
             // 
@@ -184,7 +185,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             "Faculty"});
             this.cmbRoleFilter.Location = new System.Drawing.Point(365, 10);
             this.cmbRoleFilter.Name = "cmbRoleFilter";
-            this.cmbRoleFilter.Size = new System.Drawing.Size(150, 29);
+            this.cmbRoleFilter.Size = new System.Drawing.Size(150, 33);
             this.cmbRoleFilter.TabIndex = 1;
             this.cmbRoleFilter.SelectedIndexChanged += new System.EventHandler(this.cmbRoleFilter_SelectedIndexChanged);
             // 
@@ -193,7 +194,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.txtSearch.Location = new System.Drawing.Point(0, 10);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(350, 29);
+            this.txtSearch.Size = new System.Drawing.Size(350, 33);
             this.txtSearch.TabIndex = 2;
             this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
             // 
