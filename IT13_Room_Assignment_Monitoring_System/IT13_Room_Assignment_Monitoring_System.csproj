@@ -234,6 +234,9 @@
     <EmbeddedResource Include="Forms\Shared_All\ucAccountProfile.resx">
       <DependentUpon>ucAccountProfile.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Shared_All\ucFacultySchedule.resx">
+      <DependentUpon>ucFacultySchedule.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\Shared_All\ucSemHistory.resx">
       <DependentUpon>ucSemHistory.cs</DependentUpon>
     </EmbeddedResource>

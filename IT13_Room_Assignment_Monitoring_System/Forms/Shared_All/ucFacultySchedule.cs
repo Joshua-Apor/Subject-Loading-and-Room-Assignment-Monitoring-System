@@ -1,9 +1,12 @@
+
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Printing;
+using System.IO;
 using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
@@ -27,9 +30,13 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
         private readonly Label _heading;
         private readonly DataGridView _grid;
         private readonly FacultyLoadingContext _facultyContext = new FacultyLoadingContext();
+
         private Button _pendingButton;
+        private Button _exportButton;
+
         private int _facultyProfileID;
         private int _semesterID;
+        private int _printRowIndex;
 
         public ucFacultySchedule()
         {
@@ -40,7 +47,7 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
             {
                 Dock = DockStyle.Top,
                 Height = 76,
-                Padding = new Padding(20, 12, 230, 8),
+                Padding = new Padding(20, 12, 370, 8),
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 ForeColor = Theme.TextPrimary,
                 BackColor = Color.White
@@ -80,14 +87,51 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
 
             _grid.Columns.Add("time", "Time");
             _grid.Columns[0].FillWeight = 65;
-            foreach (string day in new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" })
+
+            foreach (string day in new[]
+            {
+                "Monday", "Tuesday", "Wednesday",
+                "Thursday", "Friday", "Saturday"
+            })
+            {
                 _grid.Columns.Add(day, day);
+            }
 
             Controls.Add(_grid);
             Controls.Add(_heading);
+
+            CreateExportButton();
+
             if (SessionManager.IsFaculty())
                 CreatePendingButton();
+
+            SizeChanged += (s, e) => PositionHeaderButtons();
+
+            PositionHeaderButtons();
             LoadSchedule();
+        }
+
+        private void CreateExportButton()
+        {
+            _exportButton = new Button
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                BackColor = Theme.PrimaryDark,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                Name = "btnExportPDF",
+                Text = "Export PDF",
+                Size = new Size(140, 36),
+                Location = new Point(20, 20)
+            };
+
+            _exportButton.FlatAppearance.BorderSize = 0;
+            _exportButton.Click += (s, e) => ExportSchedulePDF();
+
+            Controls.Add(_exportButton);
+            _exportButton.BringToFront();
         }
 
         private void CreatePendingButton()
@@ -103,30 +147,71 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                 Name = "btnPendingSchedules",
                 Text = "Pending Schedules",
                 Size = new Size(200, 36),
-                Location = new Point(Math.Max(20, ClientSize.Width - 220), 20)
+                Location = new Point(20, 20)
             };
+
             _pendingButton.FlatAppearance.BorderSize = 0;
             _pendingButton.Click += (s, e) => OpenPendingSchedules();
+
             Controls.Add(_pendingButton);
             _pendingButton.BringToFront();
-            SizeChanged += (s, e) =>
+
+            PositionHeaderButtons();
+        }
+
+        private void PositionHeaderButtons()
+        {
+            if (_pendingButton != null)
             {
-                if (_pendingButton != null)
-                    _pendingButton.Left = Math.Max(20, ClientSize.Width - _pendingButton.Width - 20);
-            };
+                _pendingButton.Location = new Point(
+                    Math.Max(20, ClientSize.Width - _pendingButton.Width - 20),
+                    20);
+            }
+
+            if (_exportButton != null)
+            {
+                int rightPosition = _pendingButton != null
+                    ? _pendingButton.Left - _exportButton.Width - 10
+                    : ClientSize.Width - _exportButton.Width - 20;
+
+                _exportButton.Location = new Point(
+                    Math.Max(20, rightPosition),
+                    20);
+            }
+
+            if (_exportButton != null)
+                _exportButton.BringToFront();
+
+            if (_pendingButton != null)
+                _pendingButton.BringToFront();
         }
 
         private void RefreshPendingBadge()
         {
             if (_pendingButton == null) return;
 
-            bool canRespond = _semesterID > 0 && _facultyProfileID > 0 && !SessionManager.IsViewingHistoricalSemester;
-            int count = canRespond ? _facultyContext.GetPendingLoadCount(_facultyProfileID, _semesterID) : 0;
-            _pendingButton.Text = count > 0 ? "Pending Schedules (" + count + ")" : "Pending Schedules";
+            bool canRespond = _semesterID > 0 &&
+                              _facultyProfileID > 0 &&
+                              !SessionManager.IsViewingHistoricalSemester;
+
+            int count = canRespond
+                ? _facultyContext.GetPendingLoadCount(_facultyProfileID, _semesterID)
+                : 0;
+
+            _pendingButton.Text = count > 0
+                ? "Pending Schedules (" + count + ")"
+                : "Pending Schedules";
+
             _pendingButton.BackColor = !canRespond
                 ? Color.FromArgb(229, 233, 231)
-                : count > 0 ? Color.FromArgb(180, 83, 9) : Color.FromArgb(37, 179, 121);
-            _pendingButton.ForeColor = canRespond ? Color.White : Theme.TextSecondary;
+                : count > 0
+                    ? Color.FromArgb(180, 83, 9)
+                    : Color.FromArgb(37, 179, 121);
+
+            _pendingButton.ForeColor = canRespond
+                ? Color.White
+                : Theme.TextSecondary;
+
             _pendingButton.Enabled = canRespond;
             _pendingButton.Cursor = canRespond ? Cursors.Hand : Cursors.Default;
         }
@@ -135,14 +220,19 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
         {
             if (_facultyProfileID <= 0)
             {
-                MessageBox.Show("Pending schedules are only available for faculty accounts with an assigned profile.",
-                    "Pending Schedules", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(
+                    "Pending schedules are only available for faculty accounts with an assigned profile.",
+                    "Pending Schedules",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
                 return;
             }
 
             using (var dialog = new PendingSchedulesDialog(_facultyProfileID, _semesterID))
             {
                 dialog.ShowDialog(FindForm());
+
                 if (dialog.Changed)
                     LoadSchedule();
                 else
@@ -152,9 +242,13 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
 
         private void LoadSchedule()
         {
+            _grid.Rows.Clear();
+
             var user = SessionManager.CurrentUser;
+
             _facultyProfileID = 0;
             _semesterID = 0;
+
             if (user == null)
             {
                 _heading.Text = "Please sign in to view your teaching schedule.";
@@ -162,7 +256,9 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                 return;
             }
 
-            var profile = new UserContext().GetUserProfile(user.userID) ?? SessionManager.CurrentProfile;
+            var profile = new UserContext().GetUserProfile(user.userID)
+                          ?? SessionManager.CurrentProfile;
+
             if (profile == null)
             {
                 _heading.Text = "A faculty profile must be assigned to view your teaching schedule.";
@@ -171,47 +267,75 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
             }
 
             _facultyProfileID = profile.userProfileID;
+
             var semesters = new SubjectOfferingContext().GetAvailableSemesters();
             _semesterID = semesters.Count == 0 ? 0 : semesters[0].SemID;
 
-            var department = new AcademicContext().GetDepartments().Find(d => d.departmentID == profile.departmentID);
+            var department = new AcademicContext().GetDepartments()
+                .Find(d => d.departmentID == profile.departmentID);
+
             string departmentName = department == null
                 ? "Department #" + profile.departmentID
                 : department.department_code + " — " + department.department_name;
+
             string semester = string.IsNullOrWhiteSpace(SessionManager.SelectedSemesterLabel)
                 ? "Current academic semester"
                 : SessionManager.SelectedSemesterLabel;
-            _heading.Text = user.GetFullName() + "  ·  " + departmentName + Environment.NewLine +
+
+            _heading.Text = user.GetFullName() + "  ·  " + departmentName +
+                Environment.NewLine +
                 semester + "  ·  Monday to Saturday  ·  7:00 AM to 9:30 PM";
 
             var entries = ReadEntries(profile.userProfileID);
+
             RefreshPendingBadge();
+
             if (entries.Count == 0)
                 _heading.Text += Environment.NewLine + "No classes are scheduled for this semester.";
+
             var slots = CreateTimeSlots();
+
             foreach (TimeSlot slot in slots)
             {
                 DateTime start = DateTime.Today.Add(slot.Start);
                 DateTime end = DateTime.Today.Add(slot.End);
-                int rowIndex = _grid.Rows.Add(start.ToString("h:mm tt") + " – " + end.ToString("h:mm tt"));
-                _grid.Rows[rowIndex].DefaultCellStyle.BackColor = rowIndex % 2 == 0
-                    ? Color.White
-                    : Color.FromArgb(249, 252, 250);
+
+                int rowIndex = _grid.Rows.Add(
+                    start.ToString("h:mm tt") + " – " + end.ToString("h:mm tt"));
+
+                _grid.Rows[rowIndex].DefaultCellStyle.BackColor =
+                    rowIndex % 2 == 0
+                        ? Color.White
+                        : Color.FromArgb(249, 252, 250);
             }
 
             foreach (ScheduleEntry entry in entries)
             {
-                int dayIndex = Array.IndexOf(new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }, entry.Day);
+                int dayIndex = Array.IndexOf(
+                    new[]
+                    {
+                        "Monday", "Tuesday", "Wednesday",
+                        "Thursday", "Friday", "Saturday"
+                    },
+                    entry.Day);
+
                 if (dayIndex < 0) continue;
 
                 for (int rowIndex = 0; rowIndex < slots.Count; rowIndex++)
                 {
                     TimeSlot slot = slots[rowIndex];
+
                     if (entry.Start < slot.End && entry.End > slot.Start)
                     {
-                        DataGridViewCell cell = _grid.Rows[rowIndex].Cells[dayIndex + 1];
+                        DataGridViewCell cell =
+                            _grid.Rows[rowIndex].Cells[dayIndex + 1];
+
                         string existing = Convert.ToString(cell.Value);
-                        cell.Value = string.IsNullOrEmpty(existing) ? entry.Details : existing + "\n\n" + entry.Details;
+
+                        cell.Value = string.IsNullOrEmpty(existing)
+                            ? entry.Details
+                            : existing + "\n\n" + entry.Details;
+
                         cell.Style.BackColor = Color.FromArgb(220, 252, 231);
                         cell.Style.ForeColor = Color.FromArgb(16, 61, 44);
                     }
@@ -238,12 +362,15 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                 ORDER BY FIELD(m.day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'), m.start_time;";
 
             var entries = new List<ScheduleEntry>();
+
             using (var conn = new MySqlConnection(MySQLConnection.GetConnectionString()))
             using (var cmd = new MySqlCommand(sql, conn))
             {
                 cmd.Parameters.AddWithValue("@profileID", profileID);
                 cmd.Parameters.AddWithValue("@semID", _semesterID);
+
                 conn.Open();
+
                 using (var reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
@@ -253,7 +380,9 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                             Day = reader["day_of_week"].ToString(),
                             Start = (TimeSpan)reader["start_time"],
                             End = (TimeSpan)reader["end_time"],
-                            Details = reader["subject_name"] + " (" + reader["component_type"] + ")\nRoom " + reader["room_number"]
+                            Details = reader["subject_name"] + " (" +
+                                      reader["component_type"] + ")\nRoom " +
+                                      reader["room_number"]
                         });
                     }
                 }
@@ -262,14 +391,285 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
             return entries;
         }
 
+        private void ExportSchedulePDF()
+        {
+            if (_grid.Rows.Count == 0)
+            {
+                MessageBox.Show(
+                    "No schedule available to export.",
+                    "No Record",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            using (var sfd = new SaveFileDialog
+            {
+                Filter = "PDF Document (*.pdf)|*.pdf",
+                FileName = "Faculty_Schedule_" +
+                           DateTime.Now.ToString("yyyyMMdd") + ".pdf",
+                Title = "Export Faculty Schedule to PDF",
+                DefaultExt = "pdf",
+                AddExtension = true
+            })
+            {
+                if (sfd.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                try
+                {
+                    _printRowIndex = 0;
+
+                    using (var doc = new PrintDocument())
+                    {
+                        doc.PrintController = new StandardPrintController();
+                        doc.PrinterSettings.PrinterName = "Microsoft Print to PDF";
+                        doc.PrinterSettings.PrintToFile = true;
+                        doc.PrinterSettings.PrintFileName = sfd.FileName;
+                        doc.DefaultPageSettings.Landscape = true;
+                        doc.DefaultPageSettings.Margins = new Margins(35, 35, 35, 35);
+
+                        if (!doc.PrinterSettings.IsValid)
+                        {
+                            MessageBox.Show(
+                                "Microsoft Print to PDF is not available on this computer.",
+                                "Printer Not Available",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+
+                            return;
+                        }
+
+                        doc.PrintPage += PrintSchedulePage;
+                        doc.Print();
+                    }
+
+                    if (File.Exists(sfd.FileName))
+                    {
+                        MessageBox.Show(
+                            "Faculty schedule exported successfully.",
+                            "Success",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        MessageBox.Show(
+                            "The PDF file could not be created. Please check your printer settings.",
+                            "Export Failed",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        "Export was not successful:\n" + ex.Message,
+                        "Export Failed",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void PrintSchedulePage(object sender, PrintPageEventArgs e)
+        {
+            int left = e.MarginBounds.Left;
+            int top = e.MarginBounds.Top;
+            int width = e.MarginBounds.Width;
+            int y = top;
+
+            using (var titleFont = new Font("Segoe UI", 14F, FontStyle.Bold))
+            using (var subFont = new Font("Segoe UI", 8.5F))
+            using (var headerFont = new Font("Segoe UI", 8F, FontStyle.Bold))
+            using (var cellFont = new Font("Segoe UI", 7F))
+            using (var headerBrush = new SolidBrush(Theme.PrimaryDark))
+            using (var centerFormat = new StringFormat())
+            {
+                centerFormat.Alignment = StringAlignment.Center;
+                centerFormat.LineAlignment = StringAlignment.Center;
+                centerFormat.Trimming = StringTrimming.EllipsisWord;
+
+                e.Graphics.DrawString(
+                    "FACULTY TEACHING SCHEDULE",
+                    titleFont,
+                    Brushes.Black,
+                    left,
+                    y);
+
+                y += 28;
+
+                e.Graphics.DrawString(
+                    _heading.Text.Replace(Environment.NewLine, " | "),
+                    subFont,
+                    Brushes.DimGray,
+                    new RectangleF(left, y, width, 42));
+
+                y += 48;
+
+                int colCount = _grid.Columns.Count;
+                int totalWeight = 0;
+
+                foreach (DataGridViewColumn column in _grid.Columns)
+                    totalWeight += (int)column.FillWeight;
+
+                int[] columnWidths = new int[colCount];
+                int usedWidth = 0;
+
+                for (int c = 0; c < colCount; c++)
+                {
+                    columnWidths[c] = c == colCount - 1
+                        ? width - usedWidth
+                        : (int)(width * _grid.Columns[c].FillWeight / totalWeight);
+
+                    usedWidth += columnWidths[c];
+                }
+
+                int rowHeight = 44;
+                int headerHeight = 30;
+
+                e.Graphics.FillRectangle(
+                    headerBrush,
+                    left,
+                    y,
+                    width,
+                    headerHeight);
+
+                int columnX = left;
+
+                for (int c = 0; c < colCount; c++)
+                {
+                    RectangleF headerRect = new RectangleF(
+                        columnX + 3,
+                        y + 3,
+                        columnWidths[c] - 6,
+                        headerHeight - 6);
+
+                    e.Graphics.DrawString(
+                        _grid.Columns[c].HeaderText,
+                        headerFont,
+                        Brushes.White,
+                        headerRect,
+                        centerFormat);
+
+                    columnX += columnWidths[c];
+                }
+
+                y += headerHeight;
+
+                while (_printRowIndex < _grid.Rows.Count)
+                {
+                    if (y + rowHeight > e.MarginBounds.Bottom)
+                    {
+                        e.HasMorePages = true;
+                        return;
+                    }
+
+                    DataGridViewRow row = _grid.Rows[_printRowIndex];
+
+                    columnX = left;
+
+                    for (int c = 0; c < colCount; c++)
+                    {
+                        DataGridViewCell cell = row.Cells[c];
+
+                        Color backgroundColor =
+                            cell.Style.BackColor.IsEmpty
+                                ? row.DefaultCellStyle.BackColor
+                                : cell.Style.BackColor;
+
+                        using (var cellBrush = new SolidBrush(
+                            backgroundColor.IsEmpty ? Color.White : backgroundColor))
+                        {
+                            e.Graphics.FillRectangle(
+                                cellBrush,
+                                columnX,
+                                y,
+                                columnWidths[c],
+                                rowHeight);
+                        }
+
+                        string value = Convert.ToString(cell.Value);
+
+                        Color textColor = cell.Style.ForeColor.IsEmpty
+                            ? Color.Black
+                            : cell.Style.ForeColor;
+
+                        using (var textBrush = new SolidBrush(textColor))
+                        {
+                            RectangleF cellRect = new RectangleF(
+                                columnX + 3,
+                                y + 3,
+                                columnWidths[c] - 6,
+                                rowHeight - 6);
+
+                            e.Graphics.DrawString(
+                                value,
+                                cellFont,
+                                textBrush,
+                                cellRect,
+                                centerFormat);
+                        }
+
+                        e.Graphics.DrawRectangle(
+                            Pens.LightGray,
+                            columnX,
+                            y,
+                            columnWidths[c],
+                            rowHeight);
+
+                        columnX += columnWidths[c];
+                    }
+
+                    y += rowHeight;
+                    _printRowIndex++;
+                }
+
+                e.HasMorePages = false;
+            }
+        }
+
         private static List<TimeSlot> CreateTimeSlots()
         {
             var slots = new List<TimeSlot>();
-            for (TimeSpan start = TimeSpan.FromHours(7); start < TimeSpan.FromHours(12); start += TimeSpan.FromMinutes(30))
-                slots.Add(new TimeSlot { Start = start, End = start.Add(TimeSpan.FromMinutes(30)) });
-            for (TimeSpan start = TimeSpan.FromHours(12.5); start < TimeSpan.FromHours(21.5); start += TimeSpan.FromMinutes(30))
-                slots.Add(new TimeSlot { Start = start, End = start.Add(TimeSpan.FromMinutes(30)) });
+
+            for (TimeSpan start = TimeSpan.FromHours(7);
+                 start < TimeSpan.FromHours(12);
+                 start += TimeSpan.FromMinutes(30))
+            {
+                slots.Add(new TimeSlot
+                {
+                    Start = start,
+                    End = start.Add(TimeSpan.FromMinutes(30))
+                });
+            }
+
+            for (TimeSpan start = TimeSpan.FromHours(12.5);
+                 start < TimeSpan.FromHours(21.5);
+                 start += TimeSpan.FromMinutes(30))
+            {
+                slots.Add(new TimeSlot
+                {
+                    Start = start,
+                    End = start.Add(TimeSpan.FromMinutes(30))
+                });
+            }
+
             return slots;
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+
+            // 
+            // ucFacultySchedule
+            // 
+            this.Name = "ucFacultySchedule";
+            this.Size = new System.Drawing.Size(553, 374);
+
+            this.ResumeLayout(false);
         }
     }
 }
