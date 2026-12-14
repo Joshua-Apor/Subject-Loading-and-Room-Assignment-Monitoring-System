@@ -58,9 +58,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 }
             }
             catch
-            {}
-
-            // If no departments this populate the combo box
+            { }
 
             if (cmbDepartment.Items.Count == 0)
             {
@@ -131,8 +129,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
-            // For adding to Users table
-
             string selectedRole = string.IsNullOrWhiteSpace(cmbRole.Text) ? "Faculty" : cmbRole.Text;
             int deptId = cmbDepartment.SelectedValue != null && int.TryParse(cmbDepartment.SelectedValue.ToString(), out int parsedDeptId)
                 ? parsedDeptId
@@ -155,8 +151,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                 MessageBox.Show("Registration failed. The email/username may already be taken or the database is unreachable.", "Registration Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-
-            // For adding to UserProfile table
 
             var profile = new UserProfile
             {

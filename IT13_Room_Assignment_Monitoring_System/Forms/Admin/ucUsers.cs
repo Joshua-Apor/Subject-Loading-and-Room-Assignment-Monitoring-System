@@ -480,5 +480,10 @@ namespace IT13_Room_Assignment_Monitoring_System
                 LoadUsers();
             }
         }
+
+        private void dgvUsers_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }   
