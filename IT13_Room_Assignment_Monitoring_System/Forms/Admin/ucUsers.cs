@@ -383,16 +383,27 @@ namespace IT13_Room_Assignment_Monitoring_System
 
                 if (userContext.UpdateUser(selectedUser, updatePassword))
                 {
+                    bool profileSaved = true;
                     if (!isAdmin)
                     {
                         existingProfile.departmentID = ParseSelectedDepartmentId(dlg.Values["Department"], existingProfile.departmentID);
                         existingProfile.employee_type = empType;
                         existingProfile.max_unit = maxUnits;
-                        userContext.SaveOrUpdateUserProfile(existingProfile);
+                        profileSaved = userContext.SaveOrUpdateUserProfile(existingProfile);
                     }
 
-                    MessageBox.Show("User account updated successfully!");
+                    MessageBox.Show(profileSaved
+                            ? "User account updated successfully."
+                            : "The user account details were updated, but the faculty profile could not be saved. Reopen the account and retry the profile update.",
+                        profileSaved ? "Account Updated" : "Profile Update Incomplete",
+                        MessageBoxButtons.OK,
+                        profileSaved ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
                     LoadUsers();
+                }
+                else
+                {
+                    MessageBox.Show("The user account could not be updated. Check the entered details and try again.",
+                        "Update User Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }
@@ -431,6 +442,11 @@ namespace IT13_Room_Assignment_Monitoring_System
             {
                 MessageBox.Show("User account deleted successfully.");
                 LoadUsers();
+            }
+            else
+            {
+                MessageBox.Show("The user account could not be deleted. It may be linked to existing records.",
+                    "Delete User Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -479,6 +495,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                 MessageBox.Show("User account " + action + "d successfully.");
                 LoadUsers();
             }
+            else
+            {
+                MessageBox.Show("The account status could not be changed. Refresh the user list and try again.",
+                    "Status Change Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void dgvUsers_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -486,4 +507,4 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         }
     }
-}   
+}

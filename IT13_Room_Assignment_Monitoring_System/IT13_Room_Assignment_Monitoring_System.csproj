@@ -112,6 +112,9 @@
     <Compile Include="Forms\Shared_All\ucFacultySchedule.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Forms\Shared_All\ucFacultySchedule.Designer.cs">
+      <DependentUpon>ucFacultySchedule.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\Shared_All\PendingSchedulesDialog.cs">
       <SubType>Form</SubType>
     </Compile>

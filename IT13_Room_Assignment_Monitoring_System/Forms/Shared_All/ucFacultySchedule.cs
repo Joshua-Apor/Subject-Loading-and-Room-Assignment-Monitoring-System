@@ -4,6 +4,7 @@ using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Printing;
 using System.IO;
@@ -11,7 +12,7 @@ using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
 {
-    public sealed class ucFacultySchedule : UserControl
+    public partial class ucFacultySchedule : UserControl
     {
         private sealed class ScheduleEntry
         {
@@ -27,8 +28,8 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
             public TimeSpan End;
         }
 
-        private readonly Label _heading;
-        private readonly DataGridView _grid;
+        private Label _heading;
+        private DataGridView _grid;
         private readonly FacultyLoadingContext _facultyContext = new FacultyLoadingContext();
 
         private Button _pendingButton;
@@ -40,75 +41,51 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
 
         public ucFacultySchedule()
         {
-            BackColor = Color.FromArgb(244, 247, 245);
-            Font = new Font("Segoe UI", 9.5F);
+            InitializeComponent();
 
-            _heading = new Label
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
             {
-                Dock = DockStyle.Top,
-                Height = 76,
-                Padding = new Padding(20, 12, 370, 8),
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-                ForeColor = Theme.TextPrimary,
-                BackColor = Color.White
-            };
-
-            _grid = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                MultiSelect = false,
-                RowHeadersVisible = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White,
-                BorderStyle = BorderStyle.None,
-                CellBorderStyle = DataGridViewCellBorderStyle.Single,
-                ColumnHeadersHeight = 42,
-                RowTemplate = { Height = 32 },
-                DefaultCellStyle =
-                {
-                    WrapMode = DataGridViewTriState.True,
-                    Alignment = DataGridViewContentAlignment.MiddleCenter,
-                    Padding = new Padding(2),
-                    Font = new Font("Segoe UI", 8F)
-                },
-                ColumnHeadersDefaultCellStyle =
-                {
-                    BackColor = Theme.PrimaryDark,
-                    ForeColor = Color.White,
-                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                    Alignment = DataGridViewContentAlignment.MiddleCenter
-                },
-                EnableHeadersVisualStyles = false
-            };
-
-            _grid.Columns.Add("time", "Time");
-            _grid.Columns[0].FillWeight = 65;
-
-            foreach (string day in new[]
-            {
-                "Monday", "Tuesday", "Wednesday",
-                "Thursday", "Friday", "Saturday"
-            })
-            {
-                _grid.Columns.Add(day, day);
+                CreateDesignPreview();
+                return;
             }
 
-            Controls.Add(_grid);
-            Controls.Add(_heading);
+            Load += ucFacultySchedule_Load;
+        }
+
+        private void ucFacultySchedule_Load(object sender, EventArgs e)
+        {
+            if (DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
 
             CreateExportButton();
-
-            if (SessionManager.IsFaculty())
-                CreatePendingButton();
-
-            SizeChanged += (s, e) => PositionHeaderButtons();
-
+            if (SessionManager.IsFaculty()) CreatePendingButton();
+            SizeChanged += (s, args) => PositionHeaderButtons();
             PositionHeaderButtons();
             LoadSchedule();
+        }
+
+        private void CreateDesignPreview()
+        {
+            _heading.Text = "Faculty Schedule  -  Department\r\nSemester  -  Monday to Saturday  -  7:00 AM to 9:30 PM";
+            CreateExportButton();
+            CreatePendingButton();
+            SizeChanged += (s, args) => PositionHeaderButtons();
+            PositionHeaderButtons();
+
+            var slots = CreateTimeSlots();
+            for (int i = 0; i < Math.Min(slots.Count, 8); i++)
+            {
+                TimeSlot slot = slots[i];
+                int row = _grid.Rows.Add(DateTime.Today.Add(slot.Start).ToString("h:mm tt") + " - " +
+                    DateTime.Today.Add(slot.End).ToString("h:mm tt"));
+                _grid.Rows[row].DefaultCellStyle.BackColor = row % 2 == 0
+                    ? Color.White
+                    : Color.FromArgb(249, 252, 250);
+            }
+
+            _grid.Rows[0].Cells[1].Value = "IT 101 - Introduction to Computing\r\nLecture\r\nRoom 204";
+            _grid.Rows[0].Cells[1].Style.BackColor = Color.FromArgb(220, 252, 231);
+            _grid.Rows[2].Cells[3].Value = "IT 203 - Database Systems\r\nLaboratory\r\nRoom 105";
+            _grid.Rows[2].Cells[3].Style.BackColor = Color.FromArgb(220, 252, 231);
         }
 
         private void CreateExportButton()
@@ -218,6 +195,8 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
 
         private void OpenPendingSchedules()
         {
+            if (SessionManager.IsViewingHistoricalSemester) return;
+
             if (_facultyProfileID <= 0)
             {
                 MessageBox.Show(
@@ -659,17 +638,5 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
             return slots;
         }
 
-        private void InitializeComponent()
-        {
-            this.SuspendLayout();
-
-            // 
-            // ucFacultySchedule
-            // 
-            this.Name = "ucFacultySchedule";
-            this.Size = new System.Drawing.Size(553, 374);
-
-            this.ResumeLayout(false);
-        }
     }
 }

@@ -70,6 +70,10 @@ namespace IT13_Room_Assignment_Monitoring_System
             btnViewSchedule.BackColor = hasSelection ? Theme.Primary : Color.FromArgb(229, 233, 231);
             btnViewSchedule.ForeColor = hasSelection ? Color.White : Theme.TextSecondary;
             btnViewSchedule.Cursor = hasSelection ? Cursors.Hand : Cursors.Default;
+
+            bool canModify = !SessionManager.IsViewingHistoricalSemester;
+            btnAssignSubject.Enabled = canModify && _currentSemID > 0;
+            btnMaxUnits.Enabled = canModify;
         }
 
         private void btnViewSchedule_Click(object sender, EventArgs e)
@@ -187,6 +191,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void btnAssignSubject_Click(object sender, EventArgs e)
         {
+            if (SessionManager.IsViewingHistoricalSemester) return;
             if (_currentSemID <= 0)
             {
                 MessageBox.Show(this, "Configure an available academic semester before assigning subjects.",
@@ -233,6 +238,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                 MessageBox.Show(this, "The assignment request was sent to " + facultyName + ".",
                     "Request Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadFacultyLoads();
+            }
+            else
+            {
+                MessageBox.Show(this, "The assignment request could not be sent. Refresh the faculty loads and try again.",
+                    "Request Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -466,6 +476,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void btnMaxUnits_Click(object sender, EventArgs e)
         {
+            if (SessionManager.IsViewingHistoricalSemester) return;
             if (dgvFacultyLoad.SelectedRows.Count == 0)
             {
                 MessageBox.Show(
@@ -524,6 +535,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                     );
 
                     LoadFacultyLoads();
+                }
+                else
+                {
+                    MessageBox.Show(this, "Maximum teaching units could not be updated. Refresh the faculty loads and try again.",
+                        "Update Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

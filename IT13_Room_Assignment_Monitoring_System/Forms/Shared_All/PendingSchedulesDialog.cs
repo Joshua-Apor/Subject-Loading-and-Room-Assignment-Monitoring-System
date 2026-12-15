@@ -76,8 +76,16 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             Controls.AddRange(new Control[] { title, subtitle, _grid, _lblEmpty, _btnAccept, _btnReject, _btnClose });
             _lblEmpty.BringToFront();
+            FormClosed += (s, e) => SessionManager.AcademicSemesterChanged -= AcademicSemesterChanged;
+            SessionManager.AcademicSemesterChanged += AcademicSemesterChanged;
 
             LoadRows();
+        }
+
+        private void AcademicSemesterChanged(object sender, EventArgs e)
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            BeginInvoke(new Action(UpdateButtons));
         }
 
         private void ConfigureGrid()
@@ -151,9 +159,9 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void UpdateButtons()
         {
-            bool hasSelection = _grid.SelectedRows.Count > 0;
-            SetEnabled(_btnAccept, hasSelection, Theme.Primary, Color.White);
-            SetEnabled(_btnReject, hasSelection, Color.FromArgb(185, 28, 28), Color.White);
+            bool canRespond = _grid.SelectedRows.Count > 0 && !SessionManager.IsViewingHistoricalSemester;
+            SetEnabled(_btnAccept, canRespond, Theme.Primary, Color.White);
+            SetEnabled(_btnReject, canRespond, Color.FromArgb(185, 28, 28), Color.White);
         }
 
         private static void SetEnabled(Button button, bool enabled, Color back, Color fore)
@@ -166,6 +174,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void Respond(bool accept)
         {
+            if (SessionManager.IsViewingHistoricalSemester) return;
             if (_grid.SelectedRows.Count == 0) return;
             var load = _grid.SelectedRows[0].Tag as FacultyLoadingContext.PendingLoad;
             if (load == null) return;
@@ -180,7 +189,16 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
 
             if (_context.RespondToPendingLoad(load.LoadID, _userProfileID, accept))
+            {
                 Changed = true;
+                MessageBox.Show(this, accept ? "The schedule was accepted and added to your load." : "The schedule was rejected and returned for reassignment.",
+                    accept ? "Schedule Accepted" : "Schedule Rejected", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                MessageBox.Show(this, "Your response could not be saved. Refresh the list and try again.",
+                    "Response Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
 
             // Reload either way so the list reflects the database (e.g. if it was already handled elsewhere).
             LoadRows();

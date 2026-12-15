@@ -257,7 +257,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     }
                 };
 
-                dlg.SetSelectionButton("Program", "Choose...", (programSender, args) =>
+                dlg.SetSelectionClickHandler("Program", (programSender, args) =>
                     openProgramPicker());
 
                 dlg.SetSelectionChangedHandler("Department", (departmentSender, args) =>
@@ -357,6 +357,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                 {
                     MessageBox.Show("Subject added successfully.");
                     LoadSubjects();
+                }
+                else
+                {
+                    MessageBox.Show("The subject could not be added. Check that its details and program selections are valid, then try again.",
+                        "Add Subject Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }
@@ -620,6 +625,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                 {
                     MessageBox.Show("Subject updated successfully.");
                     LoadSubjects();
+                }
+                else
+                {
+                    MessageBox.Show("The subject could not be updated. Check the subject details and try again.",
+                        "Update Subject Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

@@ -153,6 +153,11 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                     MessageBox.Show("Profile details updated successfully.", "Account Profile",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+                else
+                {
+                    MessageBox.Show("Profile details could not be saved. Check the information and try again.",
+                        "Profile Update Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             }
         }
 
@@ -193,6 +198,11 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                 {
                     MessageBox.Show("Password changed successfully.", "Security",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    MessageBox.Show("The password could not be changed. Please try again.",
+                        "Password Change Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

@@ -159,6 +159,18 @@ namespace IT13_Room_Assignment_Monitoring_System
             Controls.Add(button);
         }
 
+        public void SetSelectionClickHandler(string fieldName, System.EventHandler handler)
+        {
+            Control input;
+            if (!_inputs.TryGetValue(fieldName, out input) || !(input is TextBox))
+                return;
+
+            TextBox textBox = (TextBox)input;
+            textBox.ReadOnly = true;
+            textBox.Cursor = Cursors.Hand;
+            textBox.Click += handler;
+        }
+
         public void SetInputText(string fieldName, string value)
         {
             Control input;

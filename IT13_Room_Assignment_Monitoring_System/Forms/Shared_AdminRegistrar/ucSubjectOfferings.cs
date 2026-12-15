@@ -59,7 +59,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             cmbAssignmentStatus.Items.AddRange(new object[] { "All Offerings", "Unassigned", "Pending Acceptance", "Assigned" });
             cmbAssignmentStatus.SelectedIndex = 0;
             cmbAssignmentStatus.SelectedIndexChanged += (s, e) => ApplySearchFilter();
-            dgvOfferings.SelectionChanged += (s, e) => UpdateAssignButtonState();
+            dgvOfferings.SelectionChanged += (s, e) => UpdateActionButtonState();
             VisibleChanged += (s, e) => { if (Visible) LoadOfferings(); };
 
             SetupSearchBox();
@@ -175,26 +175,29 @@ namespace IT13_Room_Assignment_Monitoring_System
                         : item.Faculty
                 );
             }
-            UpdateAssignButtonState();
+            UpdateActionButtonState();
         }
 
-        private void UpdateAssignButtonState()
+        private void UpdateActionButtonState()
         {
-            if (btnAssignFaculty == null) return;
-            if (dgvOfferings.SelectedRows.Count == 0)
-            {
-                btnAssignFaculty.Enabled = false;
-                return;
-            }
+            bool isReadOnly = SessionManager.IsViewingHistoricalSemester;
+            bool hasSelection = dgvOfferings.SelectedRows.Count > 0;
+            OfferingRowItem item = hasSelection
+                ? _allOfferings.FirstOrDefault(x => x.OfferID ==
+                    Convert.ToInt32(dgvOfferings.SelectedRows[0].Cells["offerID"].Value))
+                : null;
 
-            int offerID = Convert.ToInt32(dgvOfferings.SelectedRows[0].Cells["offerID"].Value);
-            OfferingRowItem item = _allOfferings.FirstOrDefault(x => x.OfferID == offerID);
+            btnAddOffering.Enabled = !isReadOnly;
+            btnView.Enabled = hasSelection;
+            btnEdit.Enabled = hasSelection && !isReadOnly;
+            btnRemoveOffering.Enabled = hasSelection && !isReadOnly;
             btnAssignFaculty.Enabled = item != null &&
-                item.FacultyAssignmentStatus == "Unassigned";
+                item.FacultyAssignmentStatus == "Unassigned" && !isReadOnly;
         }
 
         private void btnAssignFaculty_Click(object sender, EventArgs e)
         {
+            if (SessionManager.IsViewingHistoricalSemester) return;
             if (dgvOfferings.SelectedRows.Count == 0) return;
 
             int offerID = Convert.ToInt32(dgvOfferings.SelectedRows[0].Cells["offerID"].Value);
@@ -237,10 +240,17 @@ namespace IT13_Room_Assignment_Monitoring_System
                 MessageBox.Show(this, "The assignment request was sent. The offering will be assigned after the faculty member accepts.",
                     "Request Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+            else
+            {
+                MessageBox.Show(this, "The assignment request could not be sent. Refresh the offerings and try again.",
+                    "Request Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void btnAddOffering_Click(object sender, EventArgs e)
         {
+            if (SessionManager.IsViewingHistoricalSemester) return;
+
             List<SubjectOfferingContext.AcademicSemester> semesters = offeringContext.GetAvailableSemesters();
             if (semesters.Count == 0)
             {
@@ -291,6 +301,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                     MessageBox.Show("Subject offering added successfully.", "Subject Offerings",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+                else
+                {
+                    MessageBox.Show(this, "The subject offering could not be created. Check the selected subject, rooms, and schedule, then try again.",
+                        "Add Offering Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             }
         }
 
@@ -317,6 +332,8 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
+            if (SessionManager.IsViewingHistoricalSemester) return;
+
             if (dgvOfferings.SelectedRows.Count == 0)
             {
                 MessageBox.Show("Please select an offering to edit.", "Edit Offering",
@@ -562,6 +579,8 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void btnRemoveOffering_Click(object sender, EventArgs e)
         {
+            if (SessionManager.IsViewingHistoricalSemester) return;
+
             if (dgvOfferings.SelectedRows.Count == 0)
             {
                 MessageBox.Show("Please select an offering to remove.");
@@ -591,6 +610,11 @@ namespace IT13_Room_Assignment_Monitoring_System
                     );
 
                     LoadOfferings();
+                }
+                else
+                {
+                    MessageBox.Show(this, "The subject offering could not be removed. Refresh the list and try again.",
+                        "Remove Offering Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }
