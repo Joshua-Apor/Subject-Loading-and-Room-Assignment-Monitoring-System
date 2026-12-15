@@ -9,10 +9,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         private System.Windows.Forms.Panel pnlArchiveBanner;
         private System.Windows.Forms.Label lblArchiveBanner;
         private System.Windows.Forms.Button btnSwitchCurrent;
-        private System.Windows.Forms.Button btnNewSched;
-        private System.Windows.Forms.Label lblScheduleSemester;
-        private System.Windows.Forms.ComboBox cmbSubjectCodeFilter;
-        private System.Windows.Forms.Button btnAddSlots;
         private System.Windows.Forms.Button btnEditSchedule;
         private System.Windows.Forms.Button btnDeleteSchedule;
         private System.Windows.Forms.DataGridView dgvSchedules;
@@ -73,10 +69,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnWednesday = new System.Windows.Forms.Button();
             this.btnTuesday = new System.Windows.Forms.Button();
             this.btnMonday = new System.Windows.Forms.Button();
-            this.btnNewSched = new System.Windows.Forms.Button();
-            this.lblScheduleSemester = new System.Windows.Forms.Label();
-            this.cmbSubjectCodeFilter = new System.Windows.Forms.ComboBox();
-            this.btnAddSlots = new System.Windows.Forms.Button();
             this.btnEditSchedule = new System.Windows.Forms.Button();
             this.btnDeleteSchedule = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSchedules)).BeginInit();
@@ -135,7 +127,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.dgvSchedules.RowHeadersWidth = 51;
             this.dgvSchedules.RowTemplate.Height = 36;
             this.dgvSchedules.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvSchedules.Size = new System.Drawing.Size(1186, 628);
+            this.dgvSchedules.Size = new System.Drawing.Size(1194, 642);
             this.dgvSchedules.TabIndex = 0;
             // 
             // colDay
@@ -243,7 +235,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             // 
             // lblArchiveBanner
             // 
-            this.lblArchiveBanner.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            this.lblArchiveBanner.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.lblArchiveBanner.AutoEllipsis = true;
             this.lblArchiveBanner.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
@@ -269,10 +261,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.pnlToolbar.Controls.Add(this.btnWednesday);
             this.pnlToolbar.Controls.Add(this.btnTuesday);
             this.pnlToolbar.Controls.Add(this.btnMonday);
-            this.pnlToolbar.Controls.Add(this.btnNewSched);
-            this.pnlToolbar.Controls.Add(this.lblScheduleSemester);
-            this.pnlToolbar.Controls.Add(this.cmbSubjectCodeFilter);
-            this.pnlToolbar.Controls.Add(this.btnAddSlots);
             this.pnlToolbar.Controls.Add(this.btnEditSchedule);
             this.pnlToolbar.Controls.Add(this.btnDeleteSchedule);
             this.pnlToolbar.Dock = System.Windows.Forms.DockStyle.Top;
@@ -282,35 +270,33 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.pnlToolbar.Size = new System.Drawing.Size(1194, 114);
             this.pnlToolbar.TabIndex = 1;
             // 
-            // label1
+            // btnClearFilters
             // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            this.label1.Location = new System.Drawing.Point(6, 14);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(59, 20);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "Search:";
+            this.btnClearFilters.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
+            this.btnClearFilters.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnClearFilters.FlatAppearance.BorderSize = 0;
+            this.btnClearFilters.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnClearFilters.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnClearFilters.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.btnClearFilters.Location = new System.Drawing.Point(766, 56);
+            this.btnClearFilters.Name = "btnClearFilters";
+            this.btnClearFilters.Size = new System.Drawing.Size(92, 42);
+            this.btnClearFilters.TabIndex = 13;
+            this.btnClearFilters.Text = "Reset";
+            this.btnClearFilters.UseVisualStyleBackColor = false;
             // 
-            // txtSearch
+            // cmbMeridiem
             // 
-            this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.txtSearch.Location = new System.Drawing.Point(72, 10);
-            this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(270, 29);
-            this.txtSearch.TabIndex = 1;
-            // 
-            // cmbSubjectCodeFilter
-            // 
-            this.cmbSubjectCodeFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbSubjectCodeFilter.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.cmbSubjectCodeFilter.Items.AddRange(new object[] {
-            "All Subject Codes"});
-            this.cmbSubjectCodeFilter.Location = new System.Drawing.Point(354, 10);
-            this.cmbSubjectCodeFilter.Name = "cmbSubjectCodeFilter";
-            this.cmbSubjectCodeFilter.Size = new System.Drawing.Size(185, 29);
-            this.cmbSubjectCodeFilter.TabIndex = 2;
+            this.cmbMeridiem.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbMeridiem.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.cmbMeridiem.Items.AddRange(new object[] {
+            "All",
+            "AM",
+            "PM"});
+            this.cmbMeridiem.Location = new System.Drawing.Point(698, 10);
+            this.cmbMeridiem.Name = "cmbMeridiem";
+            this.cmbMeridiem.Size = new System.Drawing.Size(72, 29);
+            this.cmbMeridiem.TabIndex = 5;
             // 
             // label2
             // 
@@ -331,107 +317,24 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.txtTime.Size = new System.Drawing.Size(84, 29);
             this.txtTime.TabIndex = 4;
             // 
-            // cmbMeridiem
+            // label1
             // 
-            this.cmbMeridiem.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbMeridiem.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.cmbMeridiem.Items.AddRange(new object[] {
-            "All",
-            "AM",
-            "PM"});
-            this.cmbMeridiem.Location = new System.Drawing.Point(698, 10);
-            this.cmbMeridiem.Name = "cmbMeridiem";
-            this.cmbMeridiem.Size = new System.Drawing.Size(72, 29);
-            this.cmbMeridiem.TabIndex = 5;
+            this.label1.AutoSize = true;
+            this.label1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
+            this.label1.Location = new System.Drawing.Point(6, 14);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(59, 20);
+            this.label1.TabIndex = 0;
+            this.label1.Text = "Search:";
             // 
-            // lblScheduleSemester
+            // txtSearch
             // 
-            this.lblScheduleSemester.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblScheduleSemester.AutoEllipsis = true;
-            this.lblScheduleSemester.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.lblScheduleSemester.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(38)))), ((int)(((byte)(30)))));
-            this.lblScheduleSemester.Location = new System.Drawing.Point(784, 10);
-            this.lblScheduleSemester.Name = "lblScheduleSemester";
-            this.lblScheduleSemester.Size = new System.Drawing.Size(402, 29);
-            this.lblScheduleSemester.TabIndex = 6;
-            this.lblScheduleSemester.Text = "Semester: AY 2026-2027 • 1st Semester";
-            this.lblScheduleSemester.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // btnMonday
-            // 
-            this.btnMonday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(179)))), ((int)(((byte)(121)))));
-            this.btnMonday.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnMonday.FlatAppearance.BorderSize = 0;
-            this.btnMonday.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnMonday.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnMonday.ForeColor = System.Drawing.Color.White;
-            this.btnMonday.Location = new System.Drawing.Point(6, 56);
-            this.btnMonday.Name = "btnMonday";
-            this.btnMonday.Size = new System.Drawing.Size(118, 42);
-            this.btnMonday.TabIndex = 7;
-            this.btnMonday.Text = "Monday";
-            this.btnMonday.UseVisualStyleBackColor = false;
-            // 
-            // btnTuesday
-            // 
-            this.btnTuesday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(179)))), ((int)(((byte)(121)))));
-            this.btnTuesday.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnTuesday.FlatAppearance.BorderSize = 0;
-            this.btnTuesday.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnTuesday.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnTuesday.ForeColor = System.Drawing.Color.White;
-            this.btnTuesday.Location = new System.Drawing.Point(132, 56);
-            this.btnTuesday.Name = "btnTuesday";
-            this.btnTuesday.Size = new System.Drawing.Size(118, 42);
-            this.btnTuesday.TabIndex = 8;
-            this.btnTuesday.Text = "Tuesday";
-            this.btnTuesday.UseVisualStyleBackColor = false;
-            // 
-            // btnWednesday
-            // 
-            this.btnWednesday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(179)))), ((int)(((byte)(121)))));
-            this.btnWednesday.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnWednesday.FlatAppearance.BorderSize = 0;
-            this.btnWednesday.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnWednesday.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnWednesday.ForeColor = System.Drawing.Color.White;
-            this.btnWednesday.Location = new System.Drawing.Point(258, 56);
-            this.btnWednesday.Name = "btnWednesday";
-            this.btnWednesday.Size = new System.Drawing.Size(118, 42);
-            this.btnWednesday.TabIndex = 9;
-            this.btnWednesday.Text = "Wednesday";
-            this.btnWednesday.UseVisualStyleBackColor = false;
-            // 
-            // btnThursday
-            // 
-            this.btnThursday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(179)))), ((int)(((byte)(121)))));
-            this.btnThursday.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnThursday.FlatAppearance.BorderSize = 0;
-            this.btnThursday.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnThursday.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnThursday.ForeColor = System.Drawing.Color.White;
-            this.btnThursday.Location = new System.Drawing.Point(384, 56);
-            this.btnThursday.Name = "btnThursday";
-            this.btnThursday.Size = new System.Drawing.Size(118, 42);
-            this.btnThursday.TabIndex = 10;
-            this.btnThursday.Text = "Thursday";
-            this.btnThursday.UseVisualStyleBackColor = false;
-            // 
-            // btnFriday
-            // 
-            this.btnFriday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(179)))), ((int)(((byte)(121)))));
-            this.btnFriday.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnFriday.FlatAppearance.BorderSize = 0;
-            this.btnFriday.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnFriday.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnFriday.ForeColor = System.Drawing.Color.White;
-            this.btnFriday.Location = new System.Drawing.Point(510, 56);
-            this.btnFriday.Name = "btnFriday";
-            this.btnFriday.Size = new System.Drawing.Size(118, 42);
-            this.btnFriday.TabIndex = 11;
-            this.btnFriday.Text = "Friday";
-            this.btnFriday.UseVisualStyleBackColor = false;
+            this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.txtSearch.Location = new System.Drawing.Point(72, 10);
+            this.txtSearch.Name = "txtSearch";
+            this.txtSearch.Size = new System.Drawing.Size(455, 29);
+            this.txtSearch.TabIndex = 1;
             // 
             // btnSaturday
             // 
@@ -448,55 +351,80 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.btnSaturday.Text = "Saturday";
             this.btnSaturday.UseVisualStyleBackColor = false;
             // 
-            // btnClearFilters
+            // btnFriday
             // 
-            this.btnClearFilters.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
-            this.btnClearFilters.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnClearFilters.FlatAppearance.BorderSize = 0;
-            this.btnClearFilters.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnClearFilters.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnClearFilters.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.btnClearFilters.Location = new System.Drawing.Point(766, 56);
-            this.btnClearFilters.Name = "btnClearFilters";
-            this.btnClearFilters.Size = new System.Drawing.Size(92, 42);
-            this.btnClearFilters.TabIndex = 13;
-            this.btnClearFilters.Text = "Reset";
-            this.btnClearFilters.UseVisualStyleBackColor = false;
+            this.btnFriday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(179)))), ((int)(((byte)(121)))));
+            this.btnFriday.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnFriday.FlatAppearance.BorderSize = 0;
+            this.btnFriday.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnFriday.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnFriday.ForeColor = System.Drawing.Color.White;
+            this.btnFriday.Location = new System.Drawing.Point(510, 56);
+            this.btnFriday.Name = "btnFriday";
+            this.btnFriday.Size = new System.Drawing.Size(118, 42);
+            this.btnFriday.TabIndex = 11;
+            this.btnFriday.Text = "Friday";
+            this.btnFriday.UseVisualStyleBackColor = false;
             // 
-            // btnNewSched
+            // btnThursday
             // 
-            this.btnNewSched.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNewSched.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(69)))));
-            this.btnNewSched.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnNewSched.FlatAppearance.BorderSize = 0;
-            this.btnNewSched.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnNewSched.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnNewSched.ForeColor = System.Drawing.Color.White;
-            this.btnNewSched.Location = new System.Drawing.Point(1006, 56);
-            this.btnNewSched.Name = "btnNewSched";
-            this.btnNewSched.Size = new System.Drawing.Size(180, 42);
-            this.btnNewSched.TabIndex = 14;
-            this.btnNewSched.Text = "+ Create Schedule";
-            this.btnNewSched.UseVisualStyleBackColor = false;
-            this.btnNewSched.Visible = false;
-            this.btnNewSched.Click += new System.EventHandler(this.btnNewSched_Click);
+            this.btnThursday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(179)))), ((int)(((byte)(121)))));
+            this.btnThursday.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnThursday.FlatAppearance.BorderSize = 0;
+            this.btnThursday.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnThursday.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnThursday.ForeColor = System.Drawing.Color.White;
+            this.btnThursday.Location = new System.Drawing.Point(384, 56);
+            this.btnThursday.Name = "btnThursday";
+            this.btnThursday.Size = new System.Drawing.Size(118, 42);
+            this.btnThursday.TabIndex = 10;
+            this.btnThursday.Text = "Thursday";
+            this.btnThursday.UseVisualStyleBackColor = false;
             // 
-            // btnAddSlots
+            // btnWednesday
             // 
-            this.btnAddSlots.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnAddSlots.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(229)))), ((int)(((byte)(233)))), ((int)(((byte)(231)))));
-            this.btnAddSlots.Enabled = false;
-            this.btnAddSlots.FlatAppearance.BorderSize = 0;
-            this.btnAddSlots.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAddSlots.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnAddSlots.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(95)))), ((int)(((byte)(118)))), ((int)(((byte)(107)))));
-            this.btnAddSlots.Location = new System.Drawing.Point(878, 56);
-            this.btnAddSlots.Name = "btnAddSlots";
-            this.btnAddSlots.Size = new System.Drawing.Size(113, 42);
-            this.btnAddSlots.TabIndex = 15;
-            this.btnAddSlots.Text = "Add Slots";
-            this.btnAddSlots.UseVisualStyleBackColor = false;
-            this.btnAddSlots.Visible = false;
+            this.btnWednesday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(179)))), ((int)(((byte)(121)))));
+            this.btnWednesday.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnWednesday.FlatAppearance.BorderSize = 0;
+            this.btnWednesday.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnWednesday.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnWednesday.ForeColor = System.Drawing.Color.White;
+            this.btnWednesday.Location = new System.Drawing.Point(258, 56);
+            this.btnWednesday.Name = "btnWednesday";
+            this.btnWednesday.Size = new System.Drawing.Size(118, 42);
+            this.btnWednesday.TabIndex = 9;
+            this.btnWednesday.Text = "Wednesday";
+            this.btnWednesday.UseVisualStyleBackColor = false;
+            // 
+            // btnTuesday
+            // 
+            this.btnTuesday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(179)))), ((int)(((byte)(121)))));
+            this.btnTuesday.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnTuesday.FlatAppearance.BorderSize = 0;
+            this.btnTuesday.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnTuesday.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnTuesday.ForeColor = System.Drawing.Color.White;
+            this.btnTuesday.Location = new System.Drawing.Point(132, 56);
+            this.btnTuesday.Name = "btnTuesday";
+            this.btnTuesday.Size = new System.Drawing.Size(118, 42);
+            this.btnTuesday.TabIndex = 8;
+            this.btnTuesday.Text = "Tuesday";
+            this.btnTuesday.UseVisualStyleBackColor = false;
+            // 
+            // btnMonday
+            // 
+            this.btnMonday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(179)))), ((int)(((byte)(121)))));
+            this.btnMonday.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnMonday.FlatAppearance.BorderSize = 0;
+            this.btnMonday.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMonday.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnMonday.ForeColor = System.Drawing.Color.White;
+            this.btnMonday.Location = new System.Drawing.Point(6, 56);
+            this.btnMonday.Name = "btnMonday";
+            this.btnMonday.Size = new System.Drawing.Size(118, 42);
+            this.btnMonday.TabIndex = 7;
+            this.btnMonday.Text = "Monday";
+            this.btnMonday.UseVisualStyleBackColor = false;
             // 
             // btnEditSchedule
             // 
@@ -551,6 +479,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             this.pnlToolbar.ResumeLayout(false);
             this.pnlToolbar.PerformLayout();
             this.ResumeLayout(false);
+
         }
     }
 }

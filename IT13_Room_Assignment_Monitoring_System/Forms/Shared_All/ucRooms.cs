@@ -128,9 +128,26 @@ namespace IT13_Room_Assignment_Monitoring_System
                         cmd.Parameters.AddWithValue("@c", capacity);
                         cmd.Parameters.AddWithValue("@a", dlg.Values["Operational"] == "Yes");
                         if (room != null) cmd.Parameters.AddWithValue("@id", room.roomID);
-                        c.Open(); cmd.ExecuteNonQuery();
+                        c.Open();
+                        int affectedRows = cmd.ExecuteNonQuery();
+                        if (room != null && affectedRows == 0)
+                        {
+                            using (MySqlCommand check = new MySqlCommand("SELECT COUNT(*) FROM room WHERE roomID=@id", c))
+                            {
+                                check.Parameters.AddWithValue("@id", room.roomID);
+                                if (Convert.ToInt32(check.ExecuteScalar()) == 0)
+                                    throw new InvalidOperationException("This room no longer exists. Refresh the room list and try again.");
+                            }
+                        }
                     }
                     LoadData();
+                    MessageBox.Show(room == null ? "Room added successfully." : "Room updated successfully.",
+                        "Room Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (MySqlException ex) when (ex.Number == 1062)
+                {
+                    MessageBox.Show("A room with that room number already exists. Enter a different room number.",
+                        "Duplicate Room Number", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 catch (Exception ex) { ShowRoomError("save room", ex); }
             }
@@ -147,9 +164,23 @@ namespace IT13_Room_Assignment_Monitoring_System
                 using (MySqlConnection c = new MySqlConnection(ConnString))
                 using (MySqlCommand cmd = new MySqlCommand("DELETE FROM room WHERE roomID=@id", c))
                 {
-                    cmd.Parameters.AddWithValue("@id", room.roomID); c.Open(); cmd.ExecuteNonQuery();
+                    cmd.Parameters.AddWithValue("@id", room.roomID);
+                    c.Open();
+                    if (cmd.ExecuteNonQuery() == 0)
+                    {
+                        using (MySqlCommand check = new MySqlCommand("SELECT COUNT(*) FROM room WHERE roomID=@id", c))
+                        {
+                            check.Parameters.AddWithValue("@id", room.roomID);
+                            if (Convert.ToInt32(check.ExecuteScalar()) > 0)
+                                throw new InvalidOperationException("The room was not deleted. Refresh the room list and try again.");
+                            else
+                                throw new InvalidOperationException("This room no longer exists. Refresh the room list and try again.");
+                        }
+                    }
                 }
                 LoadData();
+                MessageBox.Show("Room deleted successfully.", "Room Management",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {

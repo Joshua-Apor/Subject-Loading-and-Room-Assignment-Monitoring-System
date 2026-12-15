@@ -69,6 +69,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void UpdateViewingBanner()
         {
+            btnAddAcadSem.Enabled = !SessionManager.IsViewingHistoricalSemester;
             var currentActive = _allSemesters.FirstOrDefault(s => s.IsAvailable);
             int viewedSemId = SessionManager.SelectedSemID > 0 ? SessionManager.SelectedSemID : (currentActive?.SemID ?? 0);
             var viewedItem = _allSemesters.FirstOrDefault(s => s.SemID == viewedSemId) ?? currentActive;
@@ -238,7 +239,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             var btnViewTerm = new Button
             {
-                Text = isCurrentlySelected ? "Viewing" : "View Term",
+                Text = "View",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.White,
                 BackColor = isCurrentlySelected
@@ -270,12 +271,13 @@ namespace IT13_Room_Assignment_Monitoring_System
                 };
                 btnSetCurrent.FlatAppearance.BorderSize = 0;
                 btnSetCurrent.Click += (s, e) => SetAsCurrent(semester);
+                btnSetCurrent.Enabled = !SessionManager.IsViewingHistoricalSemester;
                 card.Controls.Add(btnSetCurrent);
             }
 
             card.Controls.Add(new Label
             {
-                Text = semester.IsAvailable ? "Live semester • Schedules & edits enabled" : "Historical record • Click 'View Term' to inspect schedules",
+                Text = semester.IsAvailable ? "Live semester • Schedules & edits enabled" : "Historical record • Click 'View' to inspect schedules",
                 Font = new Font("Segoe UI", 8F),
                 ForeColor = Color.FromArgb(120, 138, 129),
                 Location = new Point(20, 188),
@@ -295,7 +297,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void SetAsCurrent(SemesterHistoryItem semester)
         {
-            if (!SessionManager.IsAdmin()) return;
+            if (!SessionManager.IsAdmin() || SessionManager.IsViewingHistoricalSemester) return;
             if (MessageBox.Show($"Set AY {semester.SchoolYear} ({semester.Semester}) as the Current Active Semester?",
                 "Confirm Active Semester Change", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
@@ -304,11 +306,20 @@ namespace IT13_Room_Assignment_Monitoring_System
                 semester.IsAvailable = true;
                 ViewSemester(semester);
                 LoadSemestersFromDatabase();
+                MessageBox.Show(this, "The active academic semester was updated.", "Semester Updated",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                MessageBox.Show(this, "The semester could not be set as current. Refresh the list and try again.",
+                    "Semester Update Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
         private void btnAddAcadSem_Click(object sender, EventArgs e)
         {
+            if (!SessionManager.IsAdmin() || SessionManager.IsViewingHistoricalSemester) return;
+
             using (var dlg = new SampleEntryDialog("Add Academic Semester", new (string, string, string[])[]
             {
                 ("School Year", "", null),
@@ -317,7 +328,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             }))
             {
                 dlg.SetPlaceholder("School Year", "e.g. 2026-2027");
-                dlg.SetValidator(v => string.IsNullOrWhiteSpace(v["School Year"]) ? "Please enter a valid School Year (e.g. 2026-2027)." : null);
+                dlg.SetValidator(v => Regex.IsMatch((v["School Year"] ?? string.Empty).Trim(), @"^\d{4}-\d{4}$")
+                    ? null
+                    : "Enter the school year in YYYY-YYYY format (e.g. 2026-2027).");
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
                 bool makeActive = dlg.Values["Set as Current Active Semester?"] == "Yes";
@@ -336,6 +349,13 @@ namespace IT13_Room_Assignment_Monitoring_System
                     if (makeActive)
                         SessionManager.ViewAcademicSemester(newSemId, "AY " + schoolYear + " • " + semester, true);
                     LoadSemestersFromDatabase();
+                    MessageBox.Show(this, "Academic semester added successfully.", "Semester Added",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    MessageBox.Show(this, "The academic semester could not be added. Please try again.",
+                        "Add Semester Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

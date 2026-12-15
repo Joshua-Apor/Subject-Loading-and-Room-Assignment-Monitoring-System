@@ -16,6 +16,8 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly Label _historicalSemesterMessage;
         private NavTarget _currentTarget = NavTarget.Dashboard;
 
+        internal bool ReturnToLogin { get; private set; }
+
         private static readonly NavTarget[] NavOrder =
         {
             NavTarget.Dashboard,
@@ -424,7 +426,13 @@ namespace IT13_Room_Assignment_Monitoring_System
             LinkLabelLinkClickedEventArgs e)
         {
             SessionManager.Logout();
-            Application.Restart();
+            MessageBox.Show(
+                "You have successfully logged out.",
+                "Logged Out",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            ReturnToLogin = true;
+            Close();
         }
 
         private void lblUserInfo_Click(object sender, EventArgs e)

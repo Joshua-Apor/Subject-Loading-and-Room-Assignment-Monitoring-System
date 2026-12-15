@@ -11,12 +11,23 @@ namespace IT13_Room_Assignment_Monitoring_System
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            using (var login = new frmLogin())
+            while (true)
             {
-                if (login.ShowDialog() == DialogResult.OK && SessionManager.IsLoggedIn)
+                using (var login = new frmLogin())
                 {
-                    Application.Run(new frmMain());
+                    if (login.ShowDialog() != DialogResult.OK || !SessionManager.IsLoggedIn)
+                        return;
                 }
+
+                bool returnToLogin;
+                using (var main = new frmMain())
+                {
+                    Application.Run(main);
+                    returnToLogin = main.ReturnToLogin;
+                }
+
+                if (!returnToLogin)
+                    return;
             }
         }
     }

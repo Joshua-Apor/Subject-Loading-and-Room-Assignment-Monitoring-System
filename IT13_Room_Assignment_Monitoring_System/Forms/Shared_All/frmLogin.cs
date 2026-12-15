@@ -82,6 +82,12 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             SessionManager.Login(user);
 
+            MessageBox.Show(
+                "You have successfully logged in.",
+                "Login Successful",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+
             this.DialogResult = DialogResult.OK;
             this.Close();
         }

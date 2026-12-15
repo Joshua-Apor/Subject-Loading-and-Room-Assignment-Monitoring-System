@@ -1,4 +1,5 @@
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -11,12 +12,12 @@ namespace IT13_Room_Assignment_Monitoring_System
     public partial class ucSchedules : UserControl
     {
         private readonly SchedulingContext _schedules = new SchedulingContext();
-        private readonly FacultyLoadingContext _faculty = new FacultyLoadingContext();
         private readonly SubjectOfferingContext _offerings = new SubjectOfferingContext();
         private readonly Timer _refreshTimer = new Timer();
         private readonly HashSet<string> _selectedDays = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private List<SchedulingContext.ScheduleViewRow> _rows = new List<SchedulingContext.ScheduleViewRow>();
         private int _semID;
+        private bool _formattingTimeFilter;
 
         public ucSchedules()
         {
@@ -45,21 +46,48 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void ConfigureToolbar()
         {
+            PlaceholderHelper.Apply(txtSearch, "Search subject, code, faculty, room, or day");
             txtSearch.TextChanged += (s, e) => ApplyFilters();
-            txtTime.TextChanged += (s, e) => ApplyFilters();
+            txtTime.TextChanged += TimeFilter_TextChanged;
             ConfigureMeridiemFilter();
             cmbMeridiem.SelectedIndexChanged += (s, e) => ApplyFilters();
             ConfigureDayButtons();
             btnClearFilters.Click += (s, e) => ResetFiltersAndReload();
             btnSwitchCurrent.Click += (s, e) => SwitchToCurrentSemester();
 
-            cmbSubjectCodeFilter.Items.Clear();
-            cmbSubjectCodeFilter.Items.Add("All Subject Codes");
-            cmbSubjectCodeFilter.SelectedIndexChanged += (s, e) => ApplyFilters();
-            cmbSubjectCodeFilter.SelectedIndex = 0;
-
             dgvSchedules.SelectionChanged += (s, e) => UpdateActionButtons();
 
+        }
+
+        private void TimeFilter_TextChanged(object sender, EventArgs e)
+        {
+            if (_formattingTimeFilter) return;
+
+            string currentText = txtTime.Text;
+            int digitsBeforeCaret = currentText.Substring(0,
+                Math.Min(txtTime.SelectionStart, currentText.Length)).Count(char.IsDigit);
+            string digits = new string(currentText.Where(char.IsDigit).Take(4).ToArray());
+            string formatted = digits;
+
+            if (digits.Length == 3)
+                formatted = digits[0] == '0'
+                    ? digits.Substring(0, 2) + ":" + digits.Substring(2)
+                    : digits.Substring(0, 1) + ":" + digits.Substring(1);
+            else if (digits.Length == 4)
+                formatted = digits.Substring(0, 2) + ":" + digits.Substring(2);
+
+            if (!string.Equals(currentText, formatted, StringComparison.Ordinal))
+            {
+                _formattingTimeFilter = true;
+                txtTime.Text = formatted;
+
+                int colonIndex = formatted.IndexOf(':');
+                int caretPosition = digitsBeforeCaret + (colonIndex >= 0 && digitsBeforeCaret >= colonIndex ? 1 : 0);
+                txtTime.SelectionStart = Math.Min(caretPosition, txtTime.TextLength);
+                _formattingTimeFilter = false;
+            }
+
+            ApplyFilters();
         }
 
         private void ConfigureMeridiemFilter()
@@ -124,8 +152,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                     ? "Archived Semester"
                     : SessionManager.SelectedSemesterLabel;
 
-                lblScheduleSemester.Text = label;
-                lblScheduleSemester.ForeColor = Color.FromArgb(180, 83, 9);
                 lblArchiveBanner.Text = $"Viewing Old Semester ({label}) - Displaying historical class schedules.";
                 pnlArchiveBannerHost.Visible = true;
                 LoadScheduleRows();
@@ -133,24 +159,17 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
 
             pnlArchiveBannerHost.Visible = false;
-            lblScheduleSemester.ForeColor = Color.FromArgb(20, 38, 30);
 
             var semesters = _offerings.GetAvailableSemesters();
             if (semesters.Count == 0)
             {
                 _semID = 0;
-                lblScheduleSemester.Text = "No active semester";
-                btnNewSched.Text = "+ Create Semester";
-                btnNewSched.Enabled = true;
                 dgvSchedules.Rows.Clear();
                 UpdateActionButtons();
                 return;
             }
 
             _semID = semesters[0].SemID;
-            lblScheduleSemester.Text = semesters[0].DisplayName;
-            btnNewSched.Text = "+ Create Schedule";
-            btnNewSched.Enabled = true;
             LoadScheduleRows();
         }
 
@@ -158,21 +177,14 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             if (_semID <= 0) return;
             _rows = _schedules.GetScheduleRows(_semID);
-            string selectedCode = cmbSubjectCodeFilter.SelectedItem as string;
-            cmbSubjectCodeFilter.Items.Clear();
-            cmbSubjectCodeFilter.Items.Add("All Subject Codes");
-            foreach (string code in _rows.Select(x => x.SubjectCode).Distinct().OrderBy(x => x))
-                cmbSubjectCodeFilter.Items.Add(code);
-            cmbSubjectCodeFilter.SelectedItem = cmbSubjectCodeFilter.Items.Contains(selectedCode) ? selectedCode : "All Subject Codes";
             ApplyFilters();
         }
 
         private void ApplyFilters()
         {
-            if (_semID <= 0 || cmbSubjectCodeFilter.SelectedItem == null) return;
-            string subjectCode = cmbSubjectCodeFilter.SelectedItem.ToString();
+            if (_semID <= 0) return;
             string search = txtSearch.Text.Trim();
-            string timeSearch = txtTime.Text.Trim();
+            string timeSearch = NormalizeTimeFilter(txtTime.Text.Trim());
             string meridiem = cmbMeridiem.SelectedItem?.ToString() ?? "All";
             int? selectedMeetingID = dgvSchedules.SelectedRows.Count > 0
                 ? (dgvSchedules.SelectedRows[0].Tag as SchedulingContext.ScheduleViewRow)?.MeetingID
@@ -182,7 +194,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             foreach (var row in _rows)
             {
                 if (_selectedDays.Count > 0 && !MatchesDays(row.Day)) continue;
-                if (subjectCode != "All Subject Codes" && !string.Equals(subjectCode, row.SubjectCode, StringComparison.OrdinalIgnoreCase)) continue;
                 if (timeSearch.Length > 0 && row.Time.IndexOf(timeSearch, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 if (meridiem != "All" && row.Time.IndexOf(meridiem, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 if (!MatchesSearch(row, search)) continue;
@@ -203,6 +214,17 @@ namespace IT13_Room_Assignment_Monitoring_System
             if (string.IsNullOrEmpty(search)) return true;
             string searchable = $"{row.Subject} {row.SubjectCode} {row.Faculty} {row.Room} {row.Day}";
             return searchable.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static string NormalizeTimeFilter(string timeSearch)
+        {
+            int colonIndex = timeSearch.IndexOf(':');
+            if (colonIndex <= 0) return timeSearch;
+
+            string hourText = timeSearch.Substring(0, colonIndex);
+            int hour;
+            if (!int.TryParse(hourText, out hour)) return timeSearch;
+            return hour.ToString("D2") + timeSearch.Substring(colonIndex);
         }
 
         private bool MatchesDays(string scheduleDays) =>
@@ -243,59 +265,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                 }
             }
         }
-        private void btnNewSched_Click(object sender, EventArgs e)
-        {
-            if (SessionManager.IsViewingHistoricalSemester)
-            {
-                MessageBox.Show("You are viewing an archived semester. Switch back to the current semester to assign faculty.",
-                    "Archived Semester", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-            if (_semID <= 0)
-            {
-                MessageBox.Show("Configure an available academic semester first.",
-                    "No Academic Semester", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            var faculty = _faculty.GetFacultyMembers();
-            var offerings = _faculty.GetAvailableOfferings(_semID);
-            if (faculty.Count == 0 || offerings.Count == 0)
-            {
-                MessageBox.Show("Configure faculty and unassigned subject offerings first.",
-                    "Missing Records", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            string[] facultyOptions = faculty.ConvertAll(x => x.DisplayName).ToArray();
-            string[] offeringOptions = offerings.ConvertAll(x => x.DisplayName).ToArray();
-            using (var dlg = new SampleEntryDialog("Assign Faculty to Subject Offering", new[]
-            {
-                ("Faculty", facultyOptions[0], facultyOptions),
-                ("Subject Offering", offeringOptions[0], offeringOptions)
-            }))
-            {
-                if (dlg.ShowDialog() != DialogResult.OK) return;
-                var selectedFaculty = faculty.Find(x => x.DisplayName == dlg.Values["Faculty"]);
-                var selectedOffering = offerings.Find(x => x.DisplayName == dlg.Values["Subject Offering"]);
-                if (selectedFaculty == null || selectedOffering == null)
-                {
-                    MessageBox.Show("Select a valid faculty member and subject offering.",
-                        "Invalid Assignment", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                if (_faculty.AssignFacultyToOffering(selectedFaculty.UserProfileID, selectedOffering.OfferID))
-                {
-                    ResetFiltersAndReload();
-                    MessageBox.Show("The assignment request was sent to " + selectedFaculty.FacultyName + ".",
-                        "Request Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-        }
         private void ResetFiltersAndReload()
         {
-            if (cmbSubjectCodeFilter.Items.Count > 0) cmbSubjectCodeFilter.SelectedIndex = 0;
             txtSearch.Clear();
             txtTime.Clear();
             cmbMeridiem.SelectedIndex = 0;
@@ -307,7 +278,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void UpdateActionButtons()
         {
             bool selected = dgvSchedules.SelectedRows.Count > 0 && _semID > 0 && !SessionManager.IsViewingHistoricalSemester;
-            SetActionButtonState(btnAddSlots, selected);
             SetActionButtonState(btnEditSchedule, selected);
             SetActionButtonState(btnDeleteSchedule, selected);
         }
@@ -315,8 +285,8 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void SetActionButtonState(Button button, bool enabled)
         {
             button.Enabled = enabled;
-            button.BackColor = enabled ? btnNewSched.BackColor : Color.FromArgb(229, 233, 231);
-            button.ForeColor = enabled ? btnNewSched.ForeColor : Theme.TextSecondary;
+            button.BackColor = enabled ? Theme.Primary : Color.FromArgb(229, 233, 231);
+            button.ForeColor = enabled ? Color.White : Theme.TextSecondary;
             button.Cursor = enabled ? Cursors.Hand : Cursors.Default;
         }
 
