@@ -325,6 +325,14 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void lnkSignOut_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             SessionManager.Logout();
+
+            MessageBox.Show(
+                "Logged out successfully.",
+                "Log out",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information
+                );
+
             Application.Restart();
         }
     }

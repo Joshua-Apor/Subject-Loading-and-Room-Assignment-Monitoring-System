@@ -152,6 +152,8 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
 
         private void LoadSchedule()
         {
+            _grid.Rows.Clear();
+
             var user = SessionManager.CurrentUser;
             _facultyProfileID = 0;
             _semesterID = 0;
