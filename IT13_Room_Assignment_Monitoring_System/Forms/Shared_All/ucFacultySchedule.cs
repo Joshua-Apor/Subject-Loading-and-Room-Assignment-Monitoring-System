@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Printing;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
@@ -29,7 +30,7 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
         }
 
         private Label _heading;
-        private DataGridView _grid;
+        private ScheduleCalendarDialog.MergedCalendarGrid _grid;
         private readonly FacultyLoadingContext _facultyContext = new FacultyLoadingContext();
 
         private Button _pendingButton;
@@ -77,6 +78,11 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                 TimeSlot slot = slots[i];
                 int row = _grid.Rows.Add(DateTime.Today.Add(slot.Start).ToString("h:mm tt") + " - " +
                     DateTime.Today.Add(slot.End).ToString("h:mm tt"));
+                _grid.Rows[row].Tag = new ScheduleCalendarDialog.CalendarTimeSlot
+                {
+                    Start = slot.Start,
+                    End = slot.End
+                };
                 _grid.Rows[row].DefaultCellStyle.BackColor = row % 2 == 0
                     ? Color.White
                     : Color.FromArgb(249, 252, 250);
@@ -288,6 +294,15 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                         : Color.FromArgb(249, 252, 250);
             }
 
+            for (int rowIndex = 0; rowIndex < slots.Count; rowIndex++)
+            {
+                _grid.Rows[rowIndex].Tag = new ScheduleCalendarDialog.CalendarTimeSlot
+                {
+                    Start = slots[rowIndex].Start,
+                    End = slots[rowIndex].End
+                };
+            }
+
             foreach (ScheduleEntry entry in entries)
             {
                 int dayIndex = Array.IndexOf(
@@ -320,6 +335,14 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
                     }
                 }
             }
+
+            _grid.MergeEntries(entries.Select(entry => new ScheduleCalendarDialog.ScheduleSlotEntry
+            {
+                Day = entry.Day,
+                Start = entry.Start,
+                End = entry.End,
+                Details = entry.Details
+            }).ToList(), new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" });
         }
 
         private List<ScheduleEntry> ReadEntries(int profileID)

@@ -109,7 +109,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     conn.Open();
 
                     string qry = @"SELECT * FROM `user`
-                                   ORDER BY last_name, first_name";
+                                   ORDER BY userID ASC";
 
                     using (MySqlCommand cmd = new MySqlCommand(qry, conn))
                     using (MySqlDataReader reader = cmd.ExecuteReader())
