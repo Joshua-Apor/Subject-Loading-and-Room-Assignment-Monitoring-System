@@ -199,9 +199,12 @@ namespace IT13_Room_Assignment_Monitoring_System
                 visibleButtons.Add(btnNavFaculty);
             }
 
-            // Rooms: Admin, Registrar and Faculty.
+            // Rooms for admins/registrars; personal schedule for faculty.
             if (isAdmin || isRegistrar || isFaculty)
             {
+                btnNavRooms.Text = isFaculty
+                    ? "  My Schedule"
+                    : "  Rooms and Availability";
                 btnNavRooms.Visible = true;
                 visibleButtons.Add(btnNavRooms);
             }
@@ -209,6 +212,10 @@ namespace IT13_Room_Assignment_Monitoring_System
             // Class Schedules: All roles.
             btnNavSchedules.Visible = true;
             visibleButtons.Add(btnNavSchedules);
+
+            // View All Schedules: All roles.
+            btnNavAllSchedules.Visible = true;
+            visibleButtons.Add(btnNavAllSchedules);
 
             // Reports: Admin and Registrar.
             if (isAdmin || isRegistrar)

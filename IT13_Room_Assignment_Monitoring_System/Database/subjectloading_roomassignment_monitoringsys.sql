@@ -162,6 +162,7 @@ CREATE TABLE IF NOT EXISTS `schedule_rejection` (
     `rejectionID` INT AUTO_INCREMENT PRIMARY KEY,
     `userProfileID` INT NOT NULL,
     `offerID` INT NOT NULL,
+    `reason` text NOT NULL,
     `rejected_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT `fk_rejection_profile` FOREIGN KEY (`userProfileID`) REFERENCES `user_profile`(`userProfileID`) ON DELETE CASCADE,
     CONSTRAINT `fk_rejection_offer` FOREIGN KEY (`offerID`) REFERENCES `subject_offer`(`offerID`) ON DELETE CASCADE
