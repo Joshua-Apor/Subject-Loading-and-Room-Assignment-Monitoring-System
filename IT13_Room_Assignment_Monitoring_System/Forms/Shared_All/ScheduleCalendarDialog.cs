@@ -20,7 +20,13 @@ namespace IT13_Room_Assignment_Monitoring_System
             public TimeSpan Start { get; set; }
             public TimeSpan End { get; set; }
             public string Details { get; set; }
+
+            // Assignment request the faculty member has not accepted yet.
+            public bool IsPending { get; set; }
         }
+
+        // Marks a grid cell as pending so that exports leave it out.
+        private const string PendingTag = "Pending";
 
         private sealed class CalendarTimeSlot
         {
@@ -36,7 +42,9 @@ namespace IT13_Room_Assignment_Monitoring_System
             IWin32Window owner,
             string windowTitle,
             string headerText,
-            List<ScheduleSlotEntry> entries)
+            List<ScheduleSlotEntry> entries,
+            Func<IWin32Window, string, TimeSpan, TimeSpan, bool> assignAtSlot = null,
+            Func<List<ScheduleSlotEntry>> reloadEntries = null)
         {
             string[] days =
             {
@@ -164,6 +172,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                         " – " +
                         end.ToString("h:mm tt"));
 
+                    grid.Rows[rowIndex].Tag = slot;
+
                     grid.Rows[rowIndex]
                         .DefaultCellStyle.BackColor =
                         rowIndex % 2 == 0
@@ -175,43 +185,50 @@ namespace IT13_Room_Assignment_Monitoring_System
                 // POPULATE FACULTY SCHEDULE
                 // ==========================================
 
-                foreach (ScheduleSlotEntry entry in entries)
+                PopulateEntries(grid, days, entries);
+
+                // ==========================================
+                // "ASSIGN SUBJECT" ON EMPTY SLOTS
+                // ==========================================
+
+                ContextMenuStrip slotMenu = null;
+
+                if (assignAtSlot != null)
                 {
-                    int dayIndex = Array.IndexOf(days, entry.Day);
+                    slotMenu = new ContextMenuStrip();
+                    int menuRow = -1;
+                    int menuColumn = -1;
 
-                    if (dayIndex < 0)
-                        continue;
-
-                    int columnIndex = dayIndex + 1;
-
-                    for (int rowIndex = 0;
-                        rowIndex < slots.Count;
-                        rowIndex++)
+                    slotMenu.Items.Add("Assign Subject", null, (s, e) =>
                     {
-                        CalendarTimeSlot slot = slots[rowIndex];
+                        var slot = (CalendarTimeSlot)grid.Rows[menuRow].Tag;
 
-                        if (entry.Start < slot.End &&
-                            entry.End > slot.Start)
-                        {
-                            string existing = Convert.ToString(
-                                grid.Rows[rowIndex]
-                                    .Cells[columnIndex].Value);
+                        bool assigned = assignAtSlot(
+                            calendar, days[menuColumn - 1],
+                            slot.Start, slot.End);
 
-                            grid.Rows[rowIndex]
-                                .Cells[columnIndex].Value =
-                                string.IsNullOrEmpty(existing)
-                                    ? entry.Details
-                                    : existing + "\n\n" + entry.Details;
+                        if (assigned && reloadEntries != null)
+                            PopulateEntries(grid, days, reloadEntries());
+                    });
 
-                            grid.Rows[rowIndex]
-                                .Cells[columnIndex].Style.BackColor =
-                                Color.FromArgb(220, 252, 231);
+                    grid.CellMouseClick += (s, e) =>
+                    {
+                        // Skip the header row and the Time column.
+                        if (e.RowIndex < 0 || e.ColumnIndex < 1)
+                            return;
 
-                            grid.Rows[rowIndex]
-                                .Cells[columnIndex].Style.ForeColor =
-                                Color.FromArgb(16, 61, 44);
-                        }
-                    }
+                        DataGridViewCell cell =
+                            grid.Rows[e.RowIndex].Cells[e.ColumnIndex];
+
+                        grid.CurrentCell = cell;
+
+                        if (!string.IsNullOrEmpty(Convert.ToString(cell.Value)))
+                            return;
+
+                        menuRow = e.RowIndex;
+                        menuColumn = e.ColumnIndex;
+                        slotMenu.Show(Cursor.Position);
+                    };
                 }
 
                 // ==========================================
@@ -309,7 +326,70 @@ namespace IT13_Room_Assignment_Monitoring_System
                 calendar.Controls.Add(heading);
 
                 calendar.ShowDialog(owner);
+                slotMenu?.Dispose();
             }
+        }
+
+        // ==========================================
+        // FILL THE GRID WITH CLASSES
+        // ==========================================
+
+        private static void PopulateEntries(
+            DataGridView grid,
+            string[] days,
+            List<ScheduleSlotEntry> entries)
+        {
+            // Clear first so the grid can be refreshed after an assignment.
+            foreach (DataGridViewRow row in grid.Rows)
+            {
+                for (int c = 1; c < row.Cells.Count; c++)
+                {
+                    row.Cells[c].Value = null;
+                    row.Cells[c].Tag = null;
+                    row.Cells[c].Style.BackColor = Color.Empty;
+                    row.Cells[c].Style.ForeColor = Color.Empty;
+                }
+            }
+
+            foreach (ScheduleSlotEntry entry in entries)
+            {
+                int dayIndex = Array.IndexOf(days, entry.Day);
+
+                if (dayIndex < 0)
+                    continue;
+
+                foreach (DataGridViewRow row in grid.Rows)
+                {
+                    var slot = (CalendarTimeSlot)row.Tag;
+
+                    if (entry.Start >= slot.End || entry.End <= slot.Start)
+                        continue;
+
+                    DataGridViewCell cell = row.Cells[dayIndex + 1];
+                    string existing = Convert.ToString(cell.Value);
+
+                    cell.Value = string.IsNullOrEmpty(existing)
+                        ? entry.Details
+                        : existing + "\n\n" + entry.Details;
+
+                    cell.Tag = entry.IsPending ? PendingTag : null;
+
+                    cell.Style.BackColor = entry.IsPending
+                        ? Color.FromArgb(254, 243, 199)
+                        : Color.FromArgb(220, 252, 231);
+
+                    cell.Style.ForeColor = entry.IsPending
+                        ? Color.FromArgb(120, 53, 15)
+                        : Color.FromArgb(16, 61, 44);
+                }
+            }
+        }
+
+        private static string ExportText(DataGridViewCell cell)
+        {
+            return PendingTag.Equals(cell.Tag)
+                ? ""
+                : Convert.ToString(cell.Value) ?? "";
         }
 
         // ==========================================
@@ -376,8 +456,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                         sb.AppendLine(string.Join(",",
                             row.Cells
                                 .Cast<DataGridViewCell>()
-                                .Select(c => CsvEscape(
-                                    c.Value?.ToString() ?? ""))));
+                                .Select(c => CsvEscape(ExportText(c)))));
                     }
 
                     File.WriteAllText(
@@ -610,7 +689,8 @@ namespace IT13_Room_Assignment_Monitoring_System
                                             row.Cells[c]
                                                 .InheritedStyle.BackColor;
 
-                                        if (cellColor.IsEmpty)
+                                        if (cellColor.IsEmpty ||
+                                            PendingTag.Equals(row.Cells[c].Tag))
                                         {
                                             cellColor =
                                                 currentRow % 2 == 0
@@ -627,8 +707,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                                         }
 
                                         string value =
-                                            Convert.ToString(
-                                                row.Cells[c].Value) ?? "";
+                                            ExportText(row.Cells[c]);
 
                                         RectangleF textRect =
                                             new RectangleF(
@@ -820,7 +899,50 @@ namespace IT13_Room_Assignment_Monitoring_System
             int userProfileID,
             string facultyName,
             string departmentName,
-            int semID = 0)
+            int semID = 0,
+            Func<IWin32Window, string, TimeSpan, TimeSpan, bool> assignAtSlot = null)
+        {
+            int effectiveSem = semID > 0
+                ? semID
+                : SessionManager.SelectedSemID;
+
+            List<ScheduleSlotEntry> entries =
+                LoadFacultyEntries(userProfileID, effectiveSem);
+
+            // Pending requests are shown only to whoever can assign,
+            // so those slots don't look empty.
+            Func<List<ScheduleSlotEntry>> reloadEntries = null;
+
+            if (assignAtSlot != null)
+            {
+                reloadEntries = () =>
+                {
+                    var all = LoadFacultyEntries(userProfileID, effectiveSem);
+                    all.AddRange(LoadPendingEntries(userProfileID, effectiveSem));
+                    return all;
+                };
+
+                entries = reloadEntries();
+            }
+
+            string deptPart =
+                string.IsNullOrWhiteSpace(departmentName)
+                    ? ""
+                    : $"  ·  {departmentName}";
+
+            ShowSchedule(
+                owner,
+                $"Teaching Schedule — {facultyName}",
+                $"{facultyName}{deptPart}\n" +
+                "Monday to Saturday  ·  7:00 AM to 9:30 PM",
+                entries,
+                assignAtSlot,
+                reloadEntries);
+        }
+
+        private static List<ScheduleSlotEntry> LoadFacultyEntries(
+            int userProfileID,
+            int semID)
         {
             const string sql = @"
                 SELECT m.day_of_week, m.start_time, m.end_time,
@@ -853,10 +975,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                     'Thursday','Friday','Saturday'),
                     m.start_time;";
 
-            int effectiveSem = semID > 0
-                ? semID
-                : SessionManager.SelectedSemID;
-
             var entries = new List<ScheduleSlotEntry>();
 
             using (var conn = new MySqlConnection(
@@ -867,7 +985,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     "@profileID", userProfileID);
 
                 cmd.Parameters.AddWithValue(
-                    "@semID", effectiveSem);
+                    "@semID", semID);
 
                 conn.Open();
 
@@ -889,17 +1007,57 @@ namespace IT13_Room_Assignment_Monitoring_System
                 }
             }
 
-            string deptPart =
-                string.IsNullOrWhiteSpace(departmentName)
-                    ? ""
-                    : $"  ·  {departmentName}";
+            return entries;
+        }
 
-            ShowSchedule(
-                owner,
-                $"Teaching Schedule — {facultyName}",
-                $"{facultyName}{deptPart}\n" +
-                "Monday to Saturday  ·  7:00 AM to 9:30 PM",
-                entries);
+        private static List<ScheduleSlotEntry> LoadPendingEntries(
+            int userProfileID,
+            int semID)
+        {
+            const string sql = @"
+                SELECT m.day_of_week, m.start_time, m.end_time,
+                       m.component_type, so.subject_code, s.title,
+                       r.room_number
+                FROM faculty_load fl
+                INNER JOIN subject_offer so ON so.offerID = fl.offerID
+                INNER JOIN subject s ON s.subjectID = so.subjectID
+                INNER JOIN offering_meeting m ON m.offerID = so.offerID
+                INNER JOIN room r ON r.roomID = m.roomID
+                WHERE fl.userProfileID = @profileID
+                  AND fl.approval_status = 'Pending'
+                  AND so.semID = @semID;";
+
+            var entries = new List<ScheduleSlotEntry>();
+
+            using (var conn = new MySqlConnection(
+                MySQLConnection.GetConnectionString()))
+            using (var cmd = new MySqlCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@profileID", userProfileID);
+                cmd.Parameters.AddWithValue("@semID", semID);
+
+                conn.Open();
+
+                using (var r = cmd.ExecuteReader())
+                {
+                    while (r.Read())
+                    {
+                        entries.Add(new ScheduleSlotEntry
+                        {
+                            Day = r["day_of_week"].ToString(),
+                            Start = (TimeSpan)r["start_time"],
+                            End = (TimeSpan)r["end_time"],
+                            Details =
+                                $"{r["subject_code"]} - {r["title"]} " +
+                                $"({r["component_type"]})\n" +
+                                $"Room {r["room_number"]} · Pending",
+                            IsPending = true
+                        });
+                    }
+                }
+            }
+
+            return entries;
         }
     }
 }
