@@ -1,5 +1,7 @@
+
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using IT13_Room_Assignment_Monitoring_System.Forms.Shared_All;
+using IT13_Room_Assignment_Monitoring_System.Forms.Shared_AdminRegistrar;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -27,6 +29,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             NavTarget.Rooms,
             NavTarget.Schedules,
             NavTarget.Reports,
+            NavTarget.ScheduleRejections,
             NavTarget.SemHistory,
             NavTarget.Users,
         };
@@ -63,7 +66,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
 
             _role = SessionManager.CurrentUser.Role;
-
             _username = GetCurrentUserFullName();
 
             SessionManager.AcademicSemesterChanged += AcademicSemesterChanged;
@@ -77,7 +79,6 @@ namespace IT13_Room_Assignment_Monitoring_System
             lnkProfile.BringToFront();
 
             ApplyRoleNavigation();
-
             NavigateTo(NavTarget.Dashboard);
         }
 
@@ -131,6 +132,9 @@ namespace IT13_Room_Assignment_Monitoring_System
                 case NavTarget.Reports:
                     return btnNavReports;
 
+                case NavTarget.ScheduleRejections:
+                    return btnNavScheduleRejections;
+
                 case NavTarget.SemHistory:
                     return btnNavSemesterHistory;
 
@@ -142,35 +146,139 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
         }
 
+
+
         private void ApplyRoleNavigation()
         {
-            int y = btnNavDashboard.Top;
-            int step = btnNavSubjects.Top - btnNavDashboard.Top;
+            bool isAdmin = string.Equals(
+                _role, "Admin", StringComparison.OrdinalIgnoreCase);
 
+            bool isRegistrar = string.Equals(
+                _role, "Registrar", StringComparison.OrdinalIgnoreCase);
+
+            bool isFaculty = string.Equals(
+                _role, "Faculty", StringComparison.OrdinalIgnoreCase);
+
+            List<Button> visibleButtons = new List<Button>();
+
+            // Hide all navigation buttons first.
             foreach (NavTarget target in NavOrder)
             {
                 Button button = GetNavButton(target);
 
-                if (button == null)
-                    continue;
+                if (button != null)
+                    button.Visible = false;
+            }
 
-                bool allowed = SessionManager.CanAccess(target);
+            // Dashboard: All roles.
+            btnNavDashboard.Visible = true;
+            visibleButtons.Add(btnNavDashboard);
 
-                if (target == NavTarget.Rooms && SessionManager.IsFaculty())
-                {
-                    button.Text = "  View Schedule";
-                    allowed = true;
-                }
+            // Subjects: Admin only.
+            if (isAdmin)
+            {
+                btnNavSubjects.Visible = true;
+                visibleButtons.Add(btnNavSubjects);
+            }
 
-                button.Visible = allowed;
+            // Subject Offerings: Admin and Registrar.
+            if (isAdmin || isRegistrar)
+            {
+                btnNavSubjectOfferings.Visible = true;
+                visibleButtons.Add(btnNavSubjectOfferings);
+            }
 
-                if (allowed)
-                {
-                    button.Top = y;
-                    y += step;
-                }
+            // Faculty Loading: Admin and Registrar.
+            if (isAdmin || isRegistrar)
+            {
+                btnNavFaculty.Visible = true;
+                visibleButtons.Add(btnNavFaculty);
+            }
+
+            // Rooms: Admin, Registrar and Faculty.
+            if (isAdmin || isRegistrar || isFaculty)
+            {
+                btnNavRooms.Visible = true;
+                visibleButtons.Add(btnNavRooms);
+            }
+
+            // Class Schedules: All roles.
+            btnNavSchedules.Visible = true;
+            visibleButtons.Add(btnNavSchedules);
+
+            // Reports: Admin and Registrar.
+            if (isAdmin || isRegistrar)
+            {
+                btnNavReports.Visible = true;
+                visibleButtons.Add(btnNavReports);
+            }
+
+            // Schedule Rejections: Admin and Registrar.
+            if (isAdmin || isRegistrar)
+            {
+                btnNavScheduleRejections.Visible = true;
+                visibleButtons.Add(btnNavScheduleRejections);
+            }
+
+            // Semester History: All roles.
+            btnNavSemesterHistory.Visible = true;
+            visibleButtons.Add(btnNavSemesterHistory);
+
+            // User Accounts: Admin only.
+            if (isAdmin)
+            {
+                btnNavUsers.Visible = true;
+                visibleButtons.Add(btnNavUsers);
+            }
+
+            // Calculate available sidebar space.
+            int startY = pnlBrandBox.Bottom + 18;
+
+            int bottomY = pnlSidebar.ClientSize.Height
+                          - pnlSidebarFooter.Height - 10;
+
+            int availableHeight = bottomY - startY;
+
+            int count = visibleButtons.Count;
+
+            if (count == 0)
+                return;
+
+            int buttonHeight = 58;
+            int gap = 12;
+
+            // Reduce button spacing and height when necessary.
+            while ((count * buttonHeight) +
+                   ((count - 1) * gap) > availableHeight)
+            {
+                if (gap > 0)
+                    gap--;
+                else if (buttonHeight > 35)
+                    buttonHeight--;
+                else
+                    break;
+            }
+
+            // Position all visible buttons.
+            int y = startY;
+
+            foreach (Button button in visibleButtons)
+            {
+                button.SetBounds(
+                    18,
+                    y,
+                    pnlSidebar.ClientSize.Width - 36,
+                    buttonHeight
+                );
+
+                button.BringToFront();
+
+                y += buttonHeight + gap;
             }
         }
+
+
+
 
         public void NavigateTo(NavTarget target)
         {
@@ -239,6 +347,12 @@ namespace IT13_Room_Assignment_Monitoring_System
                     view = new ucReports();
                     break;
 
+                case NavTarget.ScheduleRejections:
+                    title = "Schedule Rejections";
+                    subtitle = "View rejected faculty schedule submissions and rejection reasons";
+                    view = new ucScheduleRejections();
+                    break;
+
                 case NavTarget.Users:
                     title = "User Management";
                     subtitle = "Manage Admin, Registrar, and Faculty system accounts";
@@ -260,9 +374,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     profileView.ProfileUpdated += (s, args) =>
                     {
                         if (SessionManager.CurrentUser != null)
-                        {
                             UpdateSidebarUserInfo();
-                        }
                     };
 
                     view = profileView;
@@ -409,6 +521,11 @@ namespace IT13_Room_Assignment_Monitoring_System
             NavigateTo(NavTarget.Reports);
         }
 
+        private void btnNavScheduleRejections_Click(object sender, EventArgs e)
+        {
+            NavigateTo(NavTarget.ScheduleRejections);
+        }
+
         private void btnNavUsers_Click(object sender, EventArgs e)
         {
             NavigateTo(NavTarget.Users);
@@ -426,18 +543,19 @@ namespace IT13_Room_Assignment_Monitoring_System
             LinkLabelLinkClickedEventArgs e)
         {
             SessionManager.Logout();
+
             MessageBox.Show(
                 "You have successfully logged out.",
                 "Logged Out",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
+
             ReturnToLogin = true;
             Close();
         }
 
         private void lblUserInfo_Click(object sender, EventArgs e)
         {
-
         }
     }
 }

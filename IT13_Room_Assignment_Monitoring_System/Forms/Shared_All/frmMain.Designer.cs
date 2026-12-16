@@ -21,6 +21,7 @@
         private System.Windows.Forms.Button btnNavReports;
         private System.Windows.Forms.Button btnNavUsers;
         private System.Windows.Forms.Button btnNavSemesterHistory;
+        private System.Windows.Forms.Button btnNavScheduleRejections;
         private System.Windows.Forms.Panel pnlTopBar;
         private System.Windows.Forms.Label lblPageTitle;
         private System.Windows.Forms.Label lblPageSub;
@@ -53,6 +54,7 @@
             this.picLogo = new System.Windows.Forms.PictureBox();
             this.lblBrandSub = new System.Windows.Forms.Label();
             this.lblBrand = new System.Windows.Forms.Label();
+            this.btnNavScheduleRejections = new System.Windows.Forms.Button();
             this.pnlTopBar = new System.Windows.Forms.Panel();
             this.lblTermBadge = new System.Windows.Forms.Label();
             this.lblPageSub = new System.Windows.Forms.Label();
@@ -79,6 +81,7 @@
             this.pnlSidebar.Controls.Add(this.btnNavDashboard);
             this.pnlSidebar.Controls.Add(this.pnlSidebarFooter);
             this.pnlSidebar.Controls.Add(this.pnlBrandBox);
+            this.pnlSidebar.Controls.Add(this.btnNavScheduleRejections);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
@@ -95,7 +98,7 @@
             this.btnNavSemesterHistory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavSemesterHistory.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavSemesterHistory.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
-            this.btnNavSemesterHistory.Location = new System.Drawing.Point(21, 769);
+            this.btnNavSemesterHistory.Location = new System.Drawing.Point(21, 694);
             this.btnNavSemesterHistory.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.btnNavSemesterHistory.Name = "btnNavSemesterHistory";
             this.btnNavSemesterHistory.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
@@ -135,7 +138,7 @@
             this.btnNavUsers.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavUsers.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnNavUsers.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
-            this.btnNavUsers.Location = new System.Drawing.Point(21, 694);
+            this.btnNavUsers.Location = new System.Drawing.Point(21, 769);
             this.btnNavUsers.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.btnNavUsers.Name = "btnNavUsers";
             this.btnNavUsers.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
@@ -320,7 +323,7 @@
             this.lblUserInfo.Location = new System.Drawing.Point(24, 15);
             this.lblUserInfo.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblUserInfo.Name = "lblUserInfo";
-            this.lblUserInfo.Size = new System.Drawing.Size(156, 46);
+            this.lblUserInfo.Size = new System.Drawing.Size(173, 46);
             this.lblUserInfo.TabIndex = 1;
             this.lblUserInfo.Text = "System Administrator\r\nAdmin";
             this.lblUserInfo.Click += new System.EventHandler(this.lblUserInfo_Click);
@@ -374,6 +377,26 @@
             this.lblBrand.TabIndex = 1;
             this.lblBrand.Text = "PLACEHOLDER";
             this.lblBrand.Visible = false;
+            // 
+            // btnNavScheduleRejections
+            // 
+            this.btnNavScheduleRejections.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
+            this.btnNavScheduleRejections.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavScheduleRejections.FlatAppearance.BorderSize = 0;
+            this.btnNavScheduleRejections.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(126)))), ((int)(((byte)(87)))));
+            this.btnNavScheduleRejections.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavScheduleRejections.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnNavScheduleRejections.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
+            this.btnNavScheduleRejections.Location = new System.Drawing.Point(21, 847);
+            this.btnNavScheduleRejections.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.btnNavScheduleRejections.Name = "btnNavScheduleRejections";
+            this.btnNavScheduleRejections.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
+            this.btnNavScheduleRejections.Size = new System.Drawing.Size(330, 68);
+            this.btnNavScheduleRejections.TabIndex = 11;
+            this.btnNavScheduleRejections.Text = "  Schedule Rejections";
+            this.btnNavScheduleRejections.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnNavScheduleRejections.UseVisualStyleBackColor = false;
+            this.btnNavScheduleRejections.Click += new System.EventHandler(this.btnNavScheduleRejections_Click);
             // 
             // pnlTopBar
             // 
@@ -462,5 +485,6 @@
             this.ResumeLayout(false);
 
         }
+
     }
 }

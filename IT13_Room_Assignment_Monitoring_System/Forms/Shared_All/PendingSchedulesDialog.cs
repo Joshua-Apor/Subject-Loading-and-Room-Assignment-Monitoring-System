@@ -1,4 +1,5 @@
-﻿using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+﻿
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -21,7 +22,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         private readonly Button _btnReject = new Button();
         private readonly Button _btnClose = new Button();
 
-        /// <summary>True when at least one schedule was accepted or rejected.</summary>
         public bool Changed { get; private set; }
 
         public PendingSchedulesDialog(int userProfileID, int semID)
@@ -47,6 +47,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 AutoSize = true,
                 Location = new Point(20, 14)
             };
+
             var subtitle = new Label
             {
                 Text = "Assignment requests from the admin. Accept to add a schedule to your load, or reject to return it for reassignment.",
@@ -72,10 +73,17 @@ namespace IT13_Room_Assignment_Monitoring_System
             _btnAccept.Click += (s, e) => Respond(true);
             _btnReject.Click += (s, e) => Respond(false);
             _btnClose.Click += (s, e) => Close();
+
             CancelButton = _btnClose;
 
-            Controls.AddRange(new Control[] { title, subtitle, _grid, _lblEmpty, _btnAccept, _btnReject, _btnClose });
+            Controls.AddRange(new Control[]
+            {
+                title, subtitle, _grid, _lblEmpty,
+                _btnAccept, _btnReject, _btnClose
+            });
+
             _lblEmpty.BringToFront();
+
             FormClosed += (s, e) => SessionManager.AcademicSemesterChanged -= AcademicSemesterChanged;
             SessionManager.AcademicSemesterChanged += AcademicSemesterChanged;
 
@@ -114,17 +122,47 @@ namespace IT13_Room_Assignment_Monitoring_System
             _grid.GridColor = Theme.Border;
             _grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
 
-            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "colCode", HeaderText = "Subject Code", Width = 110 });
-            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "colTitle", HeaderText = "Subject", Width = 230 });
-            _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "colUnits", HeaderText = "Units", Width = 80 });
-            var schedule = new DataGridViewTextBoxColumn { Name = "colSchedule", HeaderText = "Schedule", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill };
+            _grid.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colCode",
+                HeaderText = "Subject Code",
+                Width = 110
+            });
+
+            _grid.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colTitle",
+                HeaderText = "Subject",
+                Width = 230
+            });
+
+            _grid.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "colUnits",
+                HeaderText = "Units",
+                Width = 80
+            });
+
+            var schedule = new DataGridViewTextBoxColumn
+            {
+                Name = "colSchedule",
+                HeaderText = "Schedule",
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+            };
+
             schedule.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             _grid.Columns.Add(schedule);
 
             _grid.SelectionChanged += (s, e) => UpdateButtons();
         }
 
-        private static void StyleButton(Button button, string text, Color back, Color fore, Point location, int width)
+        private static void StyleButton(
+            Button button,
+            string text,
+            Color back,
+            Color fore,
+            Point location,
+            int width)
         {
             button.Text = text;
             button.BackColor = back;
@@ -139,19 +177,29 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void LoadRows()
         {
-            List<FacultyLoadingContext.PendingLoad> loads = _context.GetPendingLoadsForFaculty(_userProfileID, _semID);
+            List<FacultyLoadingContext.PendingLoad> loads =
+                _context.GetPendingLoadsForFaculty(_userProfileID, _semID);
 
             _grid.Rows.Clear();
+
             foreach (var load in loads)
             {
                 string units = load.Units + (load.IsOverload ? " (overload)" : "");
                 string meetings = (load.Meetings ?? "").Replace(" || ", Environment.NewLine);
-                int index = _grid.Rows.Add(load.SubjectCode, load.SubjectTitle, units, meetings);
+
+                int index = _grid.Rows.Add(
+                    load.SubjectCode,
+                    load.SubjectTitle,
+                    units,
+                    meetings);
+
                 _grid.Rows[index].Tag = load;
             }
 
             _grid.ClearSelection();
-            if (_grid.Rows.Count > 0) _grid.Rows[0].Selected = true;
+
+            if (_grid.Rows.Count > 0)
+                _grid.Rows[0].Selected = true;
 
             _lblEmpty.Visible = _grid.Rows.Count == 0;
             UpdateButtons();
@@ -159,7 +207,10 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void UpdateButtons()
         {
-            bool canRespond = _grid.SelectedRows.Count > 0 && !SessionManager.IsViewingHistoricalSemester;
+            bool canRespond =
+                _grid.SelectedRows.Count > 0 &&
+                !SessionManager.IsViewingHistoricalSemester;
+
             SetEnabled(_btnAccept, canRespond, Theme.Primary, Color.White);
             SetEnabled(_btnReject, canRespond, Color.FromArgb(185, 28, 28), Color.White);
         }
@@ -176,32 +227,184 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             if (SessionManager.IsViewingHistoricalSemester) return;
             if (_grid.SelectedRows.Count == 0) return;
+
             var load = _grid.SelectedRows[0].Tag as FacultyLoadingContext.PendingLoad;
             if (load == null) return;
 
             string name = load.SubjectCode + " - " + load.SubjectTitle;
-            string question = accept
-                ? "Accept the schedule for " + name + "?"
-                : "Reject the schedule for " + name + "?\n\nIt will be returned to the admin so it can be assigned again.";
+            string reason = "";
 
-            if (MessageBox.Show(this, question, accept ? "Accept Schedule" : "Reject Schedule",
-                    MessageBoxButtons.YesNo, accept ? MessageBoxIcon.Question : MessageBoxIcon.Warning) != DialogResult.Yes)
-                return;
-
-            if (_context.RespondToPendingLoad(load.LoadID, _userProfileID, accept))
+            if (accept)
             {
-                Changed = true;
-                MessageBox.Show(this, accept ? "The schedule was accepted and added to your load." : "The schedule was rejected and returned for reassignment.",
-                    accept ? "Schedule Accepted" : "Schedule Rejected", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                string question = "Accept the schedule for " + name + "?";
+
+                if (MessageBox.Show(
+                    this,
+                    question,
+                    "Accept Schedule",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question) != DialogResult.Yes)
+                {
+                    return;
+                }
             }
             else
             {
-                MessageBox.Show(this, "Your response could not be saved. Refresh the list and try again.",
-                    "Response Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (!ShowRejectionReason(out reason))
+                    return;
+
+                string question =
+                    "Reject the schedule for " + name + "?\n\n" +
+                    "The schedule will be returned to the admin for reassignment.";
+
+                if (MessageBox.Show(
+                    this,
+                    question,
+                    "Confirm Rejection",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning) != DialogResult.Yes)
+                {
+                    return;
+                }
             }
 
-            // Reload either way so the list reflects the database (e.g. if it was already handled elsewhere).
+            if (_context.RespondToPendingLoad(
+                load.LoadID,
+                _userProfileID,
+                accept,
+                reason))
+            {
+                Changed = true;
+
+                MessageBox.Show(
+                    this,
+                    accept
+                        ? "The schedule was accepted and added to your load."
+                        : "The schedule was rejected and returned for reassignment.",
+                    accept ? "Schedule Accepted" : "Schedule Rejected",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            else
+            {
+                MessageBox.Show(
+                    this,
+                    "Your response could not be saved. Refresh the list and try again.",
+                    "Response Failed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+
             LoadRows();
+        }
+
+        private bool ShowRejectionReason(out string reason)
+        {
+            reason = "";
+            string enteredReason = "";
+
+            using (Form prompt = new Form())
+            {
+                prompt.Text = "Reason for Rejection";
+                prompt.StartPosition = FormStartPosition.CenterParent;
+                prompt.FormBorderStyle = FormBorderStyle.FixedDialog;
+                prompt.MaximizeBox = false;
+                prompt.MinimizeBox = false;
+                prompt.ShowInTaskbar = false;
+                prompt.ClientSize = new Size(440, 240);
+                prompt.BackColor = Theme.Background;
+                prompt.Font = new Font("Segoe UI", 9.5F);
+
+                Label label = new Label
+                {
+                    Text = "Please provide a reason for rejecting this schedule:",
+                    AutoSize = false,
+                    Location = new Point(18, 18),
+                    Size = new Size(404, 35),
+                    ForeColor = Theme.TextPrimary
+                };
+
+                TextBox textBox = new TextBox
+                {
+                    Location = new Point(18, 58),
+                    Size = new Size(404, 105),
+                    Multiline = true,
+                    ScrollBars = ScrollBars.Vertical,
+                    MaxLength = 2000,
+                    Font = new Font("Segoe UI", 10F)
+                };
+
+                Button submitButton = new Button();
+                Button cancelButton = new Button();
+
+                StyleButton(
+                    submitButton,
+                    "Submit",
+                    Theme.Primary,
+                    Color.White,
+                    new Point(176, 185),
+                    115);
+
+                StyleButton(
+                    cancelButton,
+                    "Cancel",
+                    Color.FromArgb(229, 233, 231),
+                    Theme.TextPrimary,
+                    new Point(307, 185),
+                    115);
+
+                bool submitted = false;
+
+                submitButton.Click += (s, e) =>
+                {
+                    string value = textBox.Text.Trim();
+
+                    if (string.IsNullOrWhiteSpace(value))
+                    {
+                        MessageBox.Show(
+                            prompt,
+                            "Please enter a reason before submitting.",
+                            "Reason Required",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+
+                        textBox.Focus();
+                        return;
+                    }
+
+                    enteredReason = value;
+                    submitted = true;
+                    prompt.DialogResult = DialogResult.OK;
+                    prompt.Close();
+                };
+
+                cancelButton.Click += (s, e) =>
+                {
+                    prompt.DialogResult = DialogResult.Cancel;
+                    prompt.Close();
+                };
+
+                prompt.Controls.AddRange(new Control[]
+                {
+                    label,
+                    textBox,
+                    submitButton,
+                    cancelButton
+                });
+
+                prompt.AcceptButton = submitButton;
+                prompt.CancelButton = cancelButton;
+
+                DialogResult result = prompt.ShowDialog(this);
+
+                if (result == DialogResult.OK && submitted)
+                {
+                    reason = enteredReason;
+                    return true;
+                }
+
+                return false;
+            }
         }
     }
 }
