@@ -28,10 +28,178 @@ namespace IT13_Room_Assignment_Monitoring_System
         // Marks a grid cell as pending so that exports leave it out.
         private const string PendingTag = "Pending";
 
-        private sealed class CalendarTimeSlot
+        public sealed class CalendarTimeSlot
         {
             public TimeSpan Start { get; set; }
             public TimeSpan End { get; set; }
+        }
+
+        private sealed class OfferingMeetingRecord
+        {
+            public string Day { get; set; }
+            public TimeSpan Start { get; set; }
+            public TimeSpan End { get; set; }
+            public string Component { get; set; }
+            public string Room { get; set; }
+        }
+
+        private sealed class CalendarBlock
+        {
+            public int DayIndex { get; set; }
+            public int DayCount { get; set; }
+            public int FirstRow { get; set; }
+            public int LastRow { get; set; }
+            public string Details { get; set; }
+            public bool IsPending { get; set; }
+        }
+
+        public sealed class MergedCalendarGrid : DataGridView
+        {
+            private readonly List<CalendarBlock> _blocks = new List<CalendarBlock>();
+
+            public void MergeEntries(IEnumerable<ScheduleSlotEntry> entries, string[] days)
+            {
+                _blocks.Clear();
+                entries = entries ?? Enumerable.Empty<ScheduleSlotEntry>();
+
+                foreach (DataGridViewRow row in Rows)
+                {
+                    if (row.Tag == null) continue;
+
+                    for (int c = 1; c < row.Cells.Count; c++)
+                    {
+                        if (string.IsNullOrEmpty(Convert.ToString(row.Cells[c].Value))) continue;
+                        row.Cells[c].Style.ForeColor = PendingTag.Equals(row.Cells[c].Tag)
+                            ? Color.FromArgb(120, 53, 15)
+                            : Color.FromArgb(16, 61, 44);
+                    }
+                }
+
+                var validEntries = entries
+                    .Where(entry => Array.IndexOf(days, entry.Day) >= 0 && entry.End > entry.Start)
+                    .ToList();
+
+                foreach (var group in validEntries.GroupBy(entry => new
+                {
+                    entry.Details,
+                    entry.Start,
+                    entry.End,
+                    entry.IsPending
+                }))
+                {
+                    List<int> groupDays = group
+                        .Select(entry => Array.IndexOf(days, entry.Day))
+                        .Distinct()
+                        .OrderBy(day => day)
+                        .Where(day => !validEntries.Any(other =>
+                            Array.IndexOf(days, other.Day) == day &&
+                            !(other.Details == group.Key.Details &&
+                              other.Start == group.Key.Start &&
+                              other.End == group.Key.End &&
+                              other.IsPending == group.Key.IsPending) &&
+                            other.Start < group.Key.End && other.End > group.Key.Start))
+                        .ToList();
+
+                    if (groupDays.Count == 0) continue;
+
+                    int firstDay = groupDays[0];
+                    int lastDay = firstDay;
+
+                    Action addBlock = () =>
+                    {
+                        List<int> rows = Rows.Cast<DataGridViewRow>()
+                            .Where(row =>
+                            {
+                                var slot = row.Tag as CalendarTimeSlot;
+                                return slot != null && group.Key.Start < slot.End && group.Key.End > slot.Start;
+                            })
+                            .Select(row => row.Index)
+                            .ToList();
+
+                        if (rows.Count == 0) return;
+
+                        _blocks.Add(new CalendarBlock
+                        {
+                            DayIndex = firstDay,
+                            DayCount = lastDay - firstDay + 1,
+                            FirstRow = rows.First(),
+                            LastRow = rows.Last(),
+                            Details = group.Key.Details,
+                            IsPending = group.Key.IsPending
+                        });
+                    };
+
+                    for (int i = 1; i < groupDays.Count; i++)
+                    {
+                        if (groupDays[i] == lastDay + 1)
+                        {
+                            lastDay = groupDays[i];
+                            continue;
+                        }
+
+                        addBlock();
+                        firstDay = lastDay = groupDays[i];
+                    }
+
+                    addBlock();
+                }
+
+                foreach (CalendarBlock block in _blocks)
+                {
+                    for (int rowIndex = block.FirstRow; rowIndex <= block.LastRow; rowIndex++)
+                    {
+                        for (int dayOffset = 0; dayOffset < block.DayCount; dayOffset++)
+                        {
+                            DataGridViewCell cell = Rows[rowIndex].Cells[block.DayIndex + dayOffset + 1];
+                            cell.Style.ForeColor = cell.Style.BackColor;
+                        }
+                    }
+                }
+
+                Invalidate();
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                base.OnPaint(e);
+
+                foreach (CalendarBlock block in _blocks)
+                {
+                    if (block.FirstRow < 0 || block.LastRow < block.FirstRow ||
+                        block.FirstRow >= Rows.Count || block.LastRow >= Rows.Count)
+                        continue;
+
+                    Rectangle first = GetCellDisplayRectangle(block.DayIndex + 1, block.FirstRow, false);
+                    Rectangle last = GetCellDisplayRectangle(block.DayIndex + block.DayCount, block.LastRow, false);
+                    if (first.Width <= 0 || first.Height <= 0 || last.Width <= 0 || last.Height <= 0)
+                        continue;
+
+                    Rectangle bounds = Rectangle.FromLTRB(first.Left, first.Top, last.Right, last.Bottom);
+                    Color fill = block.IsPending
+                        ? Color.FromArgb(254, 243, 199)
+                        : Color.FromArgb(220, 252, 231);
+
+                    using (var brush = new SolidBrush(fill))
+                        e.Graphics.FillRectangle(brush, bounds);
+                    using (var pen = new Pen(Color.LightGray))
+                        e.Graphics.DrawRectangle(pen, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
+
+                    using (var format = new StringFormat
+                    {
+                        Alignment = StringAlignment.Center,
+                        LineAlignment = StringAlignment.Center,
+                        Trimming = StringTrimming.EllipsisWord
+                    })
+                    using (var font = new Font("Segoe UI", 8F))
+                    using (var brush = new SolidBrush(block.IsPending
+                        ? Color.FromArgb(120, 53, 15)
+                        : Color.FromArgb(16, 61, 44)))
+                    {
+                        e.Graphics.DrawString(block.Details ?? "", font, brush,
+                            Rectangle.Inflate(bounds, -4, -3), format);
+                    }
+                }
+            }
         }
 
         // ==========================================
@@ -81,7 +249,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 // SCHEDULE GRID
                 // ==========================================
 
-                DataGridView grid = new DataGridView
+                MergedCalendarGrid grid = new MergedCalendarGrid
                 {
                     Dock = DockStyle.Fill,
                     ReadOnly = true,
@@ -335,7 +503,7 @@ namespace IT13_Room_Assignment_Monitoring_System
         // ==========================================
 
         private static void PopulateEntries(
-            DataGridView grid,
+            MergedCalendarGrid grid,
             string[] days,
             List<ScheduleSlotEntry> entries)
         {
@@ -378,11 +546,13 @@ namespace IT13_Room_Assignment_Monitoring_System
                         ? Color.FromArgb(254, 243, 199)
                         : Color.FromArgb(220, 252, 231);
 
-                    cell.Style.ForeColor = entry.IsPending
-                        ? Color.FromArgb(120, 53, 15)
-                        : Color.FromArgb(16, 61, 44);
+                    // Keep the source text in the grid for exports and empty-slot
+                    // checks, but draw each class once as a merged time/day block.
+                    cell.Style.ForeColor = cell.Style.BackColor;
                 }
             }
+
+            grid.MergeEntries(entries, days);
         }
 
         private static string ExportText(DataGridViewCell cell)
@@ -823,7 +993,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                     'Thursday','Friday','Saturday'),
                     m.start_time;";
 
-            var entries = new List<ScheduleSlotEntry>();
+            var meetings = new List<OfferingMeetingRecord>();
 
             using (var conn = new MySqlConnection(
                 MySQLConnection.GetConnectionString()))
@@ -837,26 +1007,153 @@ namespace IT13_Room_Assignment_Monitoring_System
                 {
                     while (r.Read())
                     {
-                        entries.Add(new ScheduleSlotEntry
+                        meetings.Add(new OfferingMeetingRecord
                         {
                             Day = r["day_of_week"].ToString(),
                             Start = (TimeSpan)r["start_time"],
                             End = (TimeSpan)r["end_time"],
-                            Details =
-                                $"{subjectCode} - {subjectTitle} " +
-                                $"({r["component_type"]})\n" +
-                                $"Room {r["room_number"]} · {facultyName}"
+                            Component = r["component_type"].ToString(),
+                            Room = r["room_number"].ToString()
                         });
                     }
                 }
             }
 
-            ShowSchedule(
-                owner,
-                $"Offering Schedule — {subjectCode}",
-                $"{subjectCode} - {subjectTitle}  ·  {facultyName}\n" +
-                "Monday to Saturday  ·  7:00 AM to 9:30 PM",
-                entries);
+            using (var form = new Form
+            {
+                Text = $"Subject Offering {offerID}",
+                StartPosition = FormStartPosition.CenterParent,
+                Size = new Size(860, 560),
+                MinimumSize = new Size(720, 460),
+                BackColor = Color.FromArgb(244, 247, 245),
+                Font = new Font("Segoe UI", 9F)
+            })
+            {
+                var heading = new Panel
+                {
+                    Dock = DockStyle.Top,
+                    Height = 116,
+                    Padding = new Padding(20, 14, 20, 10),
+                    BackColor = Color.White
+                };
+                heading.Controls.Add(new Label
+                {
+                    Text = $"{subjectCode} — {subjectTitle}",
+                    Dock = DockStyle.Top,
+                    Height = 38,
+                    Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                    ForeColor = Theme.TextPrimary,
+                    TextAlign = ContentAlignment.MiddleLeft
+                });
+                heading.Controls.Add(new Label
+                {
+                    Text = $"Offering ID: {offerID}    ·    Faculty: {facultyName}",
+                    Dock = DockStyle.Top,
+                    Height = 28,
+                    Font = new Font("Segoe UI", 9.5F),
+                    ForeColor = Theme.TextSecondary,
+                    TextAlign = ContentAlignment.MiddleLeft
+                });
+                heading.Controls.Add(new Label
+                {
+                    Text = "Meeting times for this offering",
+                    Dock = DockStyle.Bottom,
+                    Height = 24,
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                    ForeColor = Theme.TextPrimary,
+                    TextAlign = ContentAlignment.MiddleLeft
+                });
+
+                var grid = new DataGridView
+                {
+                    Dock = DockStyle.Fill,
+                    ReadOnly = true,
+                    AllowUserToAddRows = false,
+                    AllowUserToDeleteRows = false,
+                    AllowUserToResizeRows = false,
+                    AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                    BackgroundColor = Color.White,
+                    BorderStyle = BorderStyle.None,
+                    CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
+                    ColumnHeadersHeight = 40,
+                    RowTemplate = { Height = 38 },
+                    RowHeadersVisible = false,
+                    SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                    DefaultCellStyle =
+                    {
+                        Alignment = DataGridViewContentAlignment.MiddleLeft,
+                        Padding = new Padding(10, 0, 4, 0),
+                        Font = new Font("Segoe UI", 9F)
+                    },
+                    ColumnHeadersDefaultCellStyle =
+                    {
+                        BackColor = Theme.PrimaryDark,
+                        SelectionBackColor = Theme.PrimaryDark,
+                        ForeColor = Color.White,
+                        SelectionForeColor = Color.White,
+                        Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                        Alignment = DataGridViewContentAlignment.MiddleLeft,
+                        Padding = new Padding(10, 0, 4, 0)
+                    },
+                    EnableHeadersVisualStyles = false
+                };
+                grid.Columns.Add("day", "Day");
+                grid.Columns.Add("time", "Time");
+                grid.Columns.Add("component", "Component");
+                grid.Columns.Add("room", "Room");
+
+                foreach (OfferingMeetingRecord meeting in meetings)
+                {
+                    grid.Rows.Add(
+                        meeting.Day,
+                        $"{DateTime.Today.Add(meeting.Start):h:mm tt} – {DateTime.Today.Add(meeting.End):h:mm tt}",
+                        meeting.Component,
+                        meeting.Room);
+                }
+
+                var emptyLabel = new Label
+                {
+                    Text = "No meeting times have been added to this offering.",
+                    Dock = DockStyle.Fill,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    ForeColor = Theme.TextSecondary,
+                    Font = new Font("Segoe UI", 10F)
+                };
+
+                var content = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16) };
+                content.Controls.Add(meetings.Count > 0 ? (Control)grid : emptyLabel);
+
+                var footer = new Panel
+                {
+                    Dock = DockStyle.Bottom,
+                    Height = 58,
+                    Padding = new Padding(12, 8, 16, 8),
+                    BackColor = Color.White
+                };
+                var close = new Button
+                {
+                    Text = "Close",
+                    Dock = DockStyle.Right,
+                    Width = 104,
+                    FlatStyle = FlatStyle.Flat,
+                    BackColor = Theme.PrimaryDark,
+                    ForeColor = Color.White,
+                    Cursor = Cursors.Hand
+                };
+                close.FlatAppearance.BorderSize = 0;
+                close.Click += (s, e) => form.Close();
+                footer.Controls.Add(close);
+
+                form.Controls.Add(content);
+                form.Controls.Add(footer);
+                form.Controls.Add(heading);
+                form.Shown += (s, e) =>
+                {
+                    grid.ClearSelection();
+                    grid.CurrentCell = null;
+                };
+                form.ShowDialog(owner);
+            }
         }
 
         // ==========================================

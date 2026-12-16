@@ -5,7 +5,7 @@ namespace IT13_Room_Assignment_Monitoring_System.Forms.Shared_All
         private void InitializeComponent()
         {
             this._heading = new System.Windows.Forms.Label();
-            this._grid = new System.Windows.Forms.DataGridView();
+            this._grid = new IT13_Room_Assignment_Monitoring_System.ScheduleCalendarDialog.MergedCalendarGrid();
             ((System.ComponentModel.ISupportInitialize)(this._grid)).BeginInit();
             this.SuspendLayout();
             //
