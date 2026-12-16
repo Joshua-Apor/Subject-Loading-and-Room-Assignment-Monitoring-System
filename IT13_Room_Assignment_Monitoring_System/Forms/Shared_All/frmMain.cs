@@ -411,7 +411,7 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             try
             {
-                ScheduleCalendarDialog.ShowAllAssigned(this);
+                RoomScheduleDialog.Show(this);
             }
             catch (Exception ex)
             {

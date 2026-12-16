@@ -44,8 +44,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             string headerText,
             List<ScheduleSlotEntry> entries,
             Func<IWin32Window, string, TimeSpan, TimeSpan, bool> assignAtSlot = null,
-            Func<List<ScheduleSlotEntry>> reloadEntries = null,
-            bool fitRowsToContent = false)
+            Func<List<ScheduleSlotEntry>> reloadEntries = null)
         {
             string[] days =
             {
@@ -187,18 +186,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                 // ==========================================
 
                 PopulateEntries(grid, days, entries);
-
-                // Several classes can share a slot, so let rows grow.
-                if (fitRowsToContent)
-                {
-                    calendar.WindowState = FormWindowState.Maximized;
-
-                    foreach (DataGridViewRow row in grid.Rows)
-                        row.MinimumHeight = 32;
-
-                    grid.AutoSizeRowsMode =
-                        DataGridViewAutoSizeRowsMode.AllCells;
-                }
 
                 // ==========================================
                 // "ASSIGN SUBJECT" ON EMPTY SLOTS
@@ -870,81 +857,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                 $"{subjectCode} - {subjectTitle}  ·  {facultyName}\n" +
                 "Monday to Saturday  ·  7:00 AM to 9:30 PM",
                 entries);
-        }
-
-        // ==========================================
-        // ALL ASSIGNED SCHEDULES
-        // ==========================================
-
-        /// <summary>
-        /// Every accepted class of the selected semester, with the
-        /// faculty name. Pending requests are deliberately left out.
-        /// </summary>
-        public static void ShowAllAssigned(IWin32Window owner)
-        {
-            const string sql = @"
-                SELECT m.day_of_week, m.start_time, m.end_time,
-                       m.component_type, so.subject_code, s.title,
-                       r.room_number,
-                       CONCAT(u.first_name, ' ', u.last_name)
-                           AS faculty_name
-                FROM faculty_load fl
-                INNER JOIN user_profile up
-                    ON up.userProfileID = fl.userProfileID
-                INNER JOIN `user` u ON u.userID = up.userID
-                INNER JOIN subject_offer so ON so.offerID = fl.offerID
-                INNER JOIN subject s ON s.subjectID = so.subjectID
-                INNER JOIN schedule sc ON sc.loadID = fl.loadID
-                INNER JOIN offering_meeting m
-                    ON m.meetingID = sc.meetingID
-                INNER JOIN room r ON r.roomID = m.roomID
-                WHERE fl.approval_status = 'Approved'
-                  AND so.semID = COALESCE(
-                      NULLIF(@semID, 0),
-                      (SELECT semID
-                       FROM acad_sem
-                       WHERE is_available = 1
-                       ORDER BY semID DESC
-                       LIMIT 1))
-                ORDER BY m.start_time, faculty_name;";
-
-            var entries = new List<ScheduleSlotEntry>();
-
-            using (var conn = new MySqlConnection(
-                MySQLConnection.GetConnectionString()))
-            using (var cmd = new MySqlCommand(sql, conn))
-            {
-                cmd.Parameters.AddWithValue(
-                    "@semID", SessionManager.SelectedSemID);
-
-                conn.Open();
-
-                using (var r = cmd.ExecuteReader())
-                {
-                    while (r.Read())
-                    {
-                        entries.Add(new ScheduleSlotEntry
-                        {
-                            Day = r["day_of_week"].ToString(),
-                            Start = (TimeSpan)r["start_time"],
-                            End = (TimeSpan)r["end_time"],
-                            Details =
-                                $"{r["faculty_name"]}\n" +
-                                $"{r["subject_code"]} - {r["title"]} " +
-                                $"({r["component_type"]})\n" +
-                                $"Room {r["room_number"]}"
-                        });
-                    }
-                }
-            }
-
-            ShowSchedule(
-                owner,
-                "All Assigned Schedules",
-                "All Faculty  ·  Assigned Classes\n" +
-                "Monday to Saturday  ·  7:00 AM to 9:30 PM",
-                entries,
-                fitRowsToContent: true);
         }
 
         // ==========================================
