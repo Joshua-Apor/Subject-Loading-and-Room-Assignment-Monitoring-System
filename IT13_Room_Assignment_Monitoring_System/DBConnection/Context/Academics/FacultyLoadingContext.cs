@@ -289,6 +289,51 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     };
                 });
         }
+        public class ScheduleRejectionRecord
+        {
+            public int RejectionID { get; set; }
+            public string FacultyName { get; set; }
+            public string SubjectCode { get; set; }
+            public string SubjectTitle { get; set; }
+            public string Reason { get; set; }
+            public DateTime RejectedAt { get; set; }
+        }
+
+        public List<ScheduleRejectionRecord> GetScheduleRejections()
+        {
+            const string query = @"
+                SELECT
+                    sr.rejectionID,
+                    CONCAT(u.first_name, ' ', u.last_name) AS faculty_name,
+                    so.subject_code,
+                    s.title AS subject_title,
+                    sr.reason,
+                    sr.rejected_at
+                FROM schedule_rejection sr
+                INNER JOIN user_profile up
+                    ON up.userProfileID = sr.userProfileID
+                INNER JOIN `user` u
+                    ON u.userID = up.userID
+                INNER JOIN subject_offer so
+                    ON so.offerID = sr.offerID
+                INNER JOIN subject s
+                    ON s.subjectID = so.subjectID
+                ORDER BY sr.rejected_at DESC, sr.rejectionID DESC;";
+
+                    return QueryList(
+                        query,
+                        "loading schedule rejection records",
+                        null,
+                        reader => new ScheduleRejectionRecord
+                        {
+                            RejectionID = Convert.ToInt32(reader["rejectionID"]),
+                            FacultyName = reader["faculty_name"].ToString(),
+                            SubjectCode = reader["subject_code"].ToString(),
+                            SubjectTitle = reader["subject_title"].ToString(),
+                            Reason = reader["reason"].ToString(),
+                            RejectedAt = Convert.ToDateTime(reader["rejected_at"])
+                        });
+        }
 
         private List<T> QueryList<T>(
             string query,
@@ -323,6 +368,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
             return list;
         }
+
         public bool UpdateMaximumUnits(int userProfileID, int maxUnit)
         {
             if (maxUnit <= 0)
@@ -391,6 +437,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                 return false;
             }
         }
+
         public bool AssignFacultyToOffering(int userProfileID, int offerID)
         {
             MySqlTransaction transaction = null;
@@ -410,6 +457,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         JOIN subject s ON s.subjectID = so.subjectID
                         WHERE up.userProfileID = @profileID AND u.role = 'Faculty'
                           AND u.is_active = 1 AND sem.is_available = 1 FOR UPDATE";
+
                     using (MySqlCommand cmd = new MySqlCommand(details, conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
@@ -437,6 +485,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
                     if (lectureUnits > 0 && !HasOfferingMeetings(conn, transaction, offerID, "Lecture"))
                         throw new Exception("Set the offering's lecture meeting time before assigning faculty.");
+
                     if (laboratoryUnits > 0 && !HasOfferingMeetings(conn, transaction, offerID, "Laboratory"))
                         throw new Exception("Set the offering's laboratory meeting time before assigning faculty.");
 
@@ -450,6 +499,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                           AND otherMeeting.day_of_week = newMeeting.day_of_week
                           AND otherMeeting.start_time < newMeeting.end_time
                           AND otherMeeting.end_time > newMeeting.start_time";
+
                     using (MySqlCommand cmd = new MySqlCommand(conflict, conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
@@ -470,12 +520,14 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         cmd.Parameters.AddWithValue("@semID", semID);
                         currentLoad = Convert.ToInt32(cmd.ExecuteScalar());
                     }
+
                     if (currentLoad + totalUnits > maxUnits)
                         throw new Exception("This assignment would exceed the faculty member's maximum teaching load.");
 
                     const string insertLoad = @"INSERT INTO faculty_load
                         (userProfileID, offerID, assigned_unit, is_overload, approval_status)
                         VALUES (@profileID, @offerID, @units, 0, 'Pending')";
+
                     using (MySqlCommand cmd = new MySqlCommand(insertLoad, conn, transaction))
                     {
                         cmd.Parameters.AddWithValue("@profileID", userProfileID);
@@ -498,7 +550,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
         }
 
         // ---------------------------------------------------------------
-        //  Faculty acceptance of assigned (pending) schedules
+        // Faculty acceptance of assigned (pending) schedules
         // ---------------------------------------------------------------
 
         public class PendingLoad
@@ -528,6 +580,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     cmd.Parameters.AddWithValue("@profileID", userProfileID);
                     cmd.Parameters.AddWithValue("@semID", semID);
                     conn.Open();
+
                     return Convert.ToInt32(cmd.ExecuteScalar());
                 }
             }
@@ -580,11 +633,27 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
         /// <summary>
         /// Accepting revalidates the invitation and creates its official schedule atomically.
-        /// Rejecting removes the invitation and logs the rejection for the admin.
+        /// Rejecting removes the invitation and logs the rejection reason for the admin.
         /// </summary>
-        public bool RespondToPendingLoad(int loadID, int userProfileID, bool accept)
+        public bool RespondToPendingLoad(
+            int loadID,
+            int userProfileID,
+            bool accept,
+            string reason = "")
         {
+            if (!accept && string.IsNullOrWhiteSpace(reason))
+            {
+                MessageBox.Show(
+                    "Please provide a reason for rejecting this schedule.",
+                    "Rejection Reason Required",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return false;
+            }
+
             MySqlTransaction transaction = null;
+
             try
             {
                 using (MySqlConnection conn = GetConnection())
@@ -592,7 +661,8 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     conn.Open();
 
                     // DDL commits implicitly, so make sure the rejection log exists before the transaction starts.
-                    if (!accept) EnsureRejectionTable(conn);
+                    if (!accept)
+                        EnsureRejectionTable(conn);
 
                     transaction = conn.BeginTransaction();
 
@@ -600,6 +670,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     {
                         int offerID, semID, units, maxUnits, lectureUnits, laboratoryUnits;
                         bool semesterAvailable;
+
                         const string invitation = @"SELECT fl.offerID, fl.assigned_unit, up.max_unit,
                                 so.semID, s.lecture_unit, s.lab_unit, sem.is_available
                             FROM faculty_load fl
@@ -612,14 +683,17 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                               AND fl.approval_status = 'Pending'
                               AND u.role = 'Faculty' AND u.is_active = 1
                             FOR UPDATE";
+
                         using (MySqlCommand cmd = new MySqlCommand(invitation, conn, transaction))
                         {
                             cmd.Parameters.AddWithValue("@loadID", loadID);
                             cmd.Parameters.AddWithValue("@profileID", userProfileID);
+
                             using (MySqlDataReader reader = cmd.ExecuteReader())
                             {
                                 if (!reader.Read())
                                     throw new Exception("This schedule is no longer pending or is no longer available.");
+
                                 offerID = Convert.ToInt32(reader["offerID"]);
                                 units = Convert.ToInt32(reader["assigned_unit"]);
                                 maxUnits = Convert.ToInt32(reader["max_unit"]);
@@ -632,10 +706,13 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
 
                         if (!semesterAvailable)
                             throw new Exception("This invitation belongs to an archived semester and can no longer be accepted.");
+
                         if (units != lectureUnits + laboratoryUnits)
                             throw new Exception("The offering units changed after this invitation was sent. Ask the admin to resend it.");
+
                         if (lectureUnits > 0 && !HasOfferingMeetings(conn, transaction, offerID, "Lecture"))
                             throw new Exception("The offering no longer has its required lecture meeting.");
+
                         if (laboratoryUnits > 0 && !HasOfferingMeetings(conn, transaction, offerID, "Laboratory"))
                             throw new Exception("The offering no longer has its required laboratory meeting.");
 
@@ -645,6 +722,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         {
                             cmd.Parameters.AddWithValue("@offerID", offerID);
                             cmd.Parameters.AddWithValue("@loadID", loadID);
+
                             if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
                                 throw new Exception("This offering already has another active assignment or invitation.");
                         }
@@ -660,12 +738,14 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                               AND otherMeeting.day_of_week = newMeeting.day_of_week
                               AND otherMeeting.start_time < newMeeting.end_time
                               AND otherMeeting.end_time > newMeeting.start_time";
+
                         using (MySqlCommand cmd = new MySqlCommand(conflict, conn, transaction))
                         {
                             cmd.Parameters.AddWithValue("@profileID", userProfileID);
                             cmd.Parameters.AddWithValue("@semID", semID);
                             cmd.Parameters.AddWithValue("@loadID", loadID);
                             cmd.Parameters.AddWithValue("@offerID", offerID);
+
                             if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
                                 throw new Exception("Your teaching schedule now overlaps another accepted or pending assignment.");
                         }
@@ -680,7 +760,9 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                             cmd.Parameters.AddWithValue("@profileID", userProfileID);
                             cmd.Parameters.AddWithValue("@semID", semID);
                             cmd.Parameters.AddWithValue("@loadID", loadID);
+
                             int reservedUnits = Convert.ToInt32(cmd.ExecuteScalar());
+
                             if (reservedUnits + units > maxUnits)
                                 throw new Exception("Accepting this schedule would exceed your maximum teaching units.");
                         }
@@ -698,6 +780,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         {
                             cmd.Parameters.AddWithValue("@loadID", loadID);
                             cmd.Parameters.AddWithValue("@offerID", offerID);
+
                             if (cmd.ExecuteNonQuery() == 0)
                                 throw new Exception("The offering has no meeting times to add to your schedule.");
                         }
@@ -709,6 +792,7 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         {
                             cmd.Parameters.AddWithValue("@loadID", loadID);
                             cmd.Parameters.AddWithValue("@profileID", userProfileID);
+
                             if (cmd.ExecuteNonQuery() == 0)
                                 throw new Exception("This schedule is no longer pending (it may have already been handled).");
                         }
@@ -718,21 +802,31 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     }
                     else
                     {
-                        // Remember which offering was rejected so the admin can be notified.
-                        using (MySqlCommand cmd = new MySqlCommand(@"INSERT INTO schedule_rejection (userProfileID, offerID)
-                            SELECT userProfileID, offerID FROM faculty_load
-                            WHERE loadID = @loadID AND userProfileID = @profileID AND approval_status = 'Pending'",
+                        // Save the rejection reason before removing the pending assignment.
+                        using (MySqlCommand cmd = new MySqlCommand(@"INSERT INTO schedule_rejection
+                            (userProfileID, offerID, reason)
+                            SELECT userProfileID, offerID, @reason
+                            FROM faculty_load
+                            WHERE loadID = @loadID
+                              AND userProfileID = @profileID
+                              AND approval_status = 'Pending'",
                             conn, transaction))
                         {
+                            cmd.Parameters.AddWithValue("@reason", reason.Trim());
                             cmd.Parameters.AddWithValue("@loadID", loadID);
                             cmd.Parameters.AddWithValue("@profileID", userProfileID);
-                            cmd.ExecuteNonQuery();
+
+                            if (cmd.ExecuteNonQuery() == 0)
+                                throw new Exception("The rejection could not be recorded. This schedule may no longer be pending.");
                         }
 
                         using (MySqlCommand cmd = new MySqlCommand(@"DELETE FROM schedule
-                            WHERE loadID IN (SELECT loadID FROM faculty_load
-                                             WHERE loadID = @loadID AND userProfileID = @profileID
-                                               AND approval_status = 'Pending')",
+                            WHERE loadID IN (
+                                SELECT loadID FROM faculty_load
+                                WHERE loadID = @loadID
+                                  AND userProfileID = @profileID
+                                  AND approval_status = 'Pending'
+                            )",
                             conn, transaction))
                         {
                             cmd.Parameters.AddWithValue("@loadID", loadID);
@@ -741,18 +835,16 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                         }
 
                         using (MySqlCommand cmd = new MySqlCommand(@"DELETE FROM faculty_load
-                            WHERE loadID = @loadID AND userProfileID = @profileID AND approval_status = 'Pending'",
+                            WHERE loadID = @loadID
+                              AND userProfileID = @profileID
+                              AND approval_status = 'Pending'",
                             conn, transaction))
                         {
                             cmd.Parameters.AddWithValue("@loadID", loadID);
                             cmd.Parameters.AddWithValue("@profileID", userProfileID);
+
                             if (cmd.ExecuteNonQuery() == 0)
-                            {
-                                transaction.Rollback();
-                                MessageBox.Show("This schedule is no longer pending (it may have already been handled).",
-                                    "Pending Schedules", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                                return false;
-                            }
+                                throw new Exception("This schedule is no longer pending (it may have already been handled).");
                         }
                     }
 
@@ -762,11 +854,23 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
             }
             catch (Exception ex)
             {
-                if (transaction != null) { try { transaction.Rollback(); } catch { } }
-                ShowDbWarning(accept ? "accepting the schedule" : "rejecting the schedule", ex);
+                if (transaction != null)
+                {
+                    try { transaction.Rollback(); }
+                    catch { }
+                }
+
+                ShowDbWarning(
+                    accept ? "accepting the schedule" : "rejecting the schedule",
+                    ex);
+
                 return false;
             }
-            finally { if (transaction != null) transaction.Dispose(); }
+            finally
+            {
+                if (transaction != null)
+                    transaction.Dispose();
+            }
         }
 
         private static void EnsureRejectionTable(MySqlConnection conn)
@@ -775,20 +879,36 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     rejectionID INT AUTO_INCREMENT PRIMARY KEY,
                     userProfileID INT NOT NULL,
                     offerID INT NOT NULL,
+                    reason TEXT NOT NULL,
                     rejected_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                    CONSTRAINT fk_rejection_profile FOREIGN KEY (userProfileID) REFERENCES user_profile(userProfileID) ON DELETE CASCADE,
-                    CONSTRAINT fk_rejection_offer FOREIGN KEY (offerID) REFERENCES subject_offer(offerID) ON DELETE CASCADE
+                    CONSTRAINT fk_rejection_profile
+                        FOREIGN KEY (userProfileID)
+                        REFERENCES user_profile(userProfileID)
+                        ON DELETE CASCADE,
+                    CONSTRAINT fk_rejection_offer
+                        FOREIGN KEY (offerID)
+                        REFERENCES subject_offer(offerID)
+                        ON DELETE CASCADE
                 ) ENGINE=InnoDB;", conn))
+            {
                 cmd.ExecuteNonQuery();
+            }
         }
 
-        private static bool HasOfferingMeetings(MySqlConnection conn, MySqlTransaction transaction, int offerID, string componentType)
+        private static bool HasOfferingMeetings(
+            MySqlConnection conn,
+            MySqlTransaction transaction,
+            int offerID,
+            string componentType)
         {
             using (MySqlCommand cmd = new MySqlCommand(
-                "SELECT COUNT(*) FROM offering_meeting WHERE offerID = @offerID AND component_type = @component", conn, transaction))
+                "SELECT COUNT(*) FROM offering_meeting WHERE offerID = @offerID AND component_type = @component",
+                conn,
+                transaction))
             {
                 cmd.Parameters.AddWithValue("@offerID", offerID);
                 cmd.Parameters.AddWithValue("@component", componentType);
+
                 return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
             }
         }

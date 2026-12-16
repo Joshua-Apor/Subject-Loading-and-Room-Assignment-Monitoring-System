@@ -1,4 +1,5 @@
-﻿namespace IT13_Room_Assignment_Monitoring_System
+﻿
+namespace IT13_Room_Assignment_Monitoring_System
 {
     /// <summary>
     /// Every module the main shell can host. Used by the dashboard and the
@@ -15,6 +16,7 @@
         Schedules,
         SemHistory,
         Reports,
+        ScheduleRejections,
         Users,
         Profile,
         AllSchedules,
