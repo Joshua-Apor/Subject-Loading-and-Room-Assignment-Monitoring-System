@@ -95,12 +95,45 @@ namespace IT13_Room_Assignment_Monitoring_System
             string facultyName = Convert.ToString(row.Cells["colFaculty"].Value);
             string departmentName = Convert.ToString(row.Cells["colDept"].Value);
 
+            // Past semesters stay read-only: no "Assign Subject" option.
+            Func<IWin32Window, string, TimeSpan, TimeSpan, bool> assignAtSlot = null;
+
+            if (!SessionManager.IsViewingHistoricalSemester && _currentSemID > 0)
+            {
+                assignAtSlot = (calendar, day, start, end) => AssignSubjectAtSlot(
+                    calendar, userProfileID, facultyName, departmentName, day, start, end);
+            }
+
             ScheduleCalendarDialog.ShowForFaculty(
                 FindForm(),
                 userProfileID,
                 facultyName,
                 departmentName,
-                _currentSemID);
+                _currentSemID,
+                assignAtSlot);
+        }
+
+        private bool AssignSubjectAtSlot(IWin32Window owner, int userProfileID,
+            string facultyName, string facultyDepartment,
+            string day, TimeSpan start, TimeSpan end)
+        {
+            string slotText = day + ", " +
+                DateTime.Today.Add(start).ToString("h:mm tt") + " – " +
+                DateTime.Today.Add(end).ToString("h:mm tt");
+
+            List<FacultyLoadingContext.OfferingOption> offerings =
+                _facultyContext.GetAvailableOfferings(_currentSemID, day, start, end);
+
+            if (offerings.Count == 0)
+            {
+                MessageBox.Show(owner, "There are no unassigned subject offerings scheduled on " + slotText + ".",
+                    "No Offerings Available", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return false;
+            }
+
+            return PickAndAssign(owner, userProfileID, facultyName, offerings,
+                "Assigning to: " + facultyName + " | Department: " + facultyDepartment +
+                "\nTime slot: " + slotText);
         }
 
         private void LoadFacultyLoading(bool showMissingSemesterNotice = true)
@@ -216,34 +249,44 @@ namespace IT13_Room_Assignment_Monitoring_System
                 return;
             }
 
+            PickAndAssign(this, userProfileID, facultyName, offerings,
+                "Assigning to: " + facultyName + " | Department: " + facultyDepartment);
+        }
+
+        private bool PickAndAssign(IWin32Window owner, int userProfileID, string facultyName,
+            List<FacultyLoadingContext.OfferingOption> offerings, string contextText)
+        {
             FacultyLoadingContext.OfferingOption selectedOffering;
             using (var picker = new SearchableOptionDialog<FacultyLoadingContext.OfferingOption>(
                 "Select Subject Offering", offerings, x => x.DisplayName,
                 x => x.DepartmentName, _facultyContext.GetDepartmentNames(),
-                "Assigning to: " + facultyName + " | Department: " + facultyDepartment))
+                contextText))
             {
-                if (picker.ShowDialog(this) != DialogResult.OK) return;
+                if (picker.ShowDialog(owner) != DialogResult.OK) return false;
                 selectedOffering = picker.SelectedOption;
             }
 
-            DialogResult confirmation = MessageBox.Show(this,
+            DialogResult confirmation = MessageBox.Show(owner,
                 "Send an assignment request for " + selectedOffering.SubjectCode + " - " + selectedOffering.SubjectTitle +
                 " to " + facultyName + " for " + (selectedOffering.LectureUnit + selectedOffering.LabUnit) + " units?" +
                 "\n\nThe assignment becomes active only after the faculty member accepts it.",
                 "Send Faculty Assignment Request", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (confirmation != DialogResult.Yes) return;
+            if (confirmation != DialogResult.Yes) return false;
 
             if (_facultyContext.AssignFacultyToOffering(userProfileID, selectedOffering.OfferID))
             {
-                MessageBox.Show(this, "The assignment request was sent to " + facultyName + ".",
+                MessageBox.Show(owner, "The assignment request was sent to " + facultyName + ".",
                     "Request Sent", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadFacultyLoads();
+                return true;
             }
             else
             {
-                MessageBox.Show(this, "The assignment request could not be sent. Refresh the faculty loads and try again.",
+                MessageBox.Show(owner, "The assignment request could not be sent. Refresh the faculty loads and try again.",
                     "Request Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+
+            return false;
         }
 
         public sealed class SearchableOptionDialog<T> : Form

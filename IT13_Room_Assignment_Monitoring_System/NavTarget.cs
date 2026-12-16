@@ -17,5 +17,6 @@
         Reports,
         Users,
         Profile,
+        AllSchedules,
     }
 }
