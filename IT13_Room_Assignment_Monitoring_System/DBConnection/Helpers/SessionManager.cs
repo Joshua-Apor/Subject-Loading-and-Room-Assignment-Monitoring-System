@@ -69,8 +69,6 @@ namespace IT13_Room_Assignment_Monitoring_System
                 case NavTarget.FacultySchedule:
                     return IsFaculty();
 
-                // Room availability is not shown to faculty accounts; they
-                // view their teaching schedule from their profile instead.
                 case NavTarget.Rooms:
                     return !IsFaculty();
 
@@ -80,6 +78,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 case NavTarget.SubjectOfferings:
                 case NavTarget.FacultyLoading:
                 case NavTarget.Reports:
+                case NavTarget.ScheduleRejections:
                     return IsAdmin() || IsRegistrar();
 
                 case NavTarget.SemHistory:
