@@ -28,6 +28,7 @@ namespace IT13_Room_Assignment_Monitoring_System
             NavTarget.FacultyLoading,
             NavTarget.Rooms,
             NavTarget.Schedules,
+            NavTarget.AllSchedules,
             NavTarget.Reports,
             NavTarget.ScheduleRejections,
             NavTarget.SemHistory,
@@ -128,6 +129,9 @@ namespace IT13_Room_Assignment_Monitoring_System
 
                 case NavTarget.Schedules:
                     return btnNavSchedules;
+
+                case NavTarget.AllSchedules:
+                    return btnNavAllSchedules;
 
                 case NavTarget.Reports:
                     return btnNavReports;
@@ -509,6 +513,23 @@ namespace IT13_Room_Assignment_Monitoring_System
         private void btnNavSchedules_Click(object sender, EventArgs e)
         {
             NavigateTo(NavTarget.Schedules);
+        }
+
+        // Opens a pop-up calendar, so the current page stays where it is.
+        private void btnNavAllSchedules_Click(object sender, EventArgs e)
+        {
+            if (!SessionManager.CanAccess(NavTarget.AllSchedules))
+                return;
+
+            try
+            {
+                RoomScheduleDialog.Show(this);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "The schedules could not be loaded.\n" + ex.Message,
+                    "View All Schedules", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void btnNavSemesterHistory_Click(object sender, EventArgs e)

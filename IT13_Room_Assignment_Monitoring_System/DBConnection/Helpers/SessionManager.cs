@@ -64,6 +64,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                 case NavTarget.Dashboard:
                 case NavTarget.Schedules:
                 case NavTarget.Profile:
+                case NavTarget.AllSchedules:
                     return true;
 
                 case NavTarget.FacultySchedule:

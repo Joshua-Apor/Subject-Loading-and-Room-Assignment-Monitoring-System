@@ -662,14 +662,34 @@ namespace IT13_Room_Assignment_Monitoring_System
 
                                 y += headerHeight;
 
+                                int rowsTop = y;
+
                                 // TABLE ROWS
                                 while (currentRow < grid.Rows.Count)
                                 {
-                                    if (y + rowHeight > bottom)
-                                        break;
-
                                     DataGridViewRow row =
                                         grid.Rows[currentRow];
+
+                                    // Tall enough for the busiest cell.
+                                    float tallest = rowHeight;
+
+                                    for (int c = 1;
+                                        c < grid.Columns.Count;
+                                        c++)
+                                    {
+                                        tallest = Math.Max(tallest,
+                                            g.MeasureString(
+                                                ExportText(row.Cells[c]),
+                                                cellFont,
+                                                dayWidth - 4).Height + 6);
+                                    }
+
+                                    int height = Math.Min(
+                                        (int)Math.Ceiling(tallest),
+                                        bottom - rowsTop);
+
+                                    if (y + height > bottom)
+                                        break;
 
                                     x = left;
 
@@ -683,7 +703,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                                         Rectangle rect =
                                             new Rectangle(
                                                 x, y,
-                                                colWidth, rowHeight);
+                                                colWidth, height);
 
                                         Color cellColor =
                                             row.Cells[c]
@@ -714,7 +734,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                                                 x + 2,
                                                 y + 1,
                                                 colWidth - 4,
-                                                rowHeight - 2);
+                                                height - 2);
 
                                         g.DrawString(
                                             value,
@@ -730,7 +750,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                                         x += colWidth;
                                     }
 
-                                    y += rowHeight;
+                                    y += height;
                                     currentRow++;
                                 }
 

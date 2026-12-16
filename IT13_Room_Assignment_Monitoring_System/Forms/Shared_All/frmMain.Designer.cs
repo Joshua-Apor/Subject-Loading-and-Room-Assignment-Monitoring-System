@@ -18,6 +18,7 @@
         private System.Windows.Forms.Button btnNavFaculty;
         private System.Windows.Forms.Button btnNavRooms;
         private System.Windows.Forms.Button btnNavSchedules;
+        private System.Windows.Forms.Button btnNavAllSchedules;
         private System.Windows.Forms.Button btnNavReports;
         private System.Windows.Forms.Button btnNavUsers;
         private System.Windows.Forms.Button btnNavSemesterHistory;
@@ -42,6 +43,7 @@
             this.btnNavUsers = new System.Windows.Forms.Button();
             this.btnNavReports = new System.Windows.Forms.Button();
             this.btnNavSchedules = new System.Windows.Forms.Button();
+            this.btnNavAllSchedules = new System.Windows.Forms.Button();
             this.btnNavRooms = new System.Windows.Forms.Button();
             this.btnNavFaculty = new System.Windows.Forms.Button();
             this.btnNavSubjects = new System.Windows.Forms.Button();
@@ -75,6 +77,7 @@
             this.pnlSidebar.Controls.Add(this.btnNavUsers);
             this.pnlSidebar.Controls.Add(this.btnNavReports);
             this.pnlSidebar.Controls.Add(this.btnNavSchedules);
+            this.pnlSidebar.Controls.Add(this.btnNavAllSchedules);
             this.pnlSidebar.Controls.Add(this.btnNavRooms);
             this.pnlSidebar.Controls.Add(this.btnNavFaculty);
             this.pnlSidebar.Controls.Add(this.btnNavSubjects);
@@ -188,6 +191,26 @@
             this.btnNavSchedules.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavSchedules.UseVisualStyleBackColor = false;
             this.btnNavSchedules.Click += new System.EventHandler(this.btnNavSchedules_Click);
+            // 
+            // btnNavAllSchedules
+            // 
+            this.btnNavAllSchedules.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(61)))), ((int)(((byte)(44)))));
+            this.btnNavAllSchedules.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavAllSchedules.FlatAppearance.BorderSize = 0;
+            this.btnNavAllSchedules.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(126)))), ((int)(((byte)(87)))));
+            this.btnNavAllSchedules.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavAllSchedules.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnNavAllSchedules.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(250)))), ((int)(((byte)(229)))));
+            this.btnNavAllSchedules.Location = new System.Drawing.Point(18, 612);
+            this.btnNavAllSchedules.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.btnNavAllSchedules.Name = "btnNavAllSchedules";
+            this.btnNavAllSchedules.Padding = new System.Windows.Forms.Padding(18, 0, 0, 0);
+            this.btnNavAllSchedules.Size = new System.Drawing.Size(330, 68);
+            this.btnNavAllSchedules.TabIndex = 11;
+            this.btnNavAllSchedules.Text = "  View All Schedules";
+            this.btnNavAllSchedules.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnNavAllSchedules.UseVisualStyleBackColor = false;
+            this.btnNavAllSchedules.Click += new System.EventHandler(this.btnNavAllSchedules_Click);
             // 
             // btnNavRooms
             // 

@@ -108,6 +108,7 @@
     <Compile Include="DBConnection\Helpers\PasswordHasher.cs" />
     <Compile Include="DBConnection\Helpers\PlaceholderHelper.cs" />
     <Compile Include="DBConnection\Helpers\SessionManager.cs" />
+    <Compile Include="Forms\Shared_All\RoomScheduleDialog.cs" />
     <Compile Include="Forms\Shared_AdminRegistrar\ucScheduleRejections.cs">
       <SubType>UserControl</SubType>
     </Compile>

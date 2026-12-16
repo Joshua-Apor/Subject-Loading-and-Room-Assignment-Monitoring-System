@@ -19,5 +19,6 @@ namespace IT13_Room_Assignment_Monitoring_System
         ScheduleRejections,
         Users,
         Profile,
+        AllSchedules,
     }
 }
