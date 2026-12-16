@@ -1,6 +1,8 @@
-﻿using System;
+﻿
+using System;
 using System.Windows.Forms;
 using IT13_Room_Assignment_Monitoring_System.DBConnection.Context;
+using IT13_Room_Assignment_Monitoring_System.DBConnection.Helpers;
 using IT13_Room_Assignment_Monitoring_System.Models.User;
 
 namespace IT13_Room_Assignment_Monitoring_System
@@ -17,10 +19,17 @@ namespace IT13_Room_Assignment_Monitoring_System
         {
             InitializeComponent();
 
-            // Pressing Enter activates the Login button
+            picLogo.Image = Properties.Resources.Classify_Logo;
+            picLogo.SizeMode = PictureBoxSizeMode.Zoom;
+
+            PlaceholderHelper.Apply(txtUser, "example@gmail.com");
+
+            PlaceholderHelper.Apply(txtPass, "Enter your password");
+
+            PasswordToggleHelper.Attach(txtPass, picTogglePass);
+
             this.AcceptButton = btnLogin;
 
-            // Keyboard tab order
             txtUser.TabIndex = 0;
             txtPass.TabIndex = 1;
             btnLogin.TabIndex = 2;
@@ -31,14 +40,14 @@ namespace IT13_Room_Assignment_Monitoring_System
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
-            string emailInput = txtUser.Text.Trim();
+            string usernameInput = txtUser.Text.Trim();
             string passwordInput = txtPass.Text;
 
-            if (string.IsNullOrWhiteSpace(emailInput) ||
+            if (string.IsNullOrWhiteSpace(usernameInput) ||
                 string.IsNullOrWhiteSpace(passwordInput))
             {
                 MessageBox.Show(
-                    "Please enter your email and password.",
+                    "Please enter both your email/username and password.",
                     "Validation",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -47,9 +56,8 @@ namespace IT13_Room_Assignment_Monitoring_System
             }
 
             User user = _userContext.Authenticate(
-                emailInput,
-                passwordInput
-            );
+                usernameInput,
+                passwordInput);
 
             if (user == null)
             {
@@ -68,7 +76,7 @@ namespace IT13_Room_Assignment_Monitoring_System
                   user.Role.Equals("Registrar", StringComparison.OrdinalIgnoreCase)))
             {
                 MessageBox.Show(
-                    "Invalid account role. Please contact the system administrator.",
+                    "This account has an invalid role. Please contact the system administrator.",
                     "Account Role Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -82,14 +90,8 @@ namespace IT13_Room_Assignment_Monitoring_System
 
             SessionManager.Login(user);
 
-            MessageBox.Show(
-                "You have successfully logged in.",
-                "Login Successful",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-
-            this.DialogResult = DialogResult.OK;
-            this.Close();
+            DialogResult = DialogResult.OK;
+            Close();
         }
     }
 }
