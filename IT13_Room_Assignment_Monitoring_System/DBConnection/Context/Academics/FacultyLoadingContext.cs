@@ -152,6 +152,36 @@ namespace IT13_Room_Assignment_Monitoring_System.DBConnection.Context
                     });
         }
 
+        /// <summary>
+        /// Unassigned offerings that have a meeting on the given day
+        /// which occupies the given calendar slot.
+        /// </summary>
+        public List<OfferingOption> GetAvailableOfferings(
+            int semID, string day, TimeSpan slotStart, TimeSpan slotEnd)
+        {
+            const string query = @"
+                SELECT DISTINCT m.offerID
+                FROM offering_meeting m
+                INNER JOIN subject_offer so ON so.offerID = m.offerID
+                WHERE so.semID = @semID
+                AND m.day_of_week = @day
+                AND m.start_time < @slotEnd
+                AND m.end_time > @slotStart;";
+
+            var matchingIDs = new HashSet<int>(QueryList(query, "loading offerings for the time slot",
+                cmd =>
+                {
+                    cmd.Parameters.AddWithValue("@semID", semID);
+                    cmd.Parameters.AddWithValue("@day", day);
+                    cmd.Parameters.AddWithValue("@slotStart", slotStart);
+                    cmd.Parameters.AddWithValue("@slotEnd", slotEnd);
+                },
+                reader => Convert.ToInt32(reader["offerID"])));
+
+            return GetAvailableOfferings(semID)
+                .FindAll(o => matchingIDs.Contains(o.OfferID));
+        }
+
         public List<RoomOption> GetAvailableRooms()
         {
             const string query = @"
